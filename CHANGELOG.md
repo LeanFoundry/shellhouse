@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **Open remote desktop** on a Mac says that Macs do not use Remote Desktop and has a button that opens the Mac's screen instead. It showed an error that did not say what was wrong.
 - The settings of a Remote Desktop say when Windows takes another keyboard layout: when you sign in, and not in a session that was left open.
+- Elio looks for a newer version each time it starts, and every six hours while it runs. A start used to count for nothing if Elio had asked in the six hours before, so somebody who started it again right after a release did not hear of it.
 
 ### Fixed
 
