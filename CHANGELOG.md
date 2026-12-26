@@ -25,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - Cancelling a command in the very moment it ended by itself, or resizing a terminal just as its shell ended, could make the server close the whole connection, with every terminal and file panel that shared it.
+- With X11 forwarding, all of Elio could close when a terminal was closed or lost its connection, or when a program on the server ended or hung, while this computer's display still had something to send to that program.
 - On Android, letters typed in a terminal or on a remote desktop came more than once with some keyboards: "az" arrived as "aazaz". Keyboards there write the whole word again with every letter, and Elio sends only what is new in it now.
 - Enter on a phone's keyboard put the keyboard away after each command.
 - On Android, the keyboard offered the passwords typed in Elio's own forms as words to choose from.

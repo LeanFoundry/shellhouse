@@ -143,16 +143,14 @@ namespace Renci.SshNet
                     return;
                 }
 
-                using (var stream = new RemoteChannelStream(channel))
+                try
                 {
-                    try
-                    {
-                        handler(stream);
-                    }
-                    catch (Exception)
-                    {
-                        // The handler's failure ends its own channel and nothing else.
-                    }
+                    using var stream = new RemoteChannelStream(channel);
+                    handler(stream);
+                }
+                catch (Exception)
+                {
+                    // What goes wrong in the handler, or as the channel is closed, ends that channel and nothing else.
                 }
             });
         }

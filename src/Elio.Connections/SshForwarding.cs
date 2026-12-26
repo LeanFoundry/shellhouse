@@ -204,15 +204,13 @@ internal static class X11Relay
         {
             try
             {
-                Pump(server, channel);
+                using (channel) Pump(server, channel);
             }
-            catch (Exception ex) when (ex is IOException or ObjectDisposedException or SocketException or InvalidOperationException)
+            catch (Exception)
             {
-                // The other direction notices and ends the connection.
-            }
-            finally
-            {
-                channel.Dispose();
+                // The other direction notices and ends the connection. Whatever went wrong stays here, as nobody else takes it
+                // on this thread and it would end Elio: the connection may be lost, the terminal closed, or the program there
+                // gone or not reading any more.
             }
         })
         { IsBackground = true, Name = "X11 to server" };
