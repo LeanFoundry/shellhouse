@@ -1571,6 +1571,7 @@
   "Keyboard layout": "விசைப்பலகை தளவமைப்பு",
   "Picture, sound and keyboard": "படம், ஒலி, விசைப்பலகை",
   "Send Ctrl+Alt+Del": "Ctrl+Alt+Del அனுப்பு",
+  "Type the clipboard's text": "கிளிப்போர்டில் உள்ள உரையைத் தட்டச்சு செய்",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "சேவையகத்தில் உள்ள vim அல்லது tmux போன்ற, டெர்மினலில் இயங்கும் நிரல்கள் இந்தச் சாதனத்தின் கிளிப்போர்டுக்கு நகலெடுக்க அனுமதி",
   "Show the time each line was written beside it": "ஒவ்வொரு வரியும் எழுதப்பட்ட நேரத்தை அதன் அருகில் காட்டு",
   "Automatic": "தானியங்கி",

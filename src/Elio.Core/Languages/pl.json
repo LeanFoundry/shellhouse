@@ -1571,6 +1571,7 @@
   "Keyboard layout": "Układ klawiatury",
   "Picture, sound and keyboard": "Obraz, dźwięk i klawiatura",
   "Send Ctrl+Alt+Del": "Wyślij Ctrl+Alt+Del",
+  "Type the clipboard's text": "Wpisz tekst ze schowka",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "Pozwalaj programom w terminalu, np. vim lub tmux na serwerze, kopiować do schowka tego urządzenia",
   "Show the time each line was written beside it": "Pokazuj obok każdego wiersza godzinę jego zapisania",
   "Automatic": "Automatycznie",

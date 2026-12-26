@@ -1571,6 +1571,7 @@
   "Keyboard layout": "Klavye düzeni",
   "Picture, sound and keyboard": "Görüntü, ses ve klavye",
   "Send Ctrl+Alt+Del": "Ctrl+Alt+Del gönder",
+  "Type the clipboard's text": "Panodaki metni yaz",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "Terminaldeki programlar (örneğin sunucudaki vim veya tmux) bu cihazın panosuna kopyalayabilsin",
   "Show the time each line was written beside it": "Her satırın yanında yazıldığı saati göster",
   "Automatic": "Otomatik",

@@ -1571,6 +1571,7 @@
   "Keyboard layout": "Rozložení klávesnice",
   "Picture, sound and keyboard": "Obraz, zvuk a klávesnice",
   "Send Ctrl+Alt+Del": "Odeslat Ctrl+Alt+Del",
+  "Type the clipboard's text": "Zadat text ze schránky",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "Povolit programům v terminálu, například vim nebo tmux na serveru, kopírovat do schránky tohoto zařízení",
   "Show the time each line was written beside it": "Zobrazovat vedle každého řádku čas, kdy byl zapsán",
   "Automatic": "Automaticky",

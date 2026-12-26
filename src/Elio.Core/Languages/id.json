@@ -1571,6 +1571,7 @@
   "Keyboard layout": "Tata letak keyboard",
   "Picture, sound and keyboard": "Gambar, suara, dan keyboard",
   "Send Ctrl+Alt+Del": "Kirim Ctrl+Alt+Del",
+  "Type the clipboard's text": "Ketik teks dari papan klip",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "Izinkan program di terminal, seperti vim atau tmux di server, menyalin ke papan klip perangkat ini",
   "Show the time each line was written beside it": "Tampilkan waktu setiap baris ditulis di sampingnya",
   "Automatic": "Otomatis",

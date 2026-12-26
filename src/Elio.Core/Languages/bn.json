@@ -1571,6 +1571,7 @@
   "Keyboard layout": "কিবোর্ড লেআউট",
   "Picture, sound and keyboard": "ছবি, শব্দ ও কিবোর্ড",
   "Send Ctrl+Alt+Del": "Ctrl+Alt+Del পাঠান",
+  "Type the clipboard's text": "ক্লিপবোর্ডের টেক্সট টাইপ করুন",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "টার্মিনালের প্রোগ্রামগুলোকে, যেমন সার্ভারে vim বা tmux, এই ডিভাইসের ক্লিপবোর্ডে কপি করতে দিন",
   "Show the time each line was written beside it": "প্রতিটি লাইন কখন লেখা হয়েছে সেই সময় তার পাশে দেখান",
   "Automatic": "স্বয়ংক্রিয়",

@@ -1571,6 +1571,7 @@
   "Keyboard layout": "Toetsenbordindeling",
   "Picture, sound and keyboard": "Beeld, geluid en toetsenbord",
   "Send Ctrl+Alt+Del": "Ctrl+Alt+Del verzenden",
+  "Type the clipboard's text": "Tekst van het klembord typen",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "Programma's in een terminal, zoals vim of tmux op een server, naar het klembord van dit apparaat laten kopiëren",
   "Show the time each line was written beside it": "Bij elke regel het tijdstip tonen waarop deze is geschreven",
   "Automatic": "Automatisch",

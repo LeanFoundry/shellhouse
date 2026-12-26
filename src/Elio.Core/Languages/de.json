@@ -1571,6 +1571,7 @@
   "Keyboard layout": "Tastaturlayout",
   "Picture, sound and keyboard": "Bild, Ton und Tastatur",
   "Send Ctrl+Alt+Del": "Strg+Alt+Entf senden",
+  "Type the clipboard's text": "Text der Zwischenablage eintippen",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "Programmen in einem Terminal, z. B. vim oder tmux auf einem Server, das Kopieren in die Zwischenablage dieses Geräts erlauben",
   "Show the time each line was written beside it": "Neben jeder Zeile die Uhrzeit anzeigen, zu der sie geschrieben wurde",
   "Automatic": "Automatisch",

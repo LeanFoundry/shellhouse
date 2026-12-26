@@ -1571,6 +1571,7 @@
   "Keyboard layout": "چیدمان صفحه‌کلید",
   "Picture, sound and keyboard": "تصویر، صدا و صفحه‌کلید",
   "Send Ctrl+Alt+Del": "فرستادن Ctrl+Alt+Del",
+  "Type the clipboard's text": "تایپ متن کلیپ‌بورد",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "اجازه دادن به برنامه‌های داخل ترمینال، مانند vim یا tmux روی سرور، برای کپی در کلیپ‌بورد این دستگاه",
   "Show the time each line was written beside it": "نمایش زمان نوشته شدن هر خط در کنار آن",
   "Automatic": "خودکار",

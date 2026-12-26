@@ -244,6 +244,8 @@ A computer's desktop opens in a pane, next to your terminals: split it, keep it 
 
 **Ctrl+Alt+Del** never reaches a program, because this computer keeps it for itself. **Send Ctrl+Alt+Del** in the right-click menu of the tab sends it, and so does `Ctrl+Alt+End`, as in Windows' own Remote Desktop.
 
+**Type the clipboard's text**, in the same menu and in the palette, types what you copied on this computer into the desktop key by key. It is for places that take no paste, such as the screen where you sign in, and for VNC servers that do not pass the clipboard on. Elio asks first if the text has more than one line, because every line break is `Enter` there.
+
 <img src="docs/screenshots/desktop-settings-dark.webp" alt="Picture, sound and keyboard for the server office-pc: quality of the picture, size of the desktop, size of letters and windows, sound, keyboard layout, and a box for copying and pasting" width="420">
 
 **VNC servers.** A server of type **VNC** is one Elio connects to directly, with the server's VNC password. VNC itself is not encrypted: whoever is on the network in between can see the desktop and read what you type. The password is not sent as it is, but someone listening can try to guess it, most servers use only its first eight characters, and nothing proves that the right server is answering. So where the computer has SSH, open its VNC desktop through that. Elio asks before it opens a server that wants no password. Text is copied both ways, and there is no sound. Servers that allow only encrypted VNC logins (VeNCrypt, TLS) are not supported.

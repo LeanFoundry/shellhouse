@@ -1571,6 +1571,7 @@
   "Keyboard layout": "Bố cục bàn phím",
   "Picture, sound and keyboard": "Hình ảnh, âm thanh và bàn phím",
   "Send Ctrl+Alt+Del": "Gửi Ctrl+Alt+Del",
+  "Type the clipboard's text": "Gõ văn bản trong bảng nhớ tạm",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "Cho phép các chương trình trong terminal, chẳng hạn vim hoặc tmux trên máy chủ, sao chép vào bảng nhớ tạm của thiết bị này",
   "Show the time each line was written beside it": "Hiện bên cạnh mỗi dòng thời điểm dòng đó được ghi",
   "Automatic": "Tự động",

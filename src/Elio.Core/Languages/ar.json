@@ -1571,6 +1571,7 @@
   "Keyboard layout": "تخطيط لوحة المفاتيح",
   "Picture, sound and keyboard": "الصورة والصوت ولوحة المفاتيح",
   "Send Ctrl+Alt+Del": "إرسال Ctrl+Alt+Del",
+  "Type the clipboard's text": "كتابة النص الموجود في الحافظة",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "السماح للبرامج في الطرفية، مثل vim أو tmux على خادم، بالنسخ إلى حافظة هذا الجهاز",
   "Show the time each line was written beside it": "إظهار وقت كتابة كل سطر بجانبه",
   "Automatic": "تلقائي",

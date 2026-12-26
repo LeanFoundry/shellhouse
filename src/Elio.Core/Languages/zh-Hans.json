@@ -1571,6 +1571,7 @@
   "Keyboard layout": "键盘布局",
   "Picture, sound and keyboard": "画面、声音和键盘",
   "Send Ctrl+Alt+Del": "发送 Ctrl+Alt+Del",
+  "Type the clipboard's text": "输入剪贴板中的文本",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "允许终端中的程序（例如服务器上的 vim 或 tmux）复制到此设备的剪贴板",
   "Show the time each line was written beside it": "在每行旁显示该行的写入时间",
   "Automatic": "自动",
