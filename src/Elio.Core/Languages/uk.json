@@ -1573,6 +1573,7 @@
   "Keyboard layout": "Розкладка клавіатури",
   "Picture, sound and keyboard": "Зображення, звук і клавіатура",
   "Send Ctrl+Alt+Del": "Надіслати Ctrl+Alt+Del",
+  "Type the clipboard's text": "Ввести текст із буфера обміну",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "Дозволити програмам у терміналі, як-от vim або tmux на сервері, копіювати в буфер обміну цього пристрою",
   "Show the time each line was written beside it": "Показувати біля кожного рядка час, коли його було виведено",
   "Automatic": "Автоматично",

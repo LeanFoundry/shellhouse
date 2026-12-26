@@ -1573,6 +1573,7 @@
   "Keyboard layout": "פריסת המקלדת",
   "Picture, sound and keyboard": "תמונה, צליל ומקלדת",
   "Send Ctrl+Alt+Del": "שליחת Ctrl+Alt+Del",
+  "Type the clipboard's text": "הקלדת הטקסט שבלוח",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "לאפשר לתוכנות בטרמינל, כמו vim או tmux בשרת, להעתיק ללוח של מכשיר זה",
   "Show the time each line was written beside it": "הצגת השעה שבה נכתבה כל שורה לצידה",
   "Automatic": "אוטומטי",

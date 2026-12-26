@@ -1573,6 +1573,7 @@
   "Keyboard layout": "Disposition du clavier",
   "Picture, sound and keyboard": "Image, son et clavier",
   "Send Ctrl+Alt+Del": "Envoyer Ctrl+Alt+Suppr",
+  "Type the clipboard's text": "Saisir le texte du presse-papiers",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "Autoriser les programmes d'un terminal, comme vim ou tmux sur un serveur, à copier dans le presse-papiers de cet appareil",
   "Show the time each line was written beside it": "Afficher à côté de chaque ligne l'heure à laquelle elle a été écrite",
   "Automatic": "Automatique",

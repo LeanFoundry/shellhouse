@@ -1573,6 +1573,7 @@
   "Keyboard layout": "Layout della tastiera",
   "Picture, sound and keyboard": "Immagine, audio e tastiera",
   "Send Ctrl+Alt+Del": "Invia Ctrl+Alt+Canc",
+  "Type the clipboard's text": "Digita il testo degli appunti",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "Consenti ai programmi in un terminale, come vim o tmux su un server, di copiare negli appunti di questo dispositivo",
   "Show the time each line was written beside it": "Mostra accanto a ogni riga l'ora in cui è stata scritta",
   "Automatic": "Automatico",

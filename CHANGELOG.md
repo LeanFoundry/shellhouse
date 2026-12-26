@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Open Mac screen** on Android, where only Elio on Windows had it. A finger moves and clicks the pointer, two fingers enlarge the picture, the touchpad works as on any other desktop, and the row of keys has Cmd and Option.
 - The file browser remembers which folder of this computer was last open beside each server, and begins there the next time. It always began in your home folder.
 - On a Mac, the menu under Elio's name has **About Elio**, **Check for updates** and **Settings**. It was called "Avalonia Application" and told about Avalonia, which Elio is built with.
+- **Type the clipboard's text**, in the right-click menu of a desktop's tab and in the palette, types what you copied into the desktop key by key. It is for places that take no paste, such as the screen where you sign in, and for VNC servers that do not pass the clipboard on.
 
 ### Changed
 

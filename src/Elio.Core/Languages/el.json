@@ -1573,6 +1573,7 @@
   "Keyboard layout": "Διάταξη πληκτρολογίου",
   "Picture, sound and keyboard": "Εικόνα, ήχος και πληκτρολόγιο",
   "Send Ctrl+Alt+Del": "Αποστολή Ctrl+Alt+Del",
+  "Type the clipboard's text": "Πληκτρολόγηση του κειμένου από το πρόχειρο",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "Να επιτρέπεται σε προγράμματα ενός τερματικού, όπως το vim ή το tmux σε διακομιστή, να αντιγράφουν στο πρόχειρο αυτής της συσκευής",
   "Show the time each line was written beside it": "Εμφάνιση της ώρας εγγραφής κάθε γραμμής δίπλα της",
   "Automatic": "Αυτόματα",

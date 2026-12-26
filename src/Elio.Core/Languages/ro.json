@@ -1573,6 +1573,7 @@
   "Keyboard layout": "Aspectul tastaturii",
   "Picture, sound and keyboard": "Imagine, sunet și tastatură",
   "Send Ctrl+Alt+Del": "Trimiteți Ctrl+Alt+Del",
+  "Type the clipboard's text": "Tastați textul din clipboard",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "Permiteți programelor dintr-un terminal, cum ar fi vim sau tmux pe un server, să copieze în clipboardul acestui dispozitiv",
   "Show the time each line was written beside it": "Afișați lângă fiecare linie ora la care a fost scrisă",
   "Automatic": "Automat",

@@ -1573,6 +1573,7 @@
   "Keyboard layout": "Mpangilio wa kibodi",
   "Picture, sound and keyboard": "Picha, sauti na kibodi",
   "Send Ctrl+Alt+Del": "Tuma Ctrl+Alt+Del",
+  "Type the clipboard's text": "Andika maandishi ya ubao wa kunakili",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "Ruhusu programu zilizo kwenye terminal, kama vim au tmux kwenye seva, zinakili kwenye ubao wa kunakili wa kifaa hiki",
   "Show the time each line was written beside it": "Onyesha kando ya kila mstari wakati ulipoandikwa",
   "Automatic": "Otomatiki",

@@ -1573,6 +1573,7 @@
   "Keyboard layout": "Tangentbordslayout",
   "Picture, sound and keyboard": "Bild, ljud och tangentbord",
   "Send Ctrl+Alt+Del": "Skicka Ctrl+Alt+Del",
+  "Type the clipboard's text": "Skriv in texten från urklipp",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "Låt program i en terminal, till exempel vim eller tmux på en server, kopiera till den här enhetens urklipp",
   "Show the time each line was written beside it": "Visa bredvid varje rad när den skrevs",
   "Automatic": "Automatiskt",

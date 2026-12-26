@@ -1573,6 +1573,7 @@
   "Keyboard layout": "키보드 배열",
   "Picture, sound and keyboard": "화면, 소리, 키보드",
   "Send Ctrl+Alt+Del": "Ctrl+Alt+Del 보내기",
+  "Type the clipboard's text": "클립보드의 텍스트 입력",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "터미널의 프로그램(예: 서버의 vim 또는 tmux)이 이 기기의 클립보드에 복사하도록 허용",
   "Show the time each line was written beside it": "각 줄 옆에 그 줄이 기록된 시간 표시",
   "Automatic": "자동",

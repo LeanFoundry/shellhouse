@@ -1573,6 +1573,7 @@
   "Keyboard layout": "Distribución del teclado",
   "Picture, sound and keyboard": "Imagen, sonido y teclado",
   "Send Ctrl+Alt+Del": "Enviar Ctrl+Alt+Supr",
+  "Type the clipboard's text": "Escribir el texto del portapapeles",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "Permitir que los programas de un terminal, como vim o tmux en un servidor, copien al portapapeles de este dispositivo",
   "Show the time each line was written beside it": "Mostrar junto a cada línea la hora en que se escribió",
   "Automatic": "Automático",

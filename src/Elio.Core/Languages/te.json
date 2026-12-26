@@ -1573,6 +1573,7 @@
   "Keyboard layout": "కీబోర్డ్ లేఅవుట్",
   "Picture, sound and keyboard": "చిత్రం, ధ్వని, కీబోర్డ్",
   "Send Ctrl+Alt+Del": "Ctrl+Alt+Del పంపు",
+  "Type the clipboard's text": "క్లిప్‌బోర్డ్‌లోని టెక్స్ట్‌ను టైప్ చేయి",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "సర్వర్‌లోని vim లేదా tmux వంటి, టెర్మినల్‌లోని ప్రోగ్రామ్‌లు ఈ పరికరం క్లిప్‌బోర్డ్‌కు కాపీ చేయడానికి అనుమతించు",
   "Show the time each line was written beside it": "ప్రతి లైన్ పక్కన అది వ్రాయబడిన సమయాన్ని చూపు",
   "Automatic": "ఆటోమేటిక్",

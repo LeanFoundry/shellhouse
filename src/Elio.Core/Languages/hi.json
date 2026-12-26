@@ -1573,6 +1573,7 @@
   "Keyboard layout": "कीबोर्ड लेआउट",
   "Picture, sound and keyboard": "तस्वीर, आवाज़ और कीबोर्ड",
   "Send Ctrl+Alt+Del": "Ctrl+Alt+Del भेजें",
+  "Type the clipboard's text": "क्लिपबोर्ड का टेक्स्ट टाइप करें",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "टर्मिनल में चलने वाले प्रोग्राम, जैसे सर्वर पर vim या tmux, को इस डिवाइस के क्लिपबोर्ड पर कॉपी करने दें",
   "Show the time each line was written beside it": "हर पंक्ति के बगल में उसके लिखे जाने का समय दिखाएँ",
   "Automatic": "अपने-आप",

@@ -1573,6 +1573,7 @@
   "Keyboard layout": "Layout do teclado",
   "Picture, sound and keyboard": "Imagem, som e teclado",
   "Send Ctrl+Alt+Del": "Enviar Ctrl+Alt+Del",
+  "Type the clipboard's text": "Digitar o texto da área de transferência",
   "Let programs in a terminal, such as vim or tmux on a server, copy to this device's clipboard": "Permitir que programas em um terminal, como vim ou tmux em um servidor, copiem para a área de transferência deste dispositivo",
   "Show the time each line was written beside it": "Mostrar ao lado de cada linha a hora em que ela foi escrita",
   "Automatic": "Automático",
