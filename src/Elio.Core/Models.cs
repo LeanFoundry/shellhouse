@@ -863,7 +863,7 @@ public sealed class AppSettings : IVersionedFile
     /// <summary>Whether Elio asks GitHub at startup if there is a newer version. It is the only request it makes on its own.</summary>
     public bool CheckForUpdates { get; set; } = true;
 
-    /// <summary>When a newer version was last asked about, so that it is asked at most once every six hours.</summary>
+    /// <summary>When a newer version was last asked about, so that the next question is not asked too soon.</summary>
     public DateTimeOffset? LastUpdateCheck { get; set; }
 
     /// <summary>The newest version the user has been told about.</summary>
