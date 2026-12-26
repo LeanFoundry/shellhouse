@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-26
+
 ### Added
 
 - Files and folders can be copied and pasted on a Linux desktop that you open over VNC, both ways. It has to be a desktop with X11, opened through SSH with the login of its user. Nothing has to be installed there.
@@ -401,7 +403,8 @@ The first release: a terminal and SSH client for Windows, macOS, Linux, iOS and 
 - Localtonet devices in the sidebar, reached without opening a port.
 - An MCP server (`elio --mcp`) for AI tools, plugins, 20 languages, keyboard shortcuts that can be changed, and a layout for phones with an app lock.
 
-[Unreleased]: https://github.com/localtonet/elio/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/localtonet/elio/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/localtonet/elio/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/localtonet/elio/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/localtonet/elio/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/localtonet/elio/compare/v0.2.5...v0.3.0
