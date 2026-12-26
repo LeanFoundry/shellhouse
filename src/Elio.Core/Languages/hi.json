@@ -1588,6 +1588,7 @@
   "From the terminal {0}:": "टर्मिनल {0} से:",
   "Other shells": "अन्य शेल",
   "Add a shell of your own": "अपना खुद का शेल जोड़ें",
+  "Show it in the server list too": "इसे सर्वरों की सूची में भी दिखाएँ",
   "{0} did not let the command be started.": "सर्वर {0} ने कमांड को शुरू नहीं होने दिया।",
   "A program copied text while this terminal was not on screen. The clipboard was left as it was.": "जब यह टर्मिनल स्क्रीन पर नहीं था, तब एक प्रोग्राम ने टेक्स्ट कॉपी किया। क्लिपबोर्ड को जैसा था वैसा ही रहने दिया गया।",
   "Copied to the clipboard: {0} characters": "क्लिपबोर्ड पर कॉपी किया गया: {0} वर्ण",

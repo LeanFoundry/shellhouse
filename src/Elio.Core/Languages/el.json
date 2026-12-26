@@ -1588,6 +1588,7 @@
   "From the terminal {0}:": "Από το τερματικό {0}:",
   "Other shells": "Άλλα shell",
   "Add a shell of your own": "Προσθήκη δικού σας shell",
+  "Show it in the server list too": "Εμφάνιση και στη λίστα διακομιστών",
   "{0} did not let the command be started.": "Ο διακομιστής {0} δεν επέτρεψε την εκκίνηση της εντολής.",
   "A program copied text while this terminal was not on screen. The clipboard was left as it was.": "Ένα πρόγραμμα αντέγραψε κείμενο ενώ αυτό το τερματικό δεν ήταν στην οθόνη. Το πρόχειρο έμεινε όπως ήταν.",
   "Copied to the clipboard: {0} characters": "Αντιγράφηκαν στο πρόχειρο: {0} χαρακτήρες",
