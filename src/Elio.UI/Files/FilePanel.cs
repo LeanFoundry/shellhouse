@@ -85,6 +85,7 @@ public sealed class FilePanel : UserControl
     private bool _quiet;
     private HashSet<string>? _restore;
     private CancellationTokenSource? _viewing;
+    private Task _rebuilding = Task.CompletedTask;
     private CancellationTokenSource? _listing;
 
     // The listing that is still being waited for, if any. A job that ends meanwhile must not start a listing of its own over it.
@@ -818,6 +819,11 @@ public sealed class FilePanel : UserControl
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
+            // The files of the folder that stays may still be put in order. Once they are, the status line says how many there
+            // are, and that would take the place of the reason.
+            await _rebuilding;
+            if (listing.IsCancellationRequested) return true;
+
             _path.Text = CurrentPath;
             ShowError($"{path}: {ErrorText.Of(ex)}");
             Failed?.Invoke(ex);
@@ -907,7 +913,9 @@ public sealed class FilePanel : UserControl
     /// </summary>
     /// <param name="delay">How long to wait for more typing first.</param>
     /// <param name="keepScroll">Stay where the list is scrolled to, for when more results arrive while it is being read.</param>
-    private async Task RebuildAsync(TimeSpan delay = default, bool keepScroll = false)
+    private Task RebuildAsync(TimeSpan delay = default, bool keepScroll = false) => _rebuilding = RebuildNowAsync(delay, keepScroll);
+
+    private async Task RebuildNowAsync(TimeSpan delay, bool keepScroll)
     {
         _viewing?.Cancel();
         var viewing = new CancellationTokenSource();
