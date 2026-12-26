@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Files and folders can be copied and pasted on a Linux desktop that you open over VNC, both ways. It has to be a desktop with X11, opened through SSH with the login of its user. Nothing has to be installed there.
 - **Open Mac screen** on Android, where only Elio on Windows had it. A finger moves and clicks the pointer, two fingers enlarge the picture, the touchpad works as on any other desktop, and the row of keys has Cmd and Option.
 - On a Mac, the menu under Elio's name has **About Elio**, **Check for updates** and **Settings**. It was called "Avalonia Application" and told about Avalonia, which Elio is built with.
 
@@ -27,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Android 8 and older were offered the phone's own shell, which Elio can only start on Android 9 and newer.
 - On a Mac, a shell of the computer itself was not told the language when Elio was opened from the Dock. Letters such as ğ, ü and ş disappeared as they were typed in bash.
 - In a Remote Desktop, a shortcut that Elio or this computer takes for itself, such as `Alt+Tab`, or `Cmd+Q` on a Mac, opened the Start menu or a program's menu there as well.
+- Text copied here was often missing on a desktop shown by x11vnc: it loses what it is sent in its first seconds, and **Paste** stayed grey in the menus of some programs. Letters such as ğ, € and 你 did not arrive at all.
 - On a Mac and on a phone, files could not be listed or copied over FTPS with servers that want each connection for a file to go on with the session of the login. vsftpd, ProFTPD and FileZilla Server want that unless they are told otherwise.
 - Such a server forgets a session after a while, or when a copy is stopped halfway. Elio took it for one that it cannot work with, and logs in again now.
 - Names on an FTP server were wrong, or not accepted, when its greeting or its messages were written in another character set than the names.
