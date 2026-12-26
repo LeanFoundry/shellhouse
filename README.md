@@ -246,9 +246,17 @@ A computer's desktop opens in a pane, next to your terminals: split it, keep it 
 
 <img src="docs/screenshots/desktop-settings-dark.webp" alt="Picture, sound and keyboard for the server office-pc: quality of the picture, size of the desktop, size of letters and windows, sound, keyboard layout, and a box for copying and pasting" width="420">
 
-**VNC servers.** A server of type **VNC** is one Elio connects to directly, with the server's VNC password. VNC itself is not encrypted: whoever is on the network in between can see the desktop and read what you type. The password is not sent as it is, but someone listening can try to guess it, most servers use only its first eight characters, and nothing proves that the right server is answering. So where the computer has SSH, open its VNC desktop through that. Elio asks before it opens a server that wants no password. Text is copied both ways, and there is no sound. Servers that allow only encrypted VNC logins (VeNCrypt, TLS) are not supported.
+**VNC servers.** A server of type **VNC** is one Elio connects to directly, with the server's VNC password. VNC itself is not encrypted: whoever is on the network in between can see the desktop and read what you type. The password is not sent as it is, but someone listening can try to guess it, most servers use only its first eight characters, and nothing proves that the right server is answering. So where the computer has SSH, open its VNC desktop through that. Elio asks before it opens a server that wants no password. Text is copied both ways, files only as described below, and there is no sound. Servers that allow only encrypted VNC logins (VeNCrypt, TLS) are not supported.
 
 ![An Xfce desktop over VNC in an Elio pane, above a terminal on the same computer](docs/screenshots/desktop-vnc-dark.webp)
+
+**Copying files over VNC.** VNC itself carries only text. On a Linux desktop with X11 that you open through SSH, with the login of the user whose desktop it is, Elio uses the desktop's own clipboard instead, and files and folders can be copied both ways. Nothing has to be installed there.
+
+- **To the desktop**: copy files on your computer and paste them there with `Ctrl+V` or from a menu. They are sent when you paste them.
+- **To your computer**: copy files on the desktop, and Elio brings them here so that they can be pasted. It asks first when they are larger than 20 MB. On a phone they stay where they are.
+- **Text** keeps every letter this way. x11vnc, for one, knows only those of Western Europe.
+
+![Files being pasted into the file manager of a Linux desktop: a note in the corner of the desktop says how much of them is there](docs/screenshots/desktop-files-dark.webp)
 
 **A Mac's screen.** Elio sends a small helper to the Mac over SSH and starts it in the session on the Mac's screen; there is nothing to install by hand. The picture comes as H.264 video, the helper listens on the Mac alone behind a one-time token, and it ends with the connection. The first time, turn on **Elio Desktop Host** on the Mac under System Settings > Privacy & Security, both for Screen & System Audio Recording and for Accessibility. Alt is Command and the Windows key is Option. Text is copied both ways; files copied on your computer are sent when you paste them with Command+V (Alt+V), and files dropped on the pane go to the Mac's desktop. A Mac's screen can be opened from Elio on Windows and Android, so far.
 
