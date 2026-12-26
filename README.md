@@ -229,7 +229,7 @@ A computer's desktop opens in a pane, next to your terminals: split it, keep it 
 - **The login** is that of the computer itself, asked for the first time and kept in the vault. **Open remote desktop as…** shows it again, with the port, to sign in as someone else.
 - **Clipboard and sound** go along: text copied on one computer is pasted on the other. Either can be turned off.
 - **Windows' own client.** On Windows, **Open with Windows Remote Desktop** builds the same way through SSH and hands the picture to Windows' Remote Desktop, in a window of its own. Elio's own view does not take video yet, so use this where much moves on the screen. Closing the pane in Elio ends the connection.
-- **On Linux**, install xrdp and start it (`sudo systemctl enable --now xrdp`; on Fedora, RHEL and their relatives also install `xrdp-selinux`). Since Elio comes through SSH, xrdp can listen on the computer alone: `port=tcp://127.0.0.1:3389` in `/etc/xrdp/xrdp.ini`. The screen sharing built into GNOME and KDE is not supported.
+- **On Linux**, install xrdp and start it (`sudo systemctl enable --now xrdp`; on Fedora, RHEL and their relatives also install `xrdp-selinux`). Since Elio comes through SSH, xrdp can listen on the computer alone: `port=tcp://127.0.0.1:3389` in `/etc/xrdp/xrdp.ini`. xrdp starts a desktop of its own; for the one that is open on the computer's screen, see [below](#a-linux-computers-own-screen). The screen sharing built into GNOME and KDE is not supported.
 
 **Remote Desktop servers.** A server of type **RDP** is one Elio connects to directly: Network Level Authentication, the server's certificate remembered on first use, a desktop that follows the size of the pane, and on Windows a folder of yours the remote desktop can see.
 
@@ -253,6 +253,40 @@ A computer's desktop opens in a pane, next to your terminals: split it, keep it 
 **A Mac's screen.** Elio sends a small helper to the Mac over SSH and starts it in the session on the Mac's screen; there is nothing to install by hand. The picture comes as H.264 video, the helper listens on the Mac alone behind a one-time token, and it ends with the connection. The first time, turn on **Elio Desktop Host** on the Mac under System Settings > Privacy & Security, both for Screen & System Audio Recording and for Accessibility. Alt is Command and the Windows key is Option. Text is copied both ways; files copied on your computer are sent when you paste them with Command+V (Alt+V), and files dropped on the pane go to the Mac's desktop. A Mac's screen can be opened from Elio on Windows and Android, so far.
 
 Elio connects over TCP. On a slow or distant line the picture lags, and the line's upload speed at the other end counts for the most.
+
+#### A Linux computer's own screen
+
+To go on with the programs you left open at a Linux computer, use x11vnc: it shows the desktop that is on the screen there. It works with X11 and not with Wayland; `echo $XDG_SESSION_TYPE` in a terminal on that desktop says which one it is. These are the steps for Debian, Ubuntu and Linux Mint.
+
+1. Install x11vnc and give it a password. VNC uses the first eight characters.
+
+   ```bash
+   sudo apt install x11vnc
+   sudo x11vnc -storepasswd /etc/x11vnc.pass
+   sudo chmod 600 /etc/x11vnc.pass
+   ```
+
+2. Have it start with the computer. Save this as `/etc/systemd/system/x11vnc.service`:
+
+   ```ini
+   [Unit]
+   Description=x11vnc for the desktop on the screen
+   After=display-manager.service
+
+   [Service]
+   ExecStart=/usr/bin/x11vnc -display :0 -auth guess -localhost -rfbport 5900 -rfbauth /etc/x11vnc.pass -forever -shared
+   Restart=always
+   RestartSec=5
+
+   [Install]
+   WantedBy=graphical.target
+   ```
+
+   and run `sudo systemctl enable --now x11vnc`. With `-localhost` nothing on the network can reach it, only what comes in through SSH. `-shared` lets a second device open the desktop while the first still shows it.
+
+3. In Elio, right-click the server, choose **Open VNC desktop…** and enter that password and port 5900.
+
+If it does not connect, run `ps -C Xorg -o args` there. It shows the number of the display, such as `:0`, and after `-auth` the file to write in place of `guess`. The screen at the computer shows what you do and is not locked when you leave, so lock it yourself.
 
 ### Servers
 
