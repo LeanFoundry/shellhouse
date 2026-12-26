@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The README says how to open the desktop that is on a Linux computer's own screen, with x11vnc through SSH.
 - **Open remote desktop** on a Mac says that Macs do not use Remote Desktop and has a button that opens the Mac's screen instead. It showed an error that did not say what was wrong.
 - The settings of a Remote Desktop say when Windows takes another keyboard layout: when you sign in, and not in a session that was left open.
 
