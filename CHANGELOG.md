@@ -34,6 +34,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Some FTP servers have a size for folders too, and Elio took those folders for files.
 - A copy to another server that was cut short could not be taken up again where it came from an FTP server that only sends whole files.
 - The menu of a file on an FTP server had two lines on top of each other.
+- When a folder could not be opened while the files of the one before were still being put in order, the reason disappeared again at once.
 - On a Linux without the ALSA sound library, a Remote Desktop did not open and showed a long message about files that cannot be loaded. It says which package is missing now, and the `.deb` recommends that package.
 - On a Linux whose sound settings cannot be read, opening a Remote Desktop closed Elio. The desktop opens without sound now.
 - A Remote Desktop that the other side closed said "stream ended before the PDU was complete". It says that the other side closed the connection.
