@@ -123,8 +123,9 @@ public sealed class LocaltonetPanel : UserControl
         }
 
         // Right after signing in is when the question is most useful: before the first connection asks for an approval.
+        // The keys are kept in the vault and nowhere else.
         LocaltonetLogin? signedIn = AppServices.Localtonet.Latest;
-        bool anyWithoutKey = signedIn is not null && AppServices.Localtonet.DevicesOf(signedIn).Any(d => AppServices.Vault.Get(d.Id) is null);
+        bool anyWithoutKey = signedIn is not null && AppServices.Vault.IsAvailable && AppServices.Localtonet.DevicesOf(signedIn).Any(d => AppServices.Vault.Get(d.Id) is null);
         if (anyWithoutKey && await _dialogs.ConfirmAsync(
             L.T("Connect without approving each time?"),
             L.T("Without an access key, every connection to one of your devices has to be approved in the browser. Elio can ask Localtonet for an access key for each device and keep them in its vault. You approve this once."),

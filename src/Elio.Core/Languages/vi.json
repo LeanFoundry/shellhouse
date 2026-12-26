@@ -667,6 +667,8 @@
   "There is no shared terminal under this link. The sharing may have stopped.": "Không có terminal được chia sẻ nào ở liên kết này. Có thể việc chia sẻ đã dừng.",
   "There is no such port.": "Không có cổng như vậy.",
   "There is nowhere safe to keep the keys on this device.": "Không có nơi nào an toàn để lưu khóa trên thiết bị này.",
+  "There is nowhere safe to keep your sign-in on this device, so Elio forgets it when it closes.": "Không có nơi nào an toàn để lưu thông tin đăng nhập của bạn trên thiết bị này, nên Elio sẽ quên thông tin đó khi đóng.",
+  "There is nowhere safe to keep the key to your synced data on this device, so sync is off again when Elio closes.": "Không có nơi nào an toàn để lưu khóa của dữ liệu đồng bộ trên thiết bị này, nên đồng bộ sẽ lại tắt khi Elio đóng.",
   "This account already has synced data. Open it with your password.": "Tài khoản này đã có dữ liệu đồng bộ. Hãy mở bằng mật khẩu của bạn.",
   "This account has no synced data.": "Tài khoản này không có dữ liệu đồng bộ.",
   "This computer": "Máy tính này",

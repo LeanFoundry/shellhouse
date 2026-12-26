@@ -667,6 +667,8 @@
   "There is no shared terminal under this link. The sharing may have stopped.": "此链接下没有共享的终端。共享可能已停止。",
   "There is no such port.": "没有这个端口。",
   "There is nowhere safe to keep the keys on this device.": "此设备上没有可安全保存密钥的位置。",
+  "There is nowhere safe to keep your sign-in on this device, so Elio forgets it when it closes.": "此设备上没有可安全保存登录信息的位置，因此 Elio 关闭后不会记住您的登录。",
+  "There is nowhere safe to keep the key to your synced data on this device, so sync is off again when Elio closes.": "此设备上没有可安全保存同步数据密钥的位置，因此 Elio 关闭后同步会再次关闭。",
   "This account already has synced data. Open it with your password.": "此帐户已有同步数据。请用您的密码打开。",
   "This account has no synced data.": "此帐户没有同步数据。",
   "This computer": "此电脑",

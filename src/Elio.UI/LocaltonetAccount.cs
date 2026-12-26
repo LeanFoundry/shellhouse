@@ -72,6 +72,16 @@ public sealed class LocaltonetAccount
     /// <summary>Opens the approval page and waits there. Returns false if the user gave up or it expired.</summary>
     public async Task<bool> SignInAsync(DialogHost dialogs, Func<Uri, Task> openUrl)
     {
+        // Said before the browser opens, while something can still be done about it. Somebody who was not told took it
+        // for a fault that the account was gone after the next start.
+        if (!AppServices.Vault.IsAvailable && !await dialogs.ConfirmAsync(
+            L.T("Localtonet sign-in"),
+            AppServices.Vault.WithHelp(L.T("There is nowhere safe to keep your sign-in on this device, so Elio forgets it when it closes.")),
+            L.T("Continue")))
+        {
+            return false;
+        }
+
         LoginStart start;
         try
         {

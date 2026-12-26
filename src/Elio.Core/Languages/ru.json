@@ -667,6 +667,8 @@
   "There is no shared terminal under this link. The sharing may have stopped.": "По этой ссылке нет общего терминала. Возможно, общий доступ уже закрыт.",
   "There is no such port.": "Такого порта нет.",
   "There is nowhere safe to keep the keys on this device.": "На этом устройстве нет безопасного места для хранения ключей.",
+  "There is nowhere safe to keep your sign-in on this device, so Elio forgets it when it closes.": "На этом устройстве нет безопасного места для хранения данных входа, поэтому Elio забывает их при закрытии.",
+  "There is nowhere safe to keep the key to your synced data on this device, so sync is off again when Elio closes.": "На этом устройстве нет безопасного места для хранения ключа к вашим синхронизированным данным, поэтому после закрытия Elio синхронизация снова будет выключена.",
   "This account already has synced data. Open it with your password.": "В этой учётной записи уже есть синхронизированные данные. Откройте их своим паролем.",
   "This account has no synced data.": "В этой учётной записи нет синхронизированных данных.",
   "This computer": "Этот компьютер",

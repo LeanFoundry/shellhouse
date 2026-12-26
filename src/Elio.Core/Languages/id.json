@@ -667,6 +667,8 @@
   "There is no shared terminal under this link. The sharing may have stopped.": "Tidak ada terminal yang dibagikan pada tautan ini. Mungkin berbagi sudah dihentikan.",
   "There is no such port.": "Port tersebut tidak ada.",
   "There is nowhere safe to keep the keys on this device.": "Tidak ada tempat yang aman untuk menyimpan kunci di perangkat ini.",
+  "There is nowhere safe to keep your sign-in on this device, so Elio forgets it when it closes.": "Tidak ada tempat yang aman untuk menyimpan info masuk Anda di perangkat ini, jadi Elio melupakannya saat ditutup.",
+  "There is nowhere safe to keep the key to your synced data on this device, so sync is off again when Elio closes.": "Tidak ada tempat yang aman untuk menyimpan kunci data Anda yang disinkronkan di perangkat ini, jadi sinkronisasi nonaktif lagi saat Elio ditutup.",
   "This account already has synced data. Open it with your password.": "Akun ini sudah memiliki data yang disinkronkan. Buka dengan kata sandi Anda.",
   "This account has no synced data.": "Akun ini tidak memiliki data yang disinkronkan.",
   "This computer": "Komputer ini",

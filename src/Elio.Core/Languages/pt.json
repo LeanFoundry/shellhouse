@@ -667,6 +667,8 @@
   "There is no shared terminal under this link. The sharing may have stopped.": "Não há nenhum terminal compartilhado neste link. O compartilhamento pode ter sido interrompido.",
   "There is no such port.": "Essa porta não existe.",
   "There is nowhere safe to keep the keys on this device.": "Não há um lugar seguro para guardar as chaves neste dispositivo.",
+  "There is nowhere safe to keep your sign-in on this device, so Elio forgets it when it closes.": "Não há um lugar seguro para guardar a sua sessão neste dispositivo, por isso o Elio a esquece ao fechar.",
+  "There is nowhere safe to keep the key to your synced data on this device, so sync is off again when Elio closes.": "Não há um lugar seguro para guardar a chave dos seus dados sincronizados neste dispositivo, por isso a sincronização volta a ficar desativada quando o Elio fecha.",
   "This account already has synced data. Open it with your password.": "Esta conta já tem dados sincronizados. Abra-os com a sua senha.",
   "This account has no synced data.": "Esta conta não tem dados sincronizados.",
   "This computer": "Este computador",
