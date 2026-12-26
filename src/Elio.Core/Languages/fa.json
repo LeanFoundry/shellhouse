@@ -1586,6 +1586,7 @@
   "From the terminal {0}:": "از ترمینال {0}:",
   "Other shells": "شل‌های دیگر",
   "Add a shell of your own": "افزودن شل خودتان",
+  "Show it in the server list too": "در فهرست سرورها هم نمایش داده شود",
   "{0} did not let the command be started.": "سرور {0} اجازه نداد دستور اجرا شود.",
   "A program copied text while this terminal was not on screen. The clipboard was left as it was.": "برنامه‌ای متنی را کپی کرد در حالی که این ترمینال روی صفحه نبود. کلیپ‌بورد بدون تغییر ماند.",
   "Copied to the clipboard: {0} characters": "در کلیپ‌بورد کپی شد: {0} نویسه",

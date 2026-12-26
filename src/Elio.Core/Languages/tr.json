@@ -1586,6 +1586,7 @@
   "From the terminal {0}:": "{0} terminalinden:",
   "Other shells": "Diğer shell'ler",
   "Add a shell of your own": "Kendi shell'ini ekle",
+  "Show it in the server list too": "Sunucu listesinde de göster",
   "{0} did not let the command be started.": "{0} komutun başlatılmasına izin vermedi.",
   "A program copied text while this terminal was not on screen. The clipboard was left as it was.": "Bu terminal ekranda değilken bir program metin kopyaladı. Pano olduğu gibi bırakıldı.",
   "Copied to the clipboard: {0} characters": "Panoya kopyalandı: {0} karakter",
