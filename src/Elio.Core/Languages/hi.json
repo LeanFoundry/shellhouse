@@ -667,6 +667,8 @@
   "There is no shared terminal under this link. The sharing may have stopped.": "इस लिंक पर कोई शेयर किया गया टर्मिनल नहीं है। हो सकता है शेयरिंग बंद हो गई हो।",
   "There is no such port.": "ऐसा कोई पोर्ट नहीं है।",
   "There is nowhere safe to keep the keys on this device.": "इस डिवाइस पर कुंजियाँ सुरक्षित रखने की कोई जगह नहीं है।",
+  "There is nowhere safe to keep your sign-in on this device, so Elio forgets it when it closes.": "इस डिवाइस पर आपका साइन-इन सुरक्षित रखने की कोई जगह नहीं है, इसलिए Elio बंद होने पर उसे भूल जाता है।",
+  "There is nowhere safe to keep the key to your synced data on this device, so sync is off again when Elio closes.": "इस डिवाइस पर आपके सिंक किए गए डेटा की कुंजी सुरक्षित रखने की कोई जगह नहीं है, इसलिए Elio बंद होने पर सिंक फिर से बंद हो जाता है।",
   "This account already has synced data. Open it with your password.": "इस खाते में पहले से सिंक किया गया डेटा है। इसे अपने पासवर्ड से खोलें।",
   "This account has no synced data.": "इस खाते में सिंक किया गया कोई डेटा नहीं है।",
   "This computer": "यह कंप्यूटर",

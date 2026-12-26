@@ -667,6 +667,8 @@
   "There is no shared terminal under this link. The sharing may have stopped.": "Er is geen gedeelde terminal onder deze link. Mogelijk is het delen gestopt.",
   "There is no such port.": "Deze poort bestaat niet.",
   "There is nowhere safe to keep the keys on this device.": "Er is op dit apparaat geen veilige plek om de sleutels te bewaren.",
+  "There is nowhere safe to keep your sign-in on this device, so Elio forgets it when it closes.": "Er is op dit apparaat geen veilige plek om uw aanmelding te bewaren, dus Elio vergeet die bij het sluiten.",
+  "There is nowhere safe to keep the key to your synced data on this device, so sync is off again when Elio closes.": "Er is op dit apparaat geen veilige plek om de sleutel van uw gesynchroniseerde gegevens te bewaren, dus synchronisatie staat weer uit zodra Elio sluit.",
   "This account already has synced data. Open it with your password.": "Dit account heeft al gesynchroniseerde gegevens. Open ze met uw wachtwoord.",
   "This account has no synced data.": "Dit account heeft geen gesynchroniseerde gegevens.",
   "This computer": "Deze computer",

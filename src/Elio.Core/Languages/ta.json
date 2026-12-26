@@ -667,6 +667,8 @@
   "There is no shared terminal under this link. The sharing may have stopped.": "இந்த இணைப்பில் பகிரப்பட்ட டெர்மினல் எதுவும் இல்லை. பகிர்வு நின்றிருக்கலாம்.",
   "There is no such port.": "அப்படி ஒரு port இல்லை.",
   "There is nowhere safe to keep the keys on this device.": "இந்தச் சாதனத்தில் விசைகளைப் பாதுகாப்பாக வைக்க இடம் இல்லை.",
+  "There is nowhere safe to keep your sign-in on this device, so Elio forgets it when it closes.": "இந்தச் சாதனத்தில் உங்கள் உள்நுழைவைப் பாதுகாப்பாக வைக்க இடம் இல்லை, எனவே மூடப்படும்போது Elio அதை மறந்துவிடும்.",
+  "There is nowhere safe to keep the key to your synced data on this device, so sync is off again when Elio closes.": "இந்தச் சாதனத்தில் உங்கள் ஒத்திசைந்த தரவின் விசையைப் பாதுகாப்பாக வைக்க இடம் இல்லை, எனவே Elio மூடப்படும்போது ஒத்திசைவு மீண்டும் அணைக்கப்படும்.",
   "This account already has synced data. Open it with your password.": "இந்தக் கணக்கில் ஏற்கெனவே ஒத்திசைந்த தரவு உள்ளது. உங்கள் கடவுச்சொல்லால் அதைத் திறக்கவும்.",
   "This account has no synced data.": "இந்தக் கணக்கில் ஒத்திசைந்த தரவு எதுவும் இல்லை.",
   "This computer": "இந்தக் கணினி",

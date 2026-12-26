@@ -667,6 +667,8 @@
   "There is no shared terminal under this link. The sharing may have stopped.": "このリンクに共有ターミナルはありません。共有が停止された可能性があります。",
   "There is no such port.": "そのようなポートはありません。",
   "There is nowhere safe to keep the keys on this device.": "このデバイスにはキーを安全に保管できる場所がありません。",
+  "There is nowhere safe to keep your sign-in on this device, so Elio forgets it when it closes.": "このデバイスにはサインイン情報を安全に保管できる場所がありません。そのため、Elio を閉じるとサインイン情報は消えます。",
+  "There is nowhere safe to keep the key to your synced data on this device, so sync is off again when Elio closes.": "このデバイスには同期データのキーを安全に保管できる場所がありません。そのため、Elio を閉じると同期は再びオフになります。",
   "This account already has synced data. Open it with your password.": "このアカウントにはすでに同期データがあります。パスワードで開いてください。",
   "This account has no synced data.": "このアカウントには同期データがありません。",
   "This computer": "このコンピューター",

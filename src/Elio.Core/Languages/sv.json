@@ -667,6 +667,8 @@
   "There is no shared terminal under this link. The sharing may have stopped.": "Det finns ingen delad terminal under den här länken. Delningen kan ha upphört.",
   "There is no such port.": "Det finns ingen sådan port.",
   "There is nowhere safe to keep the keys on this device.": "Det finns ingen säker plats att lagra nycklarna på den här enheten.",
+  "There is nowhere safe to keep your sign-in on this device, so Elio forgets it when it closes.": "Det finns ingen säker plats att lagra din inloggning på den här enheten, så den glöms bort när Elio stängs.",
+  "There is nowhere safe to keep the key to your synced data on this device, so sync is off again when Elio closes.": "Det finns ingen säker plats att lagra nyckeln till dina synkroniserade data på den här enheten, så synkroniseringen är av igen när Elio stängs.",
   "This account already has synced data. Open it with your password.": "Det här kontot har redan synkroniserade data. Öppna dem med ditt lösenord.",
   "This account has no synced data.": "Det här kontot har inga synkroniserade data.",
   "This computer": "Den här datorn",

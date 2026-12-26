@@ -38,6 +38,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - When a folder could not be opened while the files of the one before were still being put in order, the reason disappeared again at once.
 - On a Linux without the ALSA sound library, a Remote Desktop did not open and showed a long message about files that cannot be loaded. It says which package is missing now, and the `.deb` recommends that package.
 - On a Linux whose sound settings cannot be read, opening a Remote Desktop closed Elio. The desktop opens without sound now.
+- On a Linux without a keyring, or without `secret-tool`, the Localtonet sign-in and sync were gone after a restart, and nothing had said so. Elio says it before you sign in and in the sync window now, with what to install.
 - A Remote Desktop that the other side closed said "stream ended before the PDU was complete". It says that the other side closed the connection.
 
 ## [0.5.0] - 2026-12-26

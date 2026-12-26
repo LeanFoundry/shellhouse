@@ -667,6 +667,8 @@
   "There is no shared terminal under this link. The sharing may have stopped.": "Pod tímto odkazem není žádný sdílený terminál. Sdílení mohlo být zastaveno.",
   "There is no such port.": "Takový port neexistuje.",
   "There is nowhere safe to keep the keys on this device.": "Na tomto zařízení není bezpečné místo pro uložení klíčů.",
+  "There is nowhere safe to keep your sign-in on this device, so Elio forgets it when it closes.": "Na tomto zařízení není bezpečné místo pro uložení vašeho přihlášení, takže ho Elio při zavření zapomene.",
+  "There is nowhere safe to keep the key to your synced data on this device, so sync is off again when Elio closes.": "Na tomto zařízení není bezpečné místo pro uložení klíče k vašim synchronizovaným datům, takže po zavření Elio bude synchronizace opět vypnutá.",
   "This account already has synced data. Open it with your password.": "Tento účet už má synchronizovaná data. Otevřete je svým heslem.",
   "This account has no synced data.": "Tento účet nemá žádná synchronizovaná data.",
   "This computer": "Tento počítač",

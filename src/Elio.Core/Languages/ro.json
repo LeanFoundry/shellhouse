@@ -667,6 +667,8 @@
   "There is no shared terminal under this link. The sharing may have stopped.": "Nu există niciun terminal partajat la acest link. Este posibil ca partajarea să se fi oprit.",
   "There is no such port.": "Nu există un astfel de port.",
   "There is nowhere safe to keep the keys on this device.": "Pe acest dispozitiv nu există un loc sigur în care să se păstreze cheile.",
+  "There is nowhere safe to keep your sign-in on this device, so Elio forgets it when it closes.": "Pe acest dispozitiv nu există un loc sigur în care să se păstreze autentificarea dvs., așa că Elio o uită la închidere.",
+  "There is nowhere safe to keep the key to your synced data on this device, so sync is off again when Elio closes.": "Pe acest dispozitiv nu există un loc sigur în care să se păstreze cheia datelor dvs. sincronizate, așa că sincronizarea este din nou dezactivată la închiderea Elio.",
   "This account already has synced data. Open it with your password.": "Acest cont are deja date sincronizate. Deschideți-le cu parola dvs.",
   "This account has no synced data.": "Acest cont nu are date sincronizate.",
   "This computer": "Acest computer",

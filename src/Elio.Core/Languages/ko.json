@@ -667,6 +667,8 @@
   "There is no shared terminal under this link. The sharing may have stopped.": "이 링크에는 공유된 터미널이 없습니다. 공유가 중지되었을 수 있습니다.",
   "There is no such port.": "해당 포트가 없습니다.",
   "There is nowhere safe to keep the keys on this device.": "이 기기에는 키를 안전하게 보관할 곳이 없습니다.",
+  "There is nowhere safe to keep your sign-in on this device, so Elio forgets it when it closes.": "이 기기에는 로그인 정보를 안전하게 보관할 곳이 없습니다. 그래서 Elio를 닫으면 로그인 정보가 지워집니다.",
+  "There is nowhere safe to keep the key to your synced data on this device, so sync is off again when Elio closes.": "이 기기에는 동기화 데이터의 키를 안전하게 보관할 곳이 없습니다. 그래서 Elio를 닫으면 동기화가 다시 꺼집니다.",
   "This account already has synced data. Open it with your password.": "이 계정에 이미 동기화 데이터가 있습니다. 비밀번호로 여세요.",
   "This account has no synced data.": "이 계정에는 동기화 데이터가 없습니다.",
   "This computer": "이 컴퓨터",

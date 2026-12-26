@@ -667,6 +667,8 @@
   "There is no shared terminal under this link. The sharing may have stopped.": "এই লিংকে কোনো শেয়ার করা টার্মিনাল নেই। হয়তো শেয়ার করা বন্ধ হয়ে গেছে।",
   "There is no such port.": "এমন কোনো পোর্ট নেই।",
   "There is nowhere safe to keep the keys on this device.": "এই ডিভাইসে কীগুলো নিরাপদে রাখার কোনো জায়গা নেই।",
+  "There is nowhere safe to keep your sign-in on this device, so Elio forgets it when it closes.": "এই ডিভাইসে আপনার সাইন ইন নিরাপদে রাখার কোনো জায়গা নেই, তাই বন্ধ হলে Elio তা ভুলে যায়।",
+  "There is nowhere safe to keep the key to your synced data on this device, so sync is off again when Elio closes.": "এই ডিভাইসে আপনার সিঙ্ক করা ডেটার কী নিরাপদে রাখার কোনো জায়গা নেই, তাই Elio বন্ধ হলে সিঙ্ক আবার বন্ধ হয়ে যায়।",
   "This account already has synced data. Open it with your password.": "এই অ্যাকাউন্টে আগে থেকেই সিঙ্ক করা ডেটা আছে। আপনার পাসওয়ার্ড দিয়ে খুলুন।",
   "This account has no synced data.": "এই অ্যাকাউন্টে কোনো সিঙ্ক করা ডেটা নেই।",
   "This computer": "এই কম্পিউটার",
