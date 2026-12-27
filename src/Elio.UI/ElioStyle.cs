@@ -295,18 +295,17 @@ internal static class ElioStyle
         };
 
         const uint house = 0xFFFFF4DC;
-        const uint prompt = 0xFFFFC247;
         var drawing = new Canvas
         {
             Width = MarkGrid,
             Height = MarkGrid,
             Children =
             {
-                new Avalonia.Controls.Shapes.Rectangle { Width = MarkGrid, Height = MarkGrid, RadiusX = MarkCorner, RadiusY = MarkCorner, Fill = new SolidColorBrush(0xFF0F6B5C) },
+                new Avalonia.Controls.Shapes.Rectangle { Width = MarkGrid, Height = MarkGrid, RadiusX = MarkCorner, RadiusY = MarkCorner, Fill = new SolidColorBrush(MarkTile) },
                 Stroke("M12 31 32 13 52 31", house, 5.5),
                 Stroke("M17 32v18h30V32", house, 5.5),
-                Stroke("M26 31l6 5.5-6 5.5", prompt, 4.5),
-                Stroke("M35 42h4", prompt, 4.5),
+                Stroke("M26 31l6 5.5-6 5.5", MarkPrompt, 4.5),
+                Stroke("M35 42h4", MarkPrompt, 4.5),
             },
         };
 
@@ -315,6 +314,12 @@ internal static class ElioStyle
     }
 
     private const double MarkGrid = 64;
+
+    /// <summary>The green the mark is drawn on.</summary>
+    public const uint MarkTile = 0xFF0F6B5C;
+
+    /// <summary>The color of the prompt in the mark.</summary>
+    public const uint MarkPrompt = 0xFFFFC247;
 
     /// <summary>How round the corners of the mark are at its own size of 64.</summary>
     public const double MarkCorner = 14;

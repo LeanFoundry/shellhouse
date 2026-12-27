@@ -31,6 +31,16 @@ public sealed class OwnMarkWindowTests(WindowFixture app)
         }
     });
 
+    [Fact]
+    public void TheLocalShellOnTheStartPage_HasTheColorsOfTheIcon() => app.Run(window =>
+    {
+        Border choice = window.Find<Border>("welcome-local-shell");
+        Border tile = ((StackPanel)choice.Child!).Children.OfType<Border>().Single();
+        Rectangle mark = window.View.GetVisualDescendants().OfType<Control>().First(c => Equals(c.Tag, "mark")).GetVisualDescendants().OfType<Rectangle>().Single();
+
+        Assert.Equal(((ISolidColorBrush)mark.Fill!).Color, Assert.IsAssignableFrom<ISolidColorBrush>(tile.Background).Color);
+    });
+
     private static string Described(Geometry shape, Color color) => $"{shape.Bounds} {color}";
 
     [Theory]
