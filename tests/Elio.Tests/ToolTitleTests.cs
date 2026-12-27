@@ -108,6 +108,27 @@ public sealed class ToolTitleTests
         (Status("state=clear"), ToolActivity.Waiting),
         ("\u001b]0;\u0007", ToolActivity.None));
 
+    /// <summary>What omp-lite is to send, all three signals at each step, and what is left once it has gone.</summary>
+    [EngineFact]
+    public async Task OmpLite_IsFollowedFromItsStartToItsEnd()
+    {
+        await using var terminal = new TerminalSession(new ScriptedTransport(), 40, 4);
+        (string Output, ToolActivity Activity, string Title, ProgressState Progress)[] steps =
+        [
+            ("\u001b[22;2t\u001b]0;\u03c0 > web\u0007\u001b]9;4;0;\u0007" + Status("state=idle:app=omp-lite"), ToolActivity.Waiting, "web", ProgressState.None),
+            ("\u001b]0;\u03c0 : web\u0007\u001b]9;4;3\u0007" + Status("state=working:app=omp-lite"), ToolActivity.Working, "web", ProgressState.Indeterminate),
+            ("\u001b]0;\u03c0 ! web\u0007\u001b]9;4;4;100\u0007" + Status("state=blocked:kind=permission:app=omp-lite:msg=UnVuIGl0Pw=="), ToolActivity.Waiting, "web", ProgressState.Paused),
+            ("\u001b]0;\u03c0 > web\u0007\u001b]9;4;0;\u0007" + Status("state=done:app=omp-lite"), ToolActivity.Waiting, "web", ProgressState.None),
+            ("\u001b]0;\u0007\u001b[23;2t\u001b]9;4;0;\u0007" + Status("state=clear"), ToolActivity.None, string.Empty, ProgressState.None),
+        ];
+
+        foreach ((string output, ToolActivity activity, string title, ProgressState progress) in steps)
+        {
+            terminal.Feed(System.Text.Encoding.UTF8.GetBytes(output));
+            Assert.Equal((activity, title, progress), (terminal.Activity, terminal.ProgramTitle, terminal.Progress.State));
+        }
+    }
+
     [EngineFact]
     public Task AWorkerThatIsBlocked_CountsBeforeTheOthers_AndIsClearedWithItsParent() => AssertStatusesAsync(
         (Status("state=working"), ToolActivity.Working),
