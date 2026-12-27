@@ -33,10 +33,10 @@ public sealed class ShareRelayClientTests : IAsyncLifetime
     // ---- Links ---------------------------------------------------------------------------------
 
     [Theory]
-    [InlineData("elio-share://sync.example.com/k7qm2xpd9rk7qm2xpd9r", "wss://sync.example.com/v1/share/join/k7qm2xpd9rk7qm2xpd9r")]
-    [InlineData("elio-share://127.0.0.1:8080/k7qm2xpd9rk7qm2xpd9r?plain=1", "ws://127.0.0.1:8080/v1/share/join/k7qm2xpd9rk7qm2xpd9r")]
-    [InlineData("elio-share://example.com/sync/K7QM2XPD9RK7QM2XPD9R", "wss://example.com/sync/v1/share/join/k7qm2xpd9rk7qm2xpd9r")]
-    [InlineData("  ELIO-SHARE://example.com:9443/k7qm2xpd9rk7qm2xpd9r/  ", "wss://example.com:9443/v1/share/join/k7qm2xpd9rk7qm2xpd9r")]
+    [InlineData("shellhouse-share://sync.example.com/k7qm2xpd9rk7qm2xpd9r", "wss://sync.example.com/v1/share/join/k7qm2xpd9rk7qm2xpd9r")]
+    [InlineData("shellhouse-share://127.0.0.1:8080/k7qm2xpd9rk7qm2xpd9r?plain=1", "ws://127.0.0.1:8080/v1/share/join/k7qm2xpd9rk7qm2xpd9r")]
+    [InlineData("shellhouse-share://example.com/sync/K7QM2XPD9RK7QM2XPD9R", "wss://example.com/sync/v1/share/join/k7qm2xpd9rk7qm2xpd9r")]
+    [InlineData("  SHELLHOUSE-SHARE://example.com:9443/k7qm2xpd9rk7qm2xpd9r/  ", "wss://example.com:9443/v1/share/join/k7qm2xpd9rk7qm2xpd9r")]
     public void Link_ToARoom_LeadsToItsJoinAddress(string link, string expected)
     {
         Assert.True(ShareRelayLink.TryParse(link, out Uri? join));
@@ -45,20 +45,20 @@ public sealed class ShareRelayClientTests : IAsyncLifetime
 
     [Theory]
     [InlineData(null)]
-    [InlineData("elio-share://192.168.1.5:4000")]
-    [InlineData("elio-share://example.com/short")]
-    [InlineData("elio-share://example.com/k7qm2xpd9rk7qm2xpd9r0")]
-    [InlineData("elio-share://example.com/k7qm2xpd9rk7qm2xpd9l")]
-    [InlineData("elio-share://example.com/k7qm2xpd9rk7qm2xpd9rk7qm2xpd9rk7")]
-    [InlineData("elio-share://user:pass@example.com/k7qm2xpd9rk7qm2xpd9r")]
+    [InlineData("shellhouse-share://192.168.1.5:4000")]
+    [InlineData("shellhouse-share://example.com/short")]
+    [InlineData("shellhouse-share://example.com/k7qm2xpd9rk7qm2xpd9r0")]
+    [InlineData("shellhouse-share://example.com/k7qm2xpd9rk7qm2xpd9l")]
+    [InlineData("shellhouse-share://example.com/k7qm2xpd9rk7qm2xpd9rk7qm2xpd9rk7")]
+    [InlineData("shellhouse-share://user:pass@example.com/k7qm2xpd9rk7qm2xpd9r")]
     [InlineData("https://example.com/k7qm2xpd9rk7qm2xpd9r")]
-    [InlineData("elio-share://example.com/../../v1/vault")]
+    [InlineData("shellhouse-share://example.com/../../v1/vault")]
     public void Link_ThatIsNotToARoom_IsRefused(string? link) => Assert.False(ShareRelayLink.TryParse(link, out _));
 
     [Theory]
-    [InlineData("https://sync.example.com/", "elio-share://sync.example.com/k7qm2xpd9rk7qm2xpd9r")]
-    [InlineData("http://127.0.0.1:5000/", "elio-share://127.0.0.1:5000/k7qm2xpd9rk7qm2xpd9r?plain=1")]
-    [InlineData("https://example.com/sync/", "elio-share://example.com/sync/k7qm2xpd9rk7qm2xpd9r")]
+    [InlineData("https://sync.example.com/", "shellhouse-share://sync.example.com/k7qm2xpd9rk7qm2xpd9r")]
+    [InlineData("http://127.0.0.1:5000/", "shellhouse-share://127.0.0.1:5000/k7qm2xpd9rk7qm2xpd9r?plain=1")]
+    [InlineData("https://example.com/sync/", "shellhouse-share://example.com/sync/k7qm2xpd9rk7qm2xpd9r")]
     public void Link_MadeForAServer_ReadsBackToTheSameRoom(string server, string expected)
     {
         string link = ShareRelayLink.Format(new Uri(server), "k7qm2xpd9rk7qm2xpd9r");
@@ -72,7 +72,7 @@ public sealed class ShareRelayClientTests : IAsyncLifetime
     public void Link_OfAnyText_NeverThrows()
     {
         var random = new Random(3);
-        byte[] valid = "elio-share://sync.example.com:8443/path/k7qm2xpd9rk7qm2xpd9r?plain=1"u8.ToArray();
+        byte[] valid = "shellhouse-share://sync.example.com:8443/path/k7qm2xpd9rk7qm2xpd9r?plain=1"u8.ToArray();
         for (int round = 0; round < 2000; round++)
         {
             string text = Encoding.UTF8.GetString(round % 2 == 0 ? Fuzz.Mutate(random, valid) : Fuzz.Garbage(random, 80));
@@ -106,7 +106,7 @@ public sealed class ShareRelayClientTests : IAsyncLifetime
         });
 
         await using ShareRelayHost relay = await ShareRelayHost.StartAsync(server.Address, null, shared.Share.Port, CancellationToken.None).WaitAsync(Patience);
-        Assert.StartsWith($"elio-share://127.0.0.1:{server.Address.Port}/", relay.Link, StringComparison.Ordinal);
+        Assert.StartsWith($"shellhouse-share://127.0.0.1:{server.Address.Port}/", relay.Link, StringComparison.Ordinal);
         Assert.EndsWith("?plain=1", relay.Link, StringComparison.Ordinal);
 
         await using ShareRelayViewer door = await ShareRelayViewer.OpenAsync(relay.Link, CancellationToken.None).WaitAsync(Patience);

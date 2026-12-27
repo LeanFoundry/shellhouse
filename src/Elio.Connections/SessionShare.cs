@@ -219,7 +219,7 @@ internal sealed class ShareChannel : IDisposable
 /// </remarks>
 public sealed class SessionShare
 {
-    public const string LinkScheme = "elio-share";
+    public const string LinkScheme = "shellhouse-share";
 
     private const int MaxViewers = 16;
 

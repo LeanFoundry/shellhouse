@@ -47,13 +47,13 @@ public sealed class ShareRelayException : IOException
 
 /// <summary>
 /// Links to a terminal shared through a sync server, where neither end has to be reachable from the
-/// internet: <c>elio-share://sync.example.com/k7qm2xpd9rk7qm2xpd9r</c>.
+/// internet: <c>shellhouse-share://sync.example.com/k7qm2xpd9rk7qm2xpd9r</c>.
 /// </summary>
 /// <remarks>
 /// The link names the server and the room there, and nothing else: the password is not in it. The port is
 /// left out when it is the usual one. A server reached without TLS, which only a test or a private network
-/// should have, is marked with <c>?plain=1</c>: <c>elio-share://127.0.0.1:8080/k7qm2xpd9rk7qm2xpd9r?plain=1</c>.
-/// A link without a room, <c>elio-share://host:port</c>, is the other kind: it points straight at the
+/// should have, is marked with <c>?plain=1</c>: <c>shellhouse-share://127.0.0.1:8080/k7qm2xpd9rk7qm2xpd9r?plain=1</c>.
+/// A link without a room, <c>shellhouse-share://host:port</c>, is the other kind: it points straight at the
 /// computer sharing, and <see cref="SessionShare.TryParseLink"/> reads it.
 /// </remarks>
 public static class ShareRelayLink

@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Backups end in `.shellhouse-backup`. Those made by Elio can still be restored.
 - Updates come from this repository and are signed with its own key.
 - Without a server set, sharing a terminal goes straight to your own network.
+- Links to shared terminals begin with `shellhouse-share://`.
 - `SHELLHOUSE_DATA_DIR` replaces `ELIO_DATA_DIR`.
 
 ### Removed

@@ -501,9 +501,9 @@ public sealed class SessionShareTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("example.com", 4000, "elio-share://example.com:4000")]
-    [InlineData("::1", 4000, "elio-share://[::1]:4000")]
-    [InlineData("[fe80::1]", 22, "elio-share://[fe80::1]:22")]
+    [InlineData("example.com", 4000, "shellhouse-share://example.com:4000")]
+    [InlineData("::1", 4000, "shellhouse-share://[::1]:4000")]
+    [InlineData("[fe80::1]", 22, "shellhouse-share://[fe80::1]:22")]
     public void Link_IsFormattedAndReadBack(string host, int port, string link)
     {
         Assert.Equal(link, SessionShare.FormatLink(host, port));
@@ -515,9 +515,9 @@ public sealed class SessionShareTests : IAsyncLifetime
     [InlineData(null)]
     [InlineData("")]
     [InlineData("https://example.com:4000")]
-    [InlineData("elio-share://example.com")]
-    [InlineData("elio-share://example.com:0")]
-    [InlineData("elio-share://:4000")]
+    [InlineData("shellhouse-share://example.com")]
+    [InlineData("shellhouse-share://example.com:0")]
+    [InlineData("shellhouse-share://:4000")]
     [InlineData("not a link")]
     public void Link_ThatIsNotADirectShare_IsRefused(string? link) =>
         Assert.False(SessionShare.TryParseLink(link, out _, out _));

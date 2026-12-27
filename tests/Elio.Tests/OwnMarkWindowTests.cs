@@ -36,6 +36,7 @@ public sealed class OwnMarkWindowTests(WindowFixture app)
     [Theory]
     [InlineData("elio-share://sync.elio.sh/k7qm2xpd9rk7qm2xpd9r")]
     [InlineData("elio-share://elio.sh:4100")]
+    [InlineData("shellhouse-share://elio.sh:4100")]
     public void ATerminalSharedThroughTheServersOfElio_IsNotOpened(string link) => app.Run(window =>
     {
         window.Run(L.T("Watch a shared terminal"));
