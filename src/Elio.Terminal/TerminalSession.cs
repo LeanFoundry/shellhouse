@@ -115,6 +115,9 @@ public sealed partial class TerminalSession : IAsyncDisposable
     private bool _directoryPending;
     private bool _titlePending;
 
+    // The shell came back to its prompt after the last title was set.
+    private bool _promptSinceTitle;
+
     private long _enteredAt;
 
     /// <summary>When Enter was last sent to the running program, by the clock of <see cref="Environment.TickCount64"/>. Zero until it is.</summary>
@@ -257,8 +260,11 @@ public sealed partial class TerminalSession : IAsyncDisposable
         ((TerminalSession)GCHandle.FromIntPtr(userdata).Target!)._directoryPending = true;
 
     [UnmanagedCallersOnly]
-    private static void OnEngineTitle(nint terminal, nint userdata) =>
-        ((TerminalSession)GCHandle.FromIntPtr(userdata).Target!)._titlePending = true;
+    private static void OnEngineTitle(nint terminal, nint userdata)
+    {
+        var session = (TerminalSession)GCHandle.FromIntPtr(userdata).Target!;
+        (session._titlePending, session._promptSinceTitle) = (true, false);
+    }
 
     [UnmanagedCallersOnly]
     private static unsafe void OnEngineNotification(nint terminal, nint userdata, Ghostty.DesktopNotification* notification)
@@ -441,6 +447,13 @@ public sealed partial class TerminalSession : IAsyncDisposable
                     string called = ToolTitle.NameIn(set);
                     if (called != ProgramTitle) programTitle = ProgramTitle = called;
                 }
+            }
+
+            // A tool that was killed leaves its title behind. One that a shell set for itself says nothing of a tool, and stays.
+            if (_promptSinceTitle && _titleActivity != ToolActivity.None)
+            {
+                _titleActivity = ToolActivity.None;
+                if (ProgramTitle.Length > 0) programTitle = ProgramTitle = string.Empty;
             }
 
             ToolActivity now = _statuses.Activity ?? _titleActivity;

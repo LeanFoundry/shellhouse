@@ -85,4 +85,19 @@ public sealed class TabActivityTests(WindowFixture app)
         window.Until(() => Shown(window) == (0, 1), "the icon of a tool that waits");
         Assert.Equal("Mine", tab.Title);
     });
+
+    [EngineFact]
+    public void AToolThatWasKilled_LeavesNothingOnTheTab_OnceTheShellIsBackAtItsPrompt() => app.Run(window =>
+    {
+        using var server = new GreetingServer();
+        Connect(window, server, live: 1);
+        WorkspaceTab tab = window.View.Workspace.Tabs.Single();
+        string saved = tab.Title;
+
+        server.Say(Title("\u25d0 Fix the tests"));
+        window.Until(() => Shown(window) == (1, 0) && tab.Title == "Fix the tests", "the icon of a tool at work");
+
+        server.Say("\u001b]133;A\u0007$ ");
+        window.Until(() => Shown(window) == (0, 0) && tab.Title == saved, "the tab of a plain shell");
+    });
 }
