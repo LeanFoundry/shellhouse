@@ -67,8 +67,12 @@ def png(size, corner=14):
         body = kind + data
         return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
 
-    pixels = b"".join(b"\x00" + row for row in draw(size, corner))
-    header = struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)
+    rows = draw(size, corner)
+    if corner == 0:
+        # Nothing is see-through in a full square, and the App Store takes no icon with an alpha channel.
+        rows = [bytes(value for at, value in enumerate(row) if at % 4 != 3) for row in rows]
+    pixels = b"".join(b"\x00" + row for row in rows)
+    header = struct.pack(">IIBBBBB", size, size, 8, 2 if corner == 0 else 6, 0, 0, 0)
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(pixels, 9)) + chunk(b"IEND", b"")
 
 
