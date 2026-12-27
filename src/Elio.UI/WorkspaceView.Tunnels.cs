@@ -51,6 +51,33 @@ public partial class WorkspaceView
             cancellation);
     }
 
+    /// <summary>Logs in to the server that keeps the synced data.</summary>
+    /// <param name="mayAsk">Whether questions may be asked. Without that, a login that needs an answer fails.</param>
+    /// <exception cref="SyncLoginNeededException">The user has to answer something first.</exception>
+    internal async Task<SftpConnection> ConnectSyncFolderAsync(HostEntry host, bool mayAsk, CancellationToken cancellation)
+    {
+        if (mayAsk)
+        {
+            if (!await EnsureSecretsAsync(host)) throw new OperationCanceledException(L.T("Login cancelled."));
+            return await ConnectFilesAsync(host, static (_, _) => { }, cancellation);
+        }
+
+        // A password manager may want to be unlocked, and its reference must never be sent as the password.
+        List<HostEntry> path = PathOf(host);
+        if (MissingSecrets(host).Count > 0) throw new SyncLoginNeededException();
+        List<SshEndpoint> endpoints = EndpointsFor(path);
+        if (endpoints.Any(e => PasswordManagers.IsReference(e.Password) || PasswordManagers.IsReference(e.KeyPassphrase) || PasswordManagers.IsReference(e.Proxy?.Password))) throw new SyncLoginNeededException();
+
+        try
+        {
+            return await SftpConnection.ConnectAsync(endpoints, IsTrusted, cancellation);
+        }
+        catch (Exception ex) when (ex is LoginRefusedException or HostKeyRejectedException or KeyPassphraseNeededException)
+        {
+            throw new SyncLoginNeededException();
+        }
+    }
+
     /// <summary>
     /// Asks before Elio closes while tunnels run, if the user wants to be asked about open connections. The tunnels
     /// are in no window, so they are asked about apart from what <see cref="ConfirmCloseAllAsync"/> asks.

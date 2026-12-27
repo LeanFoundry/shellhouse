@@ -48,7 +48,10 @@ public sealed class SyncedSettingsTests
         nameof(AppSettings.ProgramsMayCopy),
 
         // Where Elio connects to, who it is signed in as, and what it shares.
+        nameof(AppSettings.SyncPlace),
         nameof(AppSettings.SyncServer),
+        nameof(AppSettings.SyncHost),
+        nameof(AppSettings.SyncFolder),
         nameof(AppSettings.SyncSecrets),
         nameof(AppSettings.SyncSettings),
         nameof(AppSettings.ShareServer),

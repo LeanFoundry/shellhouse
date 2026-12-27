@@ -13,6 +13,18 @@ public abstract class CarriesUnknown
     public Dictionary<string, JsonElement>? Unknown { get; set; }
 }
 
+/// <summary>Where sync keeps the encrypted copy.</summary>
+public enum SyncPlace
+{
+    /// <summary>A sync server the user runs.</summary>
+    Server,
+
+    /// <summary>A folder on a saved SSH server.</summary>
+    Sftp,
+
+    GoogleDrive,
+}
+
 /// <summary>What a saved entry connects to.</summary>
 public enum HostKind
 {
@@ -763,8 +775,17 @@ public sealed class AppSettings : IVersionedFile
     /// </summary>
     public bool SystemNotifications { get; set; } = true;
 
-    /// <summary>Where encrypted copies of the library are kept. Empty means sync is off.</summary>
+    /// <summary>The kind of place the encrypted copy of the library is kept in.</summary>
+    public SyncPlace SyncPlace { get; set; }
+
+    /// <summary>The address of the user's own sync server, where the copy is kept on one. Empty means sync is off.</summary>
     public string? SyncServer { get; set; }
+
+    /// <summary>The saved server that has the sync folder, where the copy is kept in one.</summary>
+    public Guid? SyncHost { get; set; }
+
+    /// <summary>The folder on that server.</summary>
+    public string? SyncFolder { get; set; }
 
     /// <summary>Whether saved passwords travel with the library. They are encrypted end to end either way.</summary>
     public bool SyncSecrets { get; set; } = true;

@@ -11,7 +11,7 @@ using Elio.Core;
 namespace Elio.Sync;
 
 /// <summary>Google no longer takes the sign-in kept on this device: it was withdrawn, or not used for months.</summary>
-public sealed class GoogleSignedOutException() : IOException(L.T("Google asks you to sign in again. Open Sync and connect Google Drive once more."));
+public sealed class GoogleSignedOutException() : IOException(L.T("Google asks you to sign in again. Open Sync, turn it off on this device and connect Google Drive once more."));
 
 /// <summary>What Google knows this app by. A desktop app cannot keep the second half secret, and Google does not take it for one.</summary>
 public sealed record GoogleClient(string Id, string? Secret)
@@ -58,7 +58,6 @@ public sealed class GoogleSignIn(GoogleClient client, HttpClient http)
     public const string Scope = "https://www.googleapis.com/auth/drive.appdata";
 
     private static readonly Uri TokenAddress = new("https://oauth2.googleapis.com/token");
-    private static readonly Uri RevokeAddress = new("https://oauth2.googleapis.com/revoke");
     private static readonly TimeSpan Margin = TimeSpan.FromMinutes(1);
 
     // A browser may open connections it sends nothing on, so one that stays silent is given up soon.
@@ -83,7 +82,7 @@ public sealed class GoogleSignIn(GoogleClient client, HttpClient http)
 
         string code = await WaitForCodeAsync(listener, state, cancellation).ConfigureAwait(false);
         GoogleTokens tokens = await AskAsync(cancellation, ("grant_type", "authorization_code"), ("code", code), ("redirect_uri", back), ("code_verifier", verifier)).ConfigureAwait(false);
-        string refresh = tokens.RefreshToken ?? throw new IOException(L.T("Google did not allow this app to stay signed in."));
+        string refresh = tokens.RefreshToken ?? throw new IOException(L.T("Google Drive was not connected."));
         Keep(tokens, refresh);
         return refresh;
     }
@@ -95,17 +94,9 @@ public sealed class GoogleSignIn(GoogleClient client, HttpClient http)
         return Keep(await AskAsync(cancellation, ("grant_type", "refresh_token"), ("refresh_token", refreshToken)).ConfigureAwait(false), refreshToken);
     }
 
-    /// <summary>Tells Google that this app is done with the user's drive. What is stored there stays.</summary>
-    public async Task RevokeAsync(string refreshToken, CancellationToken cancellation)
-    {
-        _access = null;
-        using var content = new StringContent(Form(("token", refreshToken)), Encoding.UTF8, "application/x-www-form-urlencoded");
-        using HttpResponseMessage response = await http.PostAsync(RevokeAddress, content, cancellation).ConfigureAwait(false);
-    }
-
     private string Keep(GoogleTokens tokens, string refreshToken)
     {
-        string token = tokens.AccessToken ?? throw new IOException(L.T("Google gave an answer Elio does not understand."));
+        string token = tokens.AccessToken ?? throw new IOException(L.T("Google gave an answer this app does not understand."));
         _access = (token, DateTime.UtcNow + TimeSpan.FromSeconds(tokens.ExpiresIn) - Margin, refreshToken);
         return token;
     }
@@ -128,7 +119,7 @@ public sealed class GoogleSignIn(GoogleClient client, HttpClient http)
 
         if (tokens?.Error == "invalid_grant") throw new GoogleSignedOutException();
         response.EnsureSuccessStatusCode();
-        return tokens ?? throw new IOException(L.T("Google gave an answer Elio does not understand."));
+        return tokens ?? throw new IOException(L.T("Google gave an answer this app does not understand."));
     }
 
     // Google sends the browser back to a port on this computer. Whatever else knocks there is turned away.
@@ -145,7 +136,7 @@ public sealed class GoogleSignIn(GoogleClient client, HttpClient http)
                 patience.CancelAfter(RequestPatience);
                 query = QueryOf(await FirstLineAsync(stream, patience.Token).ConfigureAwait(false));
                 bool ours = query is not null && query.GetValueOrDefault("state") == state;
-                string said = !ours ? "Not found" : query!.ContainsKey("code") ? L.T("Done. You can close this page and go back to the app.") : L.T("Google Drive was not connected. You can close this page.");
+                string said = !ours ? "Not found" : query!.ContainsKey("code") ? L.T("Done. You can close this page and go back to the app.") : L.T("Google Drive was not connected.");
                 await AnswerAsync(stream, ours, said, patience.Token).ConfigureAwait(false);
                 if (!ours) continue;
             }

@@ -1011,7 +1011,7 @@ public sealed partial class DialogHost : Panel
         var lightTheme = new ComboBox { ItemsSource = themes, SelectedIndex = Math.Max(0, themes.IndexOf(settings.LightTheme)), HorizontalAlignment = HorizontalAlignment.Stretch, Tag = "light-theme" };
         CheckBox groupTabs = Check(L.T("Keep tabs of the same repository together"), settings.GroupTabsByRepository, "group-tabs");
         TextBox shareServer = Input(settings.ShareServer, tag: "share-server");
-        shareServer.PlaceholderText = AppServices.Sync.RelayServer.ToString();
+        shareServer.PlaceholderText = AppServices.Sync.RelayServer?.ToString() ?? "https://";
         CheckBox keepShells = Check(L.T("Keep local shells running when Elio closes, and pick them up again"), settings.KeepShellsRunning, "keep-shells");
         CheckBox suggestions = Check(L.T("Suggest commands typed before while typing (Right arrow accepts, Alt with Up or Down chooses)"), settings.SuggestCommands, "suggestions");
         CheckBox seedSuggestions = Check(L.T("Start suggestions from the shell's own history file"), settings.SeedSuggestionsFromShellHistory, "seed-suggestions");

@@ -37,7 +37,7 @@ public sealed class NothingKeptWindowTests(WindowFixture app)
         WhereTheVault(keeps: true, () =>
         {
             window.Run(L.T("Sync"));
-            window.Find<Button>("sync-first", window.Dialogs);
+            window.Find<Button>("sync-place-server", window.Dialogs);
             Assert.Empty(window.All<TextBlock>("sync-not-kept", window.Dialogs));
             window.Click(window.Find<Button>("secondary", window.Dialogs));
         });

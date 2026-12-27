@@ -45,14 +45,17 @@ public sealed partial class WorkspaceView
         if (!await _dialogs.ConfirmAsync(L.T("Share this terminal"), reach, L.T("Share"))) return;
 
         // The terminal goes out through the sync server, so nothing is opened on this computer and the other person can
-        // be anywhere. No account is needed for that. If the server cannot be used, nothing is shared unless the user then chooses the network this computer is on: opening
-        // a port to it is not what was asked for, so it is asked for.
+        // be anywhere. No account is needed for that. If the server cannot be used, nothing is shared unless the user
+        // then chooses the network this computer is on: opening a port to it is not what was asked for, so it is asked for.
         string link;
         try
         {
+            Uri server = AppServices.Sync.RelayServer ?? throw new InvalidOperationException(L.T("No sync server is set."));
             share.Start(IPAddress.Loopback, 0, allowInput);
-            Uri server = AppServices.Sync.RelayServer;
-            ShareRelayHost relay = await ShareRelayHost.StartAsync(server, null, share.Port, CancellationToken.None);
+
+            // The user's own sync server may be set to share for nobody but those who sync there.
+            string? code = server == AppServices.Sync.Server ? AppServices.Sync.AccountKey : null;
+            ShareRelayHost relay = await ShareRelayHost.StartAsync(server, code is null ? null : _ => Task.FromResult(code), share.Port, CancellationToken.None);
             pane.Relay = relay;
 
             // The relay going away ends the sharing, or the bar would go on saying it is shared.

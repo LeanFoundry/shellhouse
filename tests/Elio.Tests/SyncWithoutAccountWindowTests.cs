@@ -11,14 +11,80 @@ namespace Elio.Tests;
 public sealed class SyncWithoutAccountWindowTests(WindowFixture app)
 {
     [Fact]
-    public void BeforeSyncIsOn_ADeviceIsEitherTheFirstOrJoinsWithACode() => app.Run(window =>
+    public void BeforeSyncIsOn_APlaceIsChosen_AndOnAServerADeviceIsTheFirstOrJoins() => app.Run(window =>
     {
         window.Run(L.T("Sync"));
 
+        window.Find<Button>("sync-place-sftp", window.Dialogs);
+        window.Click(window.Find<Button>("sync-place-server", window.Dialogs));
         window.Find<Button>("sync-first", window.Dialogs);
         window.Find<Button>("sync-join", window.Dialogs);
-        Assert.Empty(window.All<Button>("sync-sign-in", window.Dialogs));
-        window.Click(window.Find<Button>("secondary", window.Dialogs));
+        window.Click(window.Find<Button>("dialog-close", window.Dialogs));
+    });
+
+    [Theory]
+    [InlineData("", "Enter a valid server address.")]
+    [InlineData("http://sync.example.com", "The sync server's address has to start with https://")]
+    [InlineData("https://sync.elio.sh", "Elio's own servers are not used.")]
+    [InlineData("https://Elio.SH./", "Elio's own servers are not used.")]
+    public void AnAddressThatCannotBeUsed_GoesNoFurther(string address, string why) => app.Run(window =>
+    {
+        window.Run(L.T("Sync"));
+        window.Click(window.Find<Button>("sync-place-server", window.Dialogs));
+        window.Find<TextBox>("sync-server", window.Dialogs).Text = address;
+        window.Click(window.Find<Button>("sync-first", window.Dialogs));
+
+        Assert.StartsWith(why, window.Find<TextBlock>("sync-error", window.Dialogs).Text);
+        window.Click(window.Find<Button>("dialog-close", window.Dialogs));
+    });
+
+    [Fact]
+    public void TheServersOfElio_AreNeverUsed_EvenWhenTheSettingsNameThem()
+    {
+        AppSettings settings = AppServices.Settings;
+        (string? sync, string? share) = (settings.SyncServer, settings.ShareServer);
+        try
+        {
+            settings.SyncServer = settings.ShareServer = "https://sync.elio.sh/";
+            Assert.Null(AppServices.Sync.Server);
+            Assert.Null(AppServices.Sync.RelayServer);
+
+            settings.ShareServer = "https://notelio.sh/";
+            Assert.Equal("https://notelio.sh/", AppServices.Sync.RelayServer?.ToString());
+        }
+        finally
+        {
+            (settings.SyncServer, settings.ShareServer) = (sync, share);
+        }
+    }
+
+    [Fact]
+    public void AFolderOnAServer_AsksForTheLogin_AndComesBackWithWhatWentWrong() => app.Run(window =>
+    {
+        var host = new HostEntry { Name = "box", Address = "127.0.0.1", Port = 9, User = "me" };
+        AppServices.Library.Hosts.Add(host);
+        try
+        {
+            window.Run(L.T("Sync"));
+            window.Click(window.Find<Button>("sync-place-sftp", window.Dialogs));
+            window.Click(window.Find<Button>("primary", window.Dialogs));
+
+            // The question comes in place of the sync window and not behind it, where nobody could answer.
+            window.Until(() => window.All<TextBox>("secret", window.Dialogs).Count > 0, "the question for the password");
+            Assert.Empty(window.All<TextBox>("sync-folder", window.Dialogs));
+            window.Click(window.Find<Button>("secondary", window.Dialogs));
+
+            window.Until(() => window.All<TextBox>("sync-folder", window.Dialogs).Count > 0, "the sync window to come back");
+            Assert.Equal("shellhouse-sync", window.Find<TextBox>("sync-folder", window.Dialogs).Text);
+            Assert.Equal(L.T("Login cancelled."), window.Find<TextBlock>("sync-error", window.Dialogs).Text);
+            Assert.False(AppServices.Sync.IsOn);
+            window.Click(window.Find<Button>("dialog-close", window.Dialogs));
+        }
+        finally
+        {
+            AppServices.Library.Hosts.Remove(host);
+            AppServices.Sync.TurnOff();
+        }
     });
 
     [Fact]
@@ -34,7 +100,7 @@ public sealed class SyncWithoutAccountWindowTests(WindowFixture app)
             Task.Run(() => SyncPairing.OfferLinkAsync(server.Address, code, link)).GetAwaiter().GetResult();
 
             window.Run(L.T("Sync"));
-            window.Click(window.Find<Button>("sync-server-toggle", window.Dialogs));
+            window.Click(window.Find<Button>("sync-place-server", window.Dialogs));
             window.Find<TextBox>("sync-server", window.Dialogs).Text = server.Address.ToString();
             window.Click(window.Find<Button>("sync-join", window.Dialogs));
             window.Find<TextBox>("sync-code", window.Dialogs).Text = code;

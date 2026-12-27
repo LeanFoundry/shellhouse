@@ -82,7 +82,7 @@ public sealed class GoogleDriveFolder(HttpClient http, Func<CancellationToken, T
         using HttpResponseMessage response = await SendAsync(HttpMethod.Post, $"{Uploads}?uploadType=multipart&fields=id,name", both, cancellation).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
         GoogleFile made = await response.Content.ReadFromJsonAsync(GoogleFileJson.Default.GoogleFile, cancellation).ConfigureAwait(false)
-            ?? throw new IOException(L.T("Google gave an answer Elio does not understand."));
+            ?? throw new IOException(L.T("Google gave an answer this app does not understand."));
         return new SyncFolderFile(made.Id, made.Name);
     }
 

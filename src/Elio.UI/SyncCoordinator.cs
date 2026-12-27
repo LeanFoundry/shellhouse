@@ -5,14 +5,14 @@ using Elio.Sync;
 
 namespace Elio.UI;
 
-/// <summary>Keeps this device's library in step with the encrypted copy on the sync server.</summary>
+/// <summary>The server that keeps the synced data wants something from the user before it lets sync in.</summary>
+public sealed class SyncLoginNeededException() : IOException(L.T("The server that keeps your synced data needs you to log in. Open Sync and choose Sync now."));
+
+/// <summary>Keeps this device's library in step with the encrypted copy, in the place the user chose for it.</summary>
 public sealed class SyncCoordinator
 {
     private const string DataKeyName = "sync-key";
     private static readonly TimeSpan Settle = TimeSpan.FromSeconds(2);
-
-    // Where a copy of the open-source server runs. Anyone can point Elio at their own.
-    public static string DefaultServer => Environment.GetEnvironmentVariable("ELIO_SYNC_URL") is { Length: > 0 } custom ? custom : "https://sync.elio.sh";
 
     private readonly DispatcherTimer _settle = new() { Interval = Settle };
     private bool _applying;
@@ -28,7 +28,21 @@ public sealed class SyncCoordinator
         _ = SyncNowAsync();
     };
 
-    public Uri? Server => AppServices.Settings.SyncServer is { Length: > 0 } text && Uri.TryCreate(text, UriKind.Absolute, out Uri? uri) ? uri : null;
+    /// <summary>The user's own sync server, where the copy is kept on one.</summary>
+    public Uri? Server => AppServices.Settings is { SyncPlace: SyncPlace.Server, SyncServer: { Length: > 0 } text }
+        && Uri.TryCreate(text, UriKind.Absolute, out Uri? uri) && !IsUpstream(uri) ? uri : null;
+
+    /// <summary>Whether an address is one of the servers of the app this one was made from. Nothing is sent there.</summary>
+    public static bool IsUpstream(Uri server) =>
+        server.IdnHost.TrimEnd('.') is var host && (host.Equals("elio.sh", StringComparison.OrdinalIgnoreCase) || host.EndsWith(".elio.sh", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>The place the copy is kept in, in words the user knows it by.</summary>
+    public string PlaceName => AppServices.Settings.SyncPlace switch
+    {
+        SyncPlace.GoogleDrive => "Google Drive",
+        SyncPlace.Sftp => $"{FolderHost?.Name}: {AppServices.Settings.SyncFolder}",
+        _ => Server?.Host ?? string.Empty,
+    };
 
     public bool HasKey => AppServices.Vault.GetLocal(DataKeyName) is not null;
 
@@ -55,8 +69,13 @@ public sealed class SyncCoordinator
     public static bool IsAccountKey(string? text) =>
         text is { Length: 68 } && text.StartsWith("esk_", StringComparison.Ordinal) && text.AsSpan(4).IndexOfAnyExcept("0123456789abcdef") < 0;
 
-    /// <summary>On, unlocked, and with a sync code to say whose data it is.</summary>
-    public bool IsOn => Server is not null && HasKey && AccountKey is not null;
+    /// <summary>On, unlocked, and with what it takes to reach the place the copy is kept in.</summary>
+    public bool IsOn => HasKey && AppServices.Settings.SyncPlace switch
+    {
+        SyncPlace.GoogleDrive => GoogleToken is not null,
+        SyncPlace.Sftp => AppServices.Settings.SyncHost is not null,
+        _ => Server is not null && AccountKey is not null,
+    };
 
     public DateTime? LastSync { get; private set; }
 
@@ -76,7 +95,11 @@ public sealed class SyncCoordinator
         AppServices.LibraryChanged += Schedule;
         AppServices.WorkspacesChanged += Schedule;
         AppServices.Vault.Changed += Schedule;
-        if (IsOn) _ = SyncNowAsync();
+        if (!IsOn) return;
+
+        // A server is logged in to from a window, and there is none yet.
+        if (AppServices.Settings.SyncPlace == SyncPlace.Sftp) Schedule();
+        else _ = SyncNowAsync();
     }
 
     /// <summary>Coming back to the app is a good moment to pick up changes made elsewhere.</summary>
@@ -96,19 +119,89 @@ public sealed class SyncCoordinator
     }
 
     /// <summary>
-    /// The server that carries shared terminals: the one chosen for sync, or the usual one when sync was never set up.
-    /// Sharing does not need sync to be on.
+    /// The server that carries shared terminals: the one set for it, or the user's sync server. Null where there is
+    /// neither. Sharing does not need sync to be on.
     /// </summary>
-    public Uri RelayServer =>
-        AppServices.Settings.ShareServer is { Length: > 0 } own && Uri.TryCreate(own, UriKind.Absolute, out Uri? chosen) && chosen.Scheme is "https" or "http" ? chosen
-        : Server ?? new Uri(DefaultServer);
+    public Uri? RelayServer =>
+        AppServices.Settings.ShareServer is { Length: > 0 } own && Uri.TryCreate(own, UriKind.Absolute, out Uri? chosen) && chosen.Scheme is "https" or "http" && !IsUpstream(chosen) ? chosen
+        : Server;
 
-    public SyncEngine EngineFor(Uri server) => new(new SyncServerClient(server, ProofAsync), new AppLocal(this));
+    private const string GoogleTokenName = "sync-google";
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(60) };
+
+    /// <summary>Signs in to Google. Null in a build that was given nothing to do that with, and on a phone.</summary>
+    public static GoogleSignIn? Google { get; } = GoogleClient.Current is { } client && !AppServices.MobileLayout ? new GoogleSignIn(client, Http) : null;
+
+    /// <summary>What Google gave this device to stay signed in with.</summary>
+    public string? GoogleToken => AppServices.Vault.GetLocal(GoogleTokenName);
+
+    public void SetGoogleToken(string? token) => AppServices.Vault.SetLocal(GoogleTokenName, token);
+
+    private HostEntry? FolderHost => AppServices.Library.Hosts.FirstOrDefault(h => h.Id == AppServices.Settings.SyncHost);
+
+    // The folder on a server that was used last, and which one it is.
+    private (Guid Host, string Path, SftpSyncFolder Folder)? _folder;
+
+    // Whether a login to that server may ask the user something. Sync that runs by itself never does.
+    private bool _mayAsk;
+
+    /// <summary>Works on the copy in the place that is set.</summary>
+    /// <exception cref="InvalidOperationException">The place cannot be used as it is set.</exception>
+    public SyncEngine Engine() => new(Store(), new AppLocal(this));
+
+    private ISyncStore Store()
+    {
+        AppSettings settings = AppServices.Settings;
+        switch (settings.SyncPlace)
+        {
+            case SyncPlace.GoogleDrive:
+                GoogleSignIn google = Google ?? throw new InvalidOperationException(L.T("Google Drive was not connected."));
+                return new FolderSyncStore(new GoogleDriveFolder(Http, cancellation => google.AccessAsync(GoogleToken ?? throw new GoogleSignedOutException(), cancellation)));
+
+            case SyncPlace.Sftp:
+                Guid host = settings.SyncHost ?? throw new InvalidOperationException(L.T("No sync server is set."));
+                string path = settings.SyncFolder ?? string.Empty;
+                if (_folder is not { } last || last.Host != host || last.Path != path)
+                    _folder = last = (host, path, new SftpSyncFolder(path, cancellation => LogInAsync(host, cancellation)));
+                return new FolderSyncStore(last.Folder);
+
+            default:
+                return new SyncServerClient(Server ?? throw new InvalidOperationException(L.T("No sync server is set.")), ProofAsync);
+        }
+    }
+
+    // Called on whichever thread sync works on. The login belongs to a window, which knows what was typed there.
+    private Task<Elio.Connections.SftpConnection> LogInAsync(Guid id, CancellationToken cancellation) => Dispatcher.UIThread.InvokeAsync(() =>
+    {
+        HostEntry host = AppServices.Library.Hosts.FirstOrDefault(h => h.Id == id)
+            ?? throw new IOException(L.T("The server that keeps your synced data is no longer in the list. Turn sync off here and choose another place."));
+        WorkspaceView window = OpenViews.Front?.Workspace ?? throw new SyncLoginNeededException();
+        return window.ConnectSyncFolderAsync(host, _mayAsk, cancellation);
+    });
+
+    /// <summary>
+    /// Looks into the place that is set, and says whether something is synced there already.
+    /// </summary>
+    /// <param name="mayAsk">Whether a login may ask the user something. No other dialog may be open then, or the question waits behind it.</param>
+    public async Task<bool> ExistsAsync(bool mayAsk, CancellationToken cancellation)
+    {
+        _mayAsk = mayAsk;
+        try
+        {
+            SyncEngine engine = Engine();
+            return await Task.Run(() => engine.ExistsAsync(cancellation), cancellation);
+        }
+        finally
+        {
+            _mayAsk = false;
+        }
+    }
 
     // A sync code needs nobody's word for it: holding it is the proof.
     private Task<string> ProofAsync(CancellationToken cancellation) => Task.FromResult(AccountKey!);
 
-    public async Task SyncNowAsync()
+    /// <param name="mayAsk">Whether the user asked for it and is there to answer what a login wants to know.</param>
+    public async Task SyncNowAsync(bool mayAsk = false)
     {
         if (!IsOn) return;
         if (_running)
@@ -118,6 +211,7 @@ public sealed class SyncCoordinator
         }
 
         _running = true;
+        _mayAsk = mayAsk;
         _sentSettings = false;
         try
         {
@@ -125,27 +219,34 @@ public sealed class SyncCoordinator
             {
                 _again = false;
                 Report(L.T("Syncing..."));
-                await EngineFor(Server!).SyncAsync(CancellationToken.None);
+                await Engine().SyncAsync(CancellationToken.None);
                 LastSync = DateTime.Now;
                 Report(L.T("Synced {0:HH:mm}", LastSync));
             }
             while (_again);
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidDataException or InvalidOperationException or SyncConflictException)
+        catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             Report(L.T("Sync failed: {0}", ErrorText.Of(ex)));
         }
         finally
         {
-            _running = false;
+            _running = _mayAsk = false;
+            await RestAsync();
         }
     }
+
+    /// <summary>Lets go of the connection to the server with the sync folder, which is made again when it is needed.</summary>
+    public Task RestAsync() => _folder is { } used ? used.Folder.CloseAsync() : Task.CompletedTask;
 
     /// <summary>Stops syncing on this device and forgets its key. The stored copy stays for the other devices.</summary>
     public void TurnOff()
     {
         AppServices.Vault.SetLocal(DataKeyName, null);
-        AppServices.Settings.SyncServer = null;
+
+        // Only this device lets go of Google. Withdrawing the permission there would sign out the others too.
+        SetGoogleToken(null);
+        (AppServices.Settings.SyncPlace, AppServices.Settings.SyncServer, AppServices.Settings.SyncHost, AppServices.Settings.SyncFolder) = (default, null, null, null);
         AppServices.SaveSettings();
         Report(string.Empty);
     }

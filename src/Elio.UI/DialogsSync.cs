@@ -19,13 +19,37 @@ public sealed partial class DialogHost
     /// of them this device needed.
     /// </remarks>
     /// <param name="link">A link read from a QR code, to add this device with. The window then opens on that step.</param>
-    public Task ShowSyncAsync(SyncCoordinator sync, string? link = null) => Enqueue(false, result =>
+    public Task ShowSyncAsync(SyncCoordinator sync, string? link = null) =>
+        ShowSyncAsync(sync, flow => sync.IsOn ? flow.Status() : link is null ? flow.Welcome() : flow.Join(link));
+
+    private async Task ShowSyncAsync(SyncCoordinator sync, Func<SyncFlow, Control> first)
     {
-        var stage = new Border();
-        var flow = new SyncFlow(this, sync, result, stage);
-        stage.Child = sync.IsOn ? flow.Status() : link is null ? flow.Welcome() : flow.Join(link);
-        return Card(Scrolling(stage), 460);
-    });
+        await Enqueue(false, result =>
+        {
+            var stage = new Border();
+            var flow = new SyncFlow(this, sync, result, stage);
+            stage.Child = first(flow);
+            _ = result.Task.ContinueWith(_ => flow.Leave(), TaskScheduler.Default);
+            return Card(Scrolling(stage), 460);
+        });
+
+        // Closed halfway, the window leaves no login behind.
+        if (!sync.IsOn) await sync.RestAsync();
+    }
+
+    // A login that asks something needs the sync window out of the way. It comes back on the step that follows.
+    private async Task LogInForSyncAsync(SyncCoordinator sync)
+    {
+        try
+        {
+            bool there = await sync.ExistsAsync(mayAsk: true, CancellationToken.None);
+            await ShowSyncAsync(sync, flow => flow.After(there));
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            await ShowSyncAsync(sync, flow => flow.Folder(ErrorText.Of(ex)));
+        }
+    }
 
     private async Task ChangeSyncPassphraseAsync(SyncCoordinator sync)
     {
@@ -38,15 +62,19 @@ public sealed partial class DialogHost
             return;
         }
 
-        SyncEngine engine = sync.EngineFor(sync.Server!);
         try
         {
+            SyncEngine engine = sync.Engine();
             if (await WaitAsync(L.T("Changing password"), L.T("Preparing the new key..."), null, null, cancellation => engine.ChangePassphraseAsync(first.Secret, cancellation)))
                 await ShowMessageAsync(L.T("Password changed"), L.T("Your other devices keep syncing. Use the new password on a new device."));
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             await ShowMessageAsync(L.T("Password not changed"), ErrorText.Of(ex));
+        }
+        finally
+        {
+            await sync.RestAsync();
         }
     }
 
@@ -58,14 +86,23 @@ public sealed partial class DialogHost
         // A key already fetched with a one-time code, kept for a while in case the step stops after that.
         private static (string Code, SyncPairing.DeviceLink Link, DateTime Until)? _fetched;
 
-        private string _server = AppServices.Settings.SyncServer is { Length: > 0 } chosen ? chosen : SyncCoordinator.DefaultServer;
+        private string _server = AppServices.Settings.SyncServer ?? string.Empty;
+
+        private const string DefaultFolder = "shellhouse-sync";
+
+        // Ends what a step still waits for when the window closes.
+        private readonly CancellationTokenSource _closed = new();
+
+        private static string ElsewhereToo => L.T("On the other device open Sync, choose the same place and type your sync password.");
 
         private void Show(Control page) => stage.Child = page;
+
+        public void Leave() => _closed.Cancel();
 
         private void Finish()
         {
             result.TrySetResult(true);
-            _ = sync.SyncNowAsync();
+            _ = sync.SyncNowAsync(mayAsk: true);
         }
 
         // ---- What every step is built from ----
@@ -221,9 +258,9 @@ public sealed partial class DialogHost
                 // The server answered, but with a keyring that cannot or must not be used. The message says which.
                 Fail(ErrorText.Of(ex));
             }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException)
+            catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or InvalidOperationException or IOException or System.Net.Sockets.SocketException)
             {
-                Fail(L.T("Could not reach the sync server: {0}", ErrorText.Of(ex)));
+                Fail(AppServices.Settings.SyncPlace == SyncPlace.Server ? L.T("Could not reach the sync server: {0}", ErrorText.Of(ex)) : L.T("Sync failed: {0}", ErrorText.Of(ex)));
             }
             catch (Exception ex) when (ex is FormatException or System.Text.Json.JsonException or ArgumentException or System.Security.Cryptography.CryptographicException)
             {
@@ -246,55 +283,45 @@ public sealed partial class DialogHost
         {
             Uri address = Server() ?? throw new SyncStepException(L.T("Enter a valid server address."));
             if (address.Scheme != Uri.UriSchemeHttps && !address.IsLoopback) throw new SyncStepException(L.T("The sync server's address has to start with https://"));
+            if (SyncCoordinator.IsUpstream(address)) throw new SyncStepException(L.T("Elio's own servers are not used. Enter the address of a sync server you run."));
             return address;
         }
 
         private SyncEngine Begin()
         {
-            Uri address = RequireServer();
-            AppServices.Settings.SyncServer = address.ToString();
-            return sync.EngineFor(address);
+            if (_place == SyncPlace.Server) AppServices.Settings.SyncServer = RequireServer().ToString();
+            AppServices.Settings.SyncPlace = _place;
+            return sync.Engine();
         }
+
+        // The place the steps are about. What the settings say follows when a step uses it.
+        private SyncPlace _place = AppServices.Settings.SyncPlace;
 
         // ---- The steps ----
 
         /// <summary>Before sync is on: what it is, and the ways into it from where this device stands.</summary>
         public Control Welcome()
         {
-            var error = ErrorLine();
             var options = new StackPanel { Spacing = 8 };
             options.Children.Add(Option(
-                L.T("This is my first device"),
-                L.T("Choose a password and start syncing from here."),
-                "sync-first",
-                () => Show(Create())));
-            options.Children.Add(Option(
-                L.T("I already sync on another device"),
-                L.T("Type the code that device shows. No password is needed."),
-                "sync-join",
-                () => Show(Join())));
+                L.T("A folder on one of my servers"),
+                L.T("Over SFTP, on any SSH server you saved here."),
+                "sync-place-sftp",
+                () => Show(Folder())));
+            if (SyncCoordinator.Google is not null)
+            {
+                options.Children.Add(Option(
+                    "Google Drive",
+                    L.T("In a hidden folder that only this app can open."),
+                    "sync-place-google",
+                    () => Show(GoogleDrive())));
+            }
 
-            // The server is the same for nearly everyone, so it stays out of the way until asked for.
-            TextBox server = Input(_server, tag: "sync-server");
-            server.TextChanged += (_, _) => _server = server.Text ?? string.Empty;
-            var serverField = new StackPanel
-            {
-                Spacing = 6,
-                IsVisible = false,
-                Children = { server, Hint(L.T("Where the encrypted copy is kept. Change it only if you run your own sync server.")) },
-            };
-            var serverToggle = new Button
-            {
-                Content = L.T("Sync server"),
-                Padding = new Thickness(0),
-                Background = ElioColors.Transparent,
-                Foreground = ElioColors.TextMuted,
-                FontSize = 12,
-                HorizontalAlignment = HorizontalAlignment.Left,
-                Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand),
-                Tag = "sync-server-toggle",
-            };
-            serverToggle.Click += (_, _) => serverField.IsVisible = !serverField.IsVisible;
+            options.Children.Add(Option(
+                L.T("My own sync server"),
+                L.T("A server you run yourself. Other devices join with a short code."),
+                "sync-place-server",
+                () => Show(OwnServer())));
 
             var body = new StackPanel
             {
@@ -307,13 +334,10 @@ public sealed partial class DialogHost
                         Children =
                         {
                             Point(L.T("Your servers, groups, quick commands and trusted host keys follow you. Saved passwords too, if you want.")),
-                            Point(L.T("Everything is encrypted on this device with a password only you know. The sync server cannot read it.")),
-                            Point(L.T("No account is needed. The first device makes a code, and the others take it.")),
+                            Point(L.T("Everything is encrypted on this device with a password only you know, wherever you keep it.")),
                         },
                     },
                     options,
-                    error,
-                    new StackPanel { Spacing = 6, Children = { serverToggle, serverField } },
                 },
             };
 
@@ -331,6 +355,145 @@ public sealed partial class DialogHost
             return Page(ElioStyle.IconRefresh, ElioColors.Accent, L.T("Sync"), L.T("The same servers on every device you use."), body, close);
         }
 
+        /// <summary>What follows once the place was reached: it holds synced data already, or this is the first device.</summary>
+        public Control After(bool there) => there ? Unlock() : Create();
+
+        /// <summary>A folder on a saved server.</summary>
+        /// <param name="problem">What went wrong with it the last time.</param>
+        public Control Folder(string? problem = null)
+        {
+            List<HostEntry> servers = [.. AppServices.Library.Hosts.Where(h => h.Kind == HostKind.Ssh).OrderBy(h => h.Name, StringComparer.CurrentCultureIgnoreCase)];
+            var server = new ComboBox
+            {
+                ItemsSource = servers.Select(h => $"{h.Name} ({h.Address})").ToList(),
+                SelectedIndex = Math.Max(0, servers.FindIndex(h => h.Id == AppServices.Settings.SyncHost)),
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                Tag = "sync-host",
+            };
+            TextBox folder = Input(AppServices.Settings.SyncFolder ?? DefaultFolder, tag: "sync-folder");
+            var error = ErrorLine();
+            if (servers.Count == 0) problem = L.T("Save an SSH server in the list first, then come back here.");
+            (error.Text, error.IsVisible) = (problem, problem is not null);
+            Button connect = MakeButton(L.T("Connect"), primary: true);
+            connect.IsEnabled = servers.Count > 0;
+
+            void Submit() => _ = TryAsync(connect, error, async () =>
+            {
+                _place = AppServices.Settings.SyncPlace = SyncPlace.Sftp;
+                AppServices.Settings.SyncHost = servers[server.SelectedIndex].Id;
+                AppServices.Settings.SyncFolder = string.IsNullOrWhiteSpace(folder.Text) ? DefaultFolder : folder.Text.Trim();
+                try
+                {
+                    Show(After(await sync.ExistsAsync(mayAsk: false, _closed.Token)));
+                }
+                catch (SyncLoginNeededException)
+                {
+                    result.TrySetResult(true);
+                    _ = host.LogInForSyncAsync(sync);
+                }
+            });
+
+            connect.Click += (_, _) => Submit();
+            SubmitOnEnter(folder, Submit);
+
+            var body = new StackPanel
+            {
+                Spacing = 12,
+                Children =
+                {
+                    Field(L.T("Server"), server),
+                    Field(L.T("Folder"), folder),
+                    Hint(L.T("Inside your home folder unless it starts with /. Choose the same server and folder on every device.")),
+                    error,
+                },
+            };
+            return Page(ElioStyle.IconFolderPlus, ElioColors.Accent, L.T("A folder on one of my servers"), L.T("Over SFTP, on any SSH server you saved here."), body, Back(Welcome), connect);
+        }
+
+        /// <summary>The hidden folder of this app in the user's Google Drive.</summary>
+        private Control GoogleDrive()
+        {
+            var error = ErrorLine();
+            TextBlock waiting = Hint(L.T("Waiting for the browser..."));
+            waiting.IsVisible = false;
+            Button open = MakeButton(L.T("Open the browser"), primary: true);
+            open.Tag = "sync-google-open";
+            open.Click += (_, _) => _ = TryAsync(open, error, async () =>
+            {
+                _place = AppServices.Settings.SyncPlace = SyncPlace.GoogleDrive;
+                waiting.IsVisible = true;
+                try
+                {
+                    // Nobody comes back from a page that was closed, so the wait ends by itself.
+                    using var patience = CancellationTokenSource.CreateLinkedTokenSource(_closed.Token);
+                    patience.CancelAfter(TimeSpan.FromMinutes(5));
+                    sync.SetGoogleToken(await SyncCoordinator.Google!.SignInAsync(address => AppServices.OpenUrlAsync(host, address), patience.Token));
+                    Show(After(await sync.ExistsAsync(mayAsk: false, patience.Token)));
+                }
+                finally
+                {
+                    waiting.IsVisible = false;
+                }
+            });
+
+            var body = new StackPanel
+            {
+                Spacing = 12,
+                Children =
+                {
+                    Paragraph(L.T("Sign in to Google on the page that opens, then come back here. This app cannot see your other files.")),
+                    waiting,
+                    error,
+                },
+            };
+            return Page(ElioStyle.IconDevices, ElioColors.Accent, "Google Drive", L.T("In a hidden folder that only this app can open."), body, Back(Welcome), open);
+        }
+
+        /// <summary>A sync server the user runs: its address, and whether this device is the first there.</summary>
+        private Control OwnServer()
+        {
+            _place = SyncPlace.Server;
+            TextBox server = Input(_server, tag: "sync-server");
+            server.PlaceholderText = "https://";
+            server.TextChanged += (_, _) => _server = server.Text ?? string.Empty;
+            var error = ErrorLine();
+
+            // The address is looked at here, where it can be put right, and not two steps on.
+            void Go(Func<Control> next)
+            {
+                try
+                {
+                    RequireServer();
+                    Show(next());
+                }
+                catch (SyncStepException ex)
+                {
+                    (error.Text, error.IsVisible) = (ex.Message, true);
+                }
+            }
+
+            var body = new StackPanel
+            {
+                Spacing = 12,
+                Children =
+                {
+                    Field(L.T("Address"), server),
+                    error,
+                    Option(L.T("This is my first device"), L.T("Choose a password and start syncing from here."), "sync-first", () => Go(Create)),
+                    Option(L.T("I already sync on another device"), L.T("Type the code that device shows. No password is needed."), "sync-join", () => Go(() => Join())),
+                },
+            };
+            return Page(ElioStyle.IconDevices, ElioColors.Accent, L.T("My own sync server"), L.T("A server you run yourself. Other devices join with a short code."), body, Back(Welcome));
+        }
+
+        // The step a device goes back to from choosing or typing the password.
+        private Control Place() => _place switch
+        {
+            SyncPlace.Sftp => Folder(),
+            SyncPlace.GoogleDrive => GoogleDrive(),
+            _ => OwnServer(),
+        };
+
         /// <summary>The first device: a password is chosen, and sync starts with what is on this device.</summary>
         private Control Create()
         {
@@ -346,7 +509,7 @@ public sealed partial class DialogHost
                 if (secret != again.Text) throw new SyncStepException(L.T("The two passwords do not match."));
 
                 // A code says which store on the server is this user's. It is made here.
-                if (sync.AccountKey is null) sync.SetAccountKey(SyncCoordinator.NewAccountKey());
+                if (_place == SyncPlace.Server && sync.AccountKey is null) sync.SetAccountKey(SyncCoordinator.NewAccountKey());
 
                 SyncEngine engine = Begin();
                 string recoveryKey = await Task.Run(() => engine.CreateAsync(secret, CancellationToken.None));
@@ -375,7 +538,7 @@ public sealed partial class DialogHost
                 L.T("Choose a sync password"),
                 L.T("It locks your data before it leaves this device. You type it once on each device you add."),
                 body,
-                Back(Welcome),
+                Back(Place),
                 start);
         }
 
@@ -395,7 +558,7 @@ public sealed partial class DialogHost
                 {
                     Paragraph(L.T("Your recovery key is below. If you forget your password, it is the only way to reach your data; nobody can recover it. It is shown only once.")),
                     Chip(recoveryKey, "sync-recovery"),
-                    Hint(L.T("To add another device: open Sync here again and choose Add another device. It shows a short code to type there.")),
+                    Hint(_place == SyncPlace.Server ? L.T("To add another device: open Sync here again and choose Add another device. It shows a short code to type there.") : ElsewhereToo),
                     saved,
                 },
             };
@@ -435,6 +598,7 @@ public sealed partial class DialogHost
                 Tag = "sync-use-code",
             };
             useCode.Click += (_, _) => Show(Join());
+            useCode.IsVisible = _place == SyncPlace.Server;
 
             var body = new StackPanel
             {
@@ -453,7 +617,7 @@ public sealed partial class DialogHost
                 L.T("Type your sync password"),
                 L.T("This is the password you chose on your first device."),
                 body,
-                Back(() => Join()),
+                Back(() => _place == SyncPlace.Server ? Join() : Place()),
                 unlock);
         }
 
@@ -463,6 +627,7 @@ public sealed partial class DialogHost
         /// </summary>
         public Control Join(string? link = null)
         {
+            _place = SyncPlace.Server;
             TextBox code = Input(tag: "sync-code");
             code.FontFamily = Mono;
             var error = ErrorLine();
@@ -494,7 +659,7 @@ public sealed partial class DialogHost
             if (link is not null && !Take(link)) NotACode();
 
 
-            var buttons = new List<Button> { Back(Welcome) };
+            var buttons = new List<Button> { Back(OwnServer) };
             if (AppServices.ScanQrCode is { } scanner)
             {
                 Button scan = MakeButton(L.T("Scan QR code"), primary: false);
@@ -617,6 +782,11 @@ public sealed partial class DialogHost
             };
 
             var another = new StackPanel { Spacing = 8, Children = { new TextBlock { Text = L.T("Add another device"), FontWeight = FontWeight.SemiBold, Foreground = ElioColors.Text } } };
+            if (sync.Server is not { } ownServer)
+            {
+                another.Children.Add(Paragraph(ElsewhereToo));
+            }
+            else
             {
                 // The code carries the key itself, so the other device asks for nothing more: no password to type on a phone.
                 another.Children.Add(Paragraph(L.T("Get a code here. On the other device open Sync, choose \"I already sync on another device\" and type it. No password is asked.")));
@@ -629,10 +799,10 @@ public sealed partial class DialogHost
                 {
                     byte[] dataKey = sync.DataKey ?? throw new SyncStepException(L.T("Sync is locked."));
                     string linkCode = SyncPairing.NewLinkCode();
-                    await SyncPairing.OfferLinkAsync(sync.Server!, linkCode, new SyncPairing.DeviceLink(sync.AccountKey, dataKey));
+                    await SyncPairing.OfferLinkAsync(ownServer, linkCode, new SyncPairing.DeviceLink(sync.AccountKey, dataKey));
                     shown.Children.Clear();
                     shown.Children.Add(Chip(linkCode, "sync-link-code"));
-                    shown.Children.Add(new QrView(SyncLink.Format(sync.Server!, linkCode)) { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 6, 0, 2), Tag = "sync-link-qr" });
+                    shown.Children.Add(new QrView(SyncLink.Format(ownServer, linkCode)) { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 6, 0, 2), Tag = "sync-link-qr" });
                     shown.Children.Add(Hint(L.T("On a phone there is nothing to type: open Sync in Elio there and choose Scan QR code, or point the phone's own camera at this.")));
                     shown.Children.Add(Hint(L.T("It works once, for ten minutes. Whoever has it can read your synced data, so show it only to your own device.")));
                     shown.IsVisible = true;
@@ -643,11 +813,10 @@ public sealed partial class DialogHost
                 another.Children.Add(error);
             }
 
-            string host_ = sync.Server?.Host ?? string.Empty;
             string last = sync.LastSync is DateTime when ? L.T("Last sync {0:HH:mm}.", when) : string.Empty;
 
             // What sync last said about itself already carries the time; the plain time is for when it has said nothing.
-            string lead = sync.Status is { Length: > 0 } said ? said : last.Length > 0 ? last : host_;
+            string lead = sync.Status is { Length: > 0 } said ? said : last.Length > 0 ? last : sync.PlaceName;
 
             var body = new StackPanel
             {
@@ -659,7 +828,7 @@ public sealed partial class DialogHost
                         Spacing = 9,
                         Children =
                         {
-                            Point(L.T("With a sync code and no account, on {0}.", host_)),
+                            Point(L.T("Kept here: {0}", sync.PlaceName)),
                             Point(L.T("Encrypted with your sync password before anything leaves this device.")),
                         },
                     },

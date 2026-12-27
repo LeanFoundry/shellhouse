@@ -7,7 +7,7 @@ namespace Elio.UI;
 /// <summary>A folder on one of the user's own servers that sync keeps its data in, reached by SFTP.</summary>
 /// <param name="path">The folder. A path that does not start with a slash is below the home folder.</param>
 /// <param name="connect">Logs in to the server. Called again when a connection was lost.</param>
-internal sealed class SftpSyncFolder(string path, Func<CancellationToken, Task<SftpConnection>> connect) : ISyncFolder, IDisposable
+internal sealed class SftpSyncFolder(string path, Func<CancellationToken, Task<SftpConnection>> connect) : ISyncFolder
 {
     // Encrypted libraries are small. The server's own limit is 4 MB.
     private const int LargestFile = 32 * 1024 * 1024;
@@ -15,6 +15,8 @@ internal sealed class SftpSyncFolder(string path, Func<CancellationToken, Task<S
     // Only the owner needs to see it, though what is in there is encrypted.
     private const int OwnerOnly = 0b111_000_000;
 
+    // Sync and the sync window may both be at it, over the one connection.
+    private readonly SemaphoreSlim _oneAtATime = new(1, 1);
     private SftpConnection? _connection;
     private string _folder = string.Empty;
 
@@ -29,6 +31,7 @@ internal sealed class SftpSyncFolder(string path, Func<CancellationToken, Task<S
 
     private async Task<T> WithServerAsync<T>(Func<SftpConnection, Task<T>> work, CancellationToken cancellation)
     {
+        await _oneAtATime.WaitAsync(cancellation).ConfigureAwait(false);
         try
         {
             if (_connection is not { IsConnected: true })
@@ -46,6 +49,10 @@ internal sealed class SftpSyncFolder(string path, Func<CancellationToken, Task<S
         catch (SshException ex)
         {
             throw new IOException(ex.Message, ex);
+        }
+        finally
+        {
+            _oneAtATime.Release();
         }
     }
 
@@ -103,5 +110,12 @@ internal sealed class SftpSyncFolder(string path, Func<CancellationToken, Task<S
         },
         cancellation);
 
-    public void Dispose() => _connection?.Dispose();
+    /// <summary>Lets go of the connection until the folder is needed again.</summary>
+    public async Task CloseAsync()
+    {
+        await _oneAtATime.WaitAsync().ConfigureAwait(false);
+        _connection?.Dispose();
+        _connection = null;
+        _oneAtATime.Release();
+    }
 }
