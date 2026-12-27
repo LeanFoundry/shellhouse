@@ -141,5 +141,6 @@ public sealed record TerminalTheme(string Name, uint Foreground, uint Background
 
     private static uint Hex(string text) => uint.Parse(text, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture);
 
-    public static TerminalTheme Named(string name) => All.FirstOrDefault(t => t.Name == name) ?? Default;
+    // The light theme goes by another name in a backup made by Elio.
+    public static TerminalTheme Named(string name) => All.FirstOrDefault(t => t.Name == (name == "Elio Light" ? "Shellhouse Light" : name)) ?? Default;
 }

@@ -32,4 +32,7 @@ public sealed class OwnNameTests
     [InlineData("backup.elio-backup")]
     public void ABackup_CanBePickedWithEitherEnding(string name) =>
         Assert.Contains(new[] { BackupFile.Extension, BackupFile.ElioExtension }, ending => name.EndsWith(ending, StringComparison.Ordinal));
+
+    [Fact]
+    public void TheLightThemeOfElio_IsTheLightThemeHere() => Assert.Equal("Shellhouse Light", Elio.Terminal.TerminalTheme.Named("Elio Light").Name);
 }
