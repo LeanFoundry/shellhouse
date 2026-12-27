@@ -5,6 +5,12 @@
   <ItemGroup>
     <PackageReference Include="Konscious.Security.Cryptography.Argon2" />
   </ItemGroup>
+  <!-- What Google knows this app by, given to a release build with -p:GoogleClientId=... -p:GoogleClientSecret=...
+       A build without them does not offer Google Drive. -->
+  <ItemGroup Condition="'$(GoogleClientId)' != ''">
+    <AssemblyMetadata Include="GoogleClientId" Value="$(GoogleClientId)" />
+    <AssemblyMetadata Include="GoogleClientSecret" Value="$(GoogleClientSecret)" />
+  </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Elio.Tests" />
   </ItemGroup>

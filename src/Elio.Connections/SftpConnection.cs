@@ -154,7 +154,7 @@ public sealed class SftpConnection : FileConnection
 
     private protected override Task RemoveAsync(RemoteEntry entry, CancellationToken cancellation) => entry.Source!.DeleteAsync(cancellation);
 
-    internal override Task DeleteFileAsync(string path, CancellationToken cancellation) => Client.DeleteFileAsync(path, cancellation);
+    public override Task DeleteFileAsync(string path, CancellationToken cancellation) => Client.DeleteFileAsync(path, cancellation);
 
     internal override Task DeletePartAsync(string part, CancellationToken cancellation) => SftpCopy.DeleteRemotePartAsync(Client, part, cancellation);
 

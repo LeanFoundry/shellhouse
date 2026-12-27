@@ -128,7 +128,7 @@ public sealed partial class FtpConnection : FileConnection
     private protected override Task RemoveAsync(RemoteEntry entry, CancellationToken cancellation) =>
         RunAsync((line, token) => line.DoAsync((entry.IsDirectory && !entry.IsSymbolicLink ? "RMD " : "DELE ") + entry.FullPath, token), cancellation);
 
-    internal override Task DeleteFileAsync(string path, CancellationToken cancellation) => RunAsync((line, token) => line.DoAsync("DELE " + path, token), cancellation);
+    public override Task DeleteFileAsync(string path, CancellationToken cancellation) => RunAsync((line, token) => line.DoAsync("DELE " + path, token), cancellation);
 
     internal override async Task DeletePartAsync(string part, CancellationToken cancellation)
     {

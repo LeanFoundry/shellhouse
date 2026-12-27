@@ -38,8 +38,24 @@ public sealed partial class SyncWireJson : JsonSerializerContext;
 /// <summary>Someone else uploaded first. Fetch, merge and try again.</summary>
 public sealed class SyncConflictException() : Exception(L.T("Another device updated the data during sync."));
 
+/// <summary>
+/// Where the encrypted copy is kept: a sync server, or a folder of the user's own. It keeps one keyring and one sealed
+/// document with a version number, and can read neither.
+/// </summary>
+public interface ISyncStore
+{
+    /// <summary>What is stored, or null if there is nothing yet.</summary>
+    Task<StoredVault?> GetAsync(CancellationToken cancellation);
+
+    /// <summary>Replaces what is stored, and returns its new version.</summary>
+    /// <exception cref="SyncConflictException">The stored version is no longer the expected one.</exception>
+    Task<long> PutAsync(VaultUpload upload, CancellationToken cancellation);
+
+    Task DeleteAsync(CancellationToken cancellation);
+}
+
 /// <summary>Talks to a sync server. Proves who the user is with the sync code.</summary>
-public sealed class SyncServerClient(Uri server, Func<CancellationToken, Task<string>> proof, HttpClient? http = null)
+public sealed class SyncServerClient(Uri server, Func<CancellationToken, Task<string>> proof, HttpClient? http = null) : ISyncStore
 {
     private readonly HttpClient _http = http ?? new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
 
@@ -101,7 +117,7 @@ public sealed class SyncResult
 }
 
 /// <summary>Turns sync on, unlocks it on another device, and keeps the copies in step.</summary>
-public sealed class SyncEngine(SyncServerClient server, ISyncLocal local)
+public sealed class SyncEngine(ISyncStore server, ISyncLocal local)
 {
     private const int MaxAttempts = 5;
 

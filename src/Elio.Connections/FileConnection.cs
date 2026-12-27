@@ -170,7 +170,7 @@ public abstract class FileConnection : IDisposable
     internal abstract Task DownloadAsync(string remotePath, string localPath, DateTime modifiedUtc, Action<long> setPosition, Action<long> add, CancellationToken cancellation, IReadOnlyList<TransferThrottle>? limits = null, string? part = null);
 
     /// <summary>Removes the file at a path. A link there is followed or not, as the server has it.</summary>
-    internal abstract Task DeleteFileAsync(string path, CancellationToken cancellation);
+    public abstract Task DeleteFileAsync(string path, CancellationToken cancellation);
 
     /// <summary>Removes the temporary file of a transfer the user cancelled. One that stays behind does no harm: the next attempt looks at it before using it.</summary>
     internal abstract Task DeletePartAsync(string part, CancellationToken cancellation);
