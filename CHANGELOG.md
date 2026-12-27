@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The app is called Shellhouse and has an icon of its own. Its data folder, saved passwords and links are its own too, so it can be installed and run beside Elio.
 - Backups end in `.shellhouse-backup`. Those made by Elio can still be restored.
 - Updates come from this repository and are signed with its own key.
+- Without a server set, sharing a terminal goes straight to your own network.
 - `SHELLHOUSE_DATA_DIR` replaces `ELIO_DATA_DIR`.
 
 ### Removed

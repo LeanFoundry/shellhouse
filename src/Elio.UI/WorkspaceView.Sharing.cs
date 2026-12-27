@@ -42,15 +42,21 @@ public sealed partial class WorkspaceView
         string reach = allowInput
             ? L.T("Anyone who has the link and the password will see this terminal and can type into it, until you stop sharing.")
             : L.T("Anyone who has the link and the password will see this terminal, until you stop sharing.");
-        if (!await _dialogs.ConfirmAsync(L.T("Share this terminal"), reach, L.T("Share"))) return;
+        Uri? server = AppServices.Sync.RelayServer;
+        if (!await _dialogs.ConfirmAsync(L.T("Share this terminal"), reach, server is null ? L.T("Share on my network") : L.T("Share"))) return;
+
+        if (server is null)
+        {
+            if (await ShareOnNetworkAsync(share, allowInput) is string local) await ShowSharedAsync(pane, share, local);
+            return;
+        }
 
         // The terminal goes out through the sync server, so nothing is opened on this computer and the other person can
         // be anywhere. No account is needed for that. If the server cannot be used, nothing is shared unless the user
         // then chooses the network this computer is on: opening a port to it is not what was asked for, so it is asked for.
-        string link;
+        string? link;
         try
         {
-            Uri server = AppServices.Sync.RelayServer ?? throw new InvalidOperationException(L.T("No sync server is set."));
             share.Start(IPAddress.Loopback, 0, allowInput);
 
             // The user's own sync server may be set to share for nobody but those who sync there.
@@ -68,26 +74,38 @@ public sealed partial class WorkspaceView
             string question = L.T("The sync server could not be reached: {0}\n\nShare on your own network instead? Anyone on the same network who has the link and the password can then connect to this computer directly.", ErrorText.Of(ex));
             if (!await _dialogs.ConfirmAsync(L.T("Share this terminal"), question, L.T("Share on my network"))) return;
 
-            // Only the one address the link names is listened on, not every network this computer happens to be in.
-            if (AddressOnNetwork() is not IPAddress address)
-            {
-                await _dialogs.ConfirmAsync(L.T("Share this terminal"), L.T("This computer is not on a network that others could reach it through."), L.T("Close"));
-                return;
-            }
-
-            try
-            {
-                share.Start(address, 0, allowInput);
-            }
-            catch (Exception local) when (local is SocketException or InvalidOperationException or ArgumentException)
-            {
-                await _dialogs.ConfirmAsync(L.T("Share this terminal"), ErrorText.Of(local), L.T("Close"));
-                return;
-            }
-
-            link = SessionShare.FormatLink(address.ToString(), share.Port);
+            link = await ShareOnNetworkAsync(share, allowInput);
+            if (link is null) return;
         }
 
+        await ShowSharedAsync(pane, share, link);
+    }
+
+    /// <summary>Shares on the network this computer is on. Returns the link, or null when that could not be done, after saying why.</summary>
+    private async Task<string?> ShareOnNetworkAsync(SessionShare share, bool allowInput)
+    {
+        // Only the one address the link names is listened on, not every network this computer happens to be in.
+        if (AddressOnNetwork() is not IPAddress address)
+        {
+            await _dialogs.ConfirmAsync(L.T("Share this terminal"), L.T("This computer is not on a network that others could reach it through."), L.T("Close"));
+            return null;
+        }
+
+        try
+        {
+            share.Start(address, 0, allowInput);
+        }
+        catch (Exception ex) when (ex is SocketException or InvalidOperationException or ArgumentException)
+        {
+            await _dialogs.ConfirmAsync(L.T("Share this terminal"), ErrorText.Of(ex), L.T("Close"));
+            return null;
+        }
+
+        return SessionShare.FormatLink(address.ToString(), share.Port);
+    }
+
+    private async Task ShowSharedAsync(TerminalPane pane, SessionShare share, string link)
+    {
         UpdateBar(pane);
 
         // The link alone lets nobody in. The password goes another way, so a link that leaks is not enough;
