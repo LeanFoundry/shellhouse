@@ -148,4 +148,14 @@ public sealed class SyncWithoutAccountWindowTests(WindowFixture app)
             AppServices.Library.Hosts.Remove(host);
         }
     });
+
+    [Fact]
+    public void AGoogleSignInThatWasNotFinished_IsForgottenWithTheWindow() => app.Run(window =>
+    {
+        window.Run(L.T("Sync"));
+        AppServices.Sync.SetGoogleToken("left over");
+        window.Click(window.Find<Button>("dialog-close", window.Dialogs));
+
+        window.Until(() => AppServices.Sync.GoogleToken is null, "the sign-in to be forgotten");
+    });
 }

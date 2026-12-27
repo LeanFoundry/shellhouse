@@ -34,7 +34,9 @@ public sealed partial class DialogHost
         });
 
         // Closed halfway, the window leaves no login behind.
-        if (!sync.IsOn) await sync.RestAsync();
+        if (sync.IsOn) return;
+        if (sync.GoogleToken is not null) sync.SetGoogleToken(null);
+        await sync.RestAsync();
     }
 
     // A login that asks something needs the sync window out of the way. It comes back on the step that follows.
