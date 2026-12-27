@@ -103,6 +103,15 @@ public sealed class UpdateSignatureTests
         Assert.Equal(Convert.FromBase64String(OpenSslPublicKey), keys[0]);
     }
 
+    // Elio signs its releases with this key. What it signs is not for this app, so the key must never come back in a merge.
+    [Fact]
+    public void TrustedKeys_AreOwnOnes_AndNotElios()
+    {
+        const string elios = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE+uDkNrhF7e6OEyjLO+3e8ZXyT2MkELjr49LbgllW2PkmfIrLZUBzdXNFLT68YSbmLUm7ElMUwAkGu5PDzN+JaA==";
+        Assert.NotEmpty(UpdateSignature.TrustedKeys);
+        Assert.DoesNotContain(elios, UpdateSignature.TrustedKeys.Select(Convert.ToBase64String));
+    }
+
     [Fact]
     public void TrustedKeys_AreReadFromTheEmbeddedFile_AndAllOfThemAreUsable()
     {
@@ -428,7 +437,7 @@ public sealed class UpdateFilesTests : IDisposable
 
 public sealed class UpdateCheckReleaseTests
 {
-    private static string Answer(string tag, string url = "https://github.com/localtonet/elio/releases/tag/v1.2.3") =>
+    private static string Answer(string tag, string url = "https://github.com/LeanFoundry/shellhouse/releases/tag/v1.2.3") =>
         $$"""{"tag_name":"{{tag}}","html_url":"{{url}}","name":"ignored"}""";
 
     [Fact]
@@ -467,9 +476,9 @@ public sealed class UpdateCheckReleaseTests
         Assert.Equal(expected, UpdateCheck.IsPlainTag(tag));
 
     [Theory]
-    [InlineData("https://example.com/localtonet/elio/releases/tag/v1.2.3")]
-    [InlineData("http://github.com/localtonet/elio/releases/tag/v1.2.3")]
-    [InlineData("https://user@github.com/localtonet/elio")]
+    [InlineData("https://example.com/LeanFoundry/shellhouse/releases/tag/v1.2.3")]
+    [InlineData("http://github.com/LeanFoundry/shellhouse/releases/tag/v1.2.3")]
+    [InlineData("https://user@github.com/LeanFoundry/shellhouse")]
     public void TryReadRelease_PageThatIsNotOnGitHubOverHttps_IsRefused(string page) =>
         Assert.False(UpdateCheck.TryReadRelease(Answer("v1.2.3", page), out _));
 
@@ -679,7 +688,7 @@ public sealed class UpdateInstallerTests : IDisposable
     }
 
     private static ReleaseInfo Release(string version = "1.1.0", string? tag = "v1.1.0") =>
-        new(version, tag, new Uri("https://github.com/localtonet/elio/releases/tag/v1.1.0"));
+        new(version, tag, new Uri("https://github.com/LeanFoundry/shellhouse/releases/tag/v1.1.0"));
 
     private Task InstallAsync(ReleaseInfo? release = null, UpdateTarget? target = null, IProgress<double>? progress = null) =>
         UpdateInstaller.InstallAsync(release ?? Release(), Running, target ?? WindowsTarget, _program, progress, CancellationToken.None);
@@ -701,7 +710,7 @@ public sealed class UpdateInstallerTests : IDisposable
         Assert.Equal("NEW", File.ReadAllText(_program));
         Assert.Equal("OLD", File.ReadAllText(_program + UpdateFiles.AsideSuffix));
         Assert.Equal(1.0, reports.Last());
-        Assert.All(_requested, address => Assert.StartsWith("https://github.com/localtonet/elio/releases/download/v1.1.0/", address.AbsoluteUri));
+        Assert.All(_requested, address => Assert.StartsWith("https://github.com/LeanFoundry/shellhouse/releases/download/v1.1.0/", address.AbsoluteUri));
         Assert.Equal(["update.json", "update.json.sig", "shellhouse-win-x64.zip"], _requested.Select(address => address.Segments[^1]));
     }
 

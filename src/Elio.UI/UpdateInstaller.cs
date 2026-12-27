@@ -14,7 +14,7 @@ public sealed class UpdateException(string message, Exception? inner = null) : E
 /// </summary>
 public static class UpdateInstaller
 {
-    private const string DownloadFolder = "https://github.com/localtonet/elio/releases/download/";
+    private const string DownloadFolder = "https://github.com/LeanFoundry/shellhouse/releases/download/";
     private const string ManifestName = "update.json";
     private const string WaitArgument = "--wait-for-exit=";
     private const int LargestSignature = 128;

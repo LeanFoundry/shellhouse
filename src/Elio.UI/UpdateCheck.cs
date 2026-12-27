@@ -17,7 +17,7 @@ public sealed record ReleaseInfo(string Version, string? Tag, Uri Page);
 /// </summary>
 public static class UpdateCheck
 {
-    private const string LatestRelease = "https://api.github.com/repos/localtonet/elio/releases/latest";
+    private const string LatestRelease = "https://api.github.com/repos/LeanFoundry/shellhouse/releases/latest";
     private const string ReleaseHost = "github.com";
     private const int LargestAnswer = 1024 * 1024;
 

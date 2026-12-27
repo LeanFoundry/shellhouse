@@ -10,10 +10,10 @@
       What Windows shows under Properties > Details, and what a code signing service checks before it signs: the
       product name is the project's name and the product version is exactly the version, with no commit hash behind it.
     -->
-    <Product>Elio</Product>
-    <Company>The Elio Authors</Company>
-    <Authors>The Elio Authors</Authors>
-    <Copyright>Copyright 2026 The Elio Authors</Copyright>
+    <Product>Shellhouse</Product>
+    <Company>The Shellhouse Authors</Company>
+    <Authors>The Shellhouse Authors</Authors>
+    <Copyright>Copyright 2026 The Elio Authors and the Shellhouse Authors</Copyright>
     <Description>A fast, free and open-source terminal and SSH client.</Description>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
