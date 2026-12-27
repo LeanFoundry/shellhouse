@@ -1,11 +1,11 @@
 name: Feature request
-description: Something Elio does not do yet, or could do better.
+description: Something Shellhouse does not do yet, or could do better.
 labels: [enhancement]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for the idea. Please look through the [open issues](https://github.com/localtonet/elio/issues) first: if someone has asked for it already, a thumbs-up on that issue counts for more than a new one.
+        Thank you for the idea. Please look through the [open issues](https://github.com/LeanFoundry/shellhouse/issues) first: if someone has asked for it already, a thumbs-up on that issue counts for more than a new one.
 
   - type: textarea
     id: problem
@@ -18,7 +18,7 @@ body:
   - type: textarea
     id: idea
     attributes:
-      label: What you would like Elio to do
+      label: What you would like Shellhouse to do
       description: How it could work, as seen by the person using it. Where it would be (the palette, Settings, a right-click menu) and what it would be called.
     validations:
       required: true
@@ -46,4 +46,4 @@ body:
     attributes:
       label: Helping
       options:
-        - label: I would like to send a pull request for this. ([CONTRIBUTING.md](https://github.com/localtonet/elio/blob/main/CONTRIBUTING.md) says how.)
+        - label: I would like to send a pull request for this. ([CONTRIBUTING.md](https://github.com/LeanFoundry/shellhouse/blob/main/CONTRIBUTING.md) says how.)

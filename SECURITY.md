@@ -1,6 +1,8 @@
 # Security
 
-Elio handles credentials that grant access to your servers. We take that responsibility seriously and welcome reports that help us keep Elio secure.
+Shellhouse handles credentials that grant access to your servers. We take that responsibility seriously and welcome reports that help us keep Shellhouse secure.
+
+Shellhouse is a fork of [Elio](https://github.com/localtonet/elio). If a problem is in Elio as well, please also report it to [Elio](https://github.com/localtonet/elio/security), privately.
 
 ## Reporting a vulnerability
 
@@ -10,7 +12,7 @@ Use **Report a vulnerability** in the repository’s **Security** tab to start a
 
 To help us investigate, include as much of the following as you can:
 
-- The Elio version and operating system.
+- The Shellhouse version and operating system.
 - What an attacker needs to control to exploit the issue, such as a remote server, an imported file, another user account on the same device, the sync server, or network traffic.
 - Steps to reproduce the issue, along with a minimal example or proof of concept if available.
 
@@ -22,7 +24,7 @@ You can expect an initial response within one week. Once a fix is released, we w
 
 This policy covers:
 
-- The Elio desktop and mobile applications.
+- The Shellhouse desktop application.
 - The sync server in `server/Elio.SyncServer`.
 - The bundled copy of SSH.NET in `vendor/SSH.NET`.
 
@@ -30,10 +32,10 @@ We are particularly interested in vulnerabilities that allow a remote server, te
 
 ## Security boundaries
 
-Elio is not designed to protect against malicious software already running with your user account’s permissions on your device. That level of local compromise is outside Elio’s security boundary.
+Shellhouse is not designed to protect against malicious software already running with your user account’s permissions on your device. That level of local compromise is outside Shellhouse’s security boundary.
 
-For details on the protections Elio provides and their limitations, see the [Security section of the README](README.md#security).
+For details on the protections Shellhouse provides and their limitations, see the [Security section of the README](README.md#security).
 
 ## Supported versions
 
-Security fixes are provided in the latest release of Elio.
+Security fixes are provided in the latest release of Shellhouse.

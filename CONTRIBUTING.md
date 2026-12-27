@@ -1,6 +1,6 @@
-# Contributing to Elio
+# Contributing to Shellhouse
 
-Thank you for helping. Bug reports, fixes, translations and new features are all welcome. This page says how to build Elio, how to check a change, and what a pull request needs.
+Thank you for helping. Bug reports, fixes, translations and new features are all welcome. This page says how to build Shellhouse, how to check a change, and what a pull request needs.
 
 Found a security problem? Do not open an issue for it. [SECURITY.md](SECURITY.md) says how to report it privately.
 
@@ -10,17 +10,19 @@ Found a security problem? Do not open an issue for it. [SECURITY.md](SECURITY.md
 - **A new feature or a larger change:** open an issue first and describe what you want to do. A short talk before the work saves a pull request that goes in a direction the project cannot take.
 - **A small fix** (a typo, a wrong translation, a clear bug with an obvious fix): send the pull request straight away.
 
+A change that is just as useful in Elio, the project this is a fork of, is better sent [there](https://github.com/localtonet/elio): it comes here with the next merge.
+
 Everyone taking part is expected to follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Building
 
-Elio targets .NET 10. Install the [.NET 10 SDK](https://dotnet.microsoft.com/download), then from the repository root:
+Shellhouse targets .NET 10. Install the [.NET 10 SDK](https://dotnet.microsoft.com/download), then from the repository root:
 
 ```bash
 dotnet run --project src/Elio.Desktop
 ```
 
-The terminal engine, libghostty-vt, is in `native/out` for Windows (x64) and Linux (x64), so on those systems that is all you need. On a Mac, or for the other systems, build the engine first; [Building from source](README.md#building-from-source) in the README has the commands, and also covers the phone apps, single-file builds and packaging.
+The terminal engine, libghostty-vt, is in `native/out` for Windows (x64) and Linux (x64), so on those systems that is all you need. On a Mac, or for the other systems, build the engine first; [Build it](README.md#build-it) in the README has the commands.
 
 The phone apps need workloads that the desktop app does not:
 
@@ -34,7 +36,7 @@ dotnet workload install android ios
 dotnet test tests/Elio.Tests
 ```
 
-The tests need no workloads, no network and no terminal engine, and they never touch your own Elio data: each run points Elio's data folder at a temporary one. They run on Windows, Linux and macOS in CI, and every pull request has to pass them on all three.
+The tests need no workloads, no network and no terminal engine, and they never touch your own Shellhouse data: each run points Shellhouse's data folder at a temporary one. They run on Windows, Linux and macOS in CI, and every pull request has to pass them on all three.
 
 Add a test with your change wherever the change can be tested without a window or a network: parsing, file handling, the vault, sync, importers, the updater and so on. `tests/Elio.Tests` has many examples. A bug fix is best sent with the test that failed before it.
 
@@ -61,30 +63,30 @@ Translations are plain JSON files in `src/Elio.Core/Languages`, one per language
 
 `dotnet test tests/Elio.Tests` checks every file: that it is a flat map of text to text, that no English text is listed twice, that every translation has the placeholders of its English text, and that `_names.json` lists exactly the languages that have a file.
 
-The README and the website list the languages and say how many there are; update both when you add one.
+The README says how many languages there are; update it when you add one.
 
 ## Plugins
 
-A plugin is a separate program that talks to Elio over its standard input and output, so writing one needs no change to Elio itself. The protocol is described in [docs/PLUGINS.md](docs/PLUGINS.md), and a working example is in [docs/plugin-example](docs/plugin-example). A change to the protocol is a change to Elio; open an issue for it first.
+A plugin is a separate program that talks to Shellhouse over its standard input and output, so writing one needs no change to Shellhouse itself. The protocol is described in [docs/PLUGINS.md](docs/PLUGINS.md), and a working example is in [docs/plugin-example](docs/plugin-example). A change to the protocol is a change to Shellhouse; open an issue for it first.
 
 ## Pull requests
 
 - **One change per pull request.** A fix and an unrelated clean-up are two pull requests.
-- **Say what changes for the person using Elio**, and how you checked it. For a change to the interface, a screenshot helps.
+- **Say what changes for the person using Shellhouse**, and how you checked it. For a change to the interface, a screenshot helps.
 - **Tests and a build that pass:** `dotnet build src/Elio.Desktop -c Release` and `dotnet test tests/Elio.Tests`.
-- **Keep the documentation true.** When you change what Elio does, change the README (and `docs/PLUGINS.md` for the plugin protocol) in the same pull request. New text in the interface goes through `L.T("...")` so that it can be translated; you do not have to translate it yourself.
-- **Note the change in [CHANGELOG.md](CHANGELOG.md)**, under "Unreleased", in a line written for the person using Elio.
+- **Keep the documentation true.** When you change what Shellhouse does, change the README (and `docs/PLUGINS.md` for the plugin protocol) in the same pull request. New text in the interface goes through `L.T("...")` so that it can be translated; you do not have to translate it yourself.
+- **Note the change in [CHANGELOG.md](CHANGELOG.md)**, under "Unreleased", in a line written for the person using Shellhouse.
 - **Plain commit messages:** a first line that says what the commit does, in the imperative ("Add an AppImage for Linux"), and below it, if it helps, why.
 - **Leave out what you did not mean to change**, such as reformatted files, editor settings, build output or a new dependency that the change does not need. A new package is a decision in its own right; say why it is needed.
 - **Security-sensitive code** (the vault, sync, the updater, host keys, anything that handles passwords or keys) gets a closer review. Explain what an attacker could and could not do after your change.
 
-By sending a pull request you agree that your contribution is licensed under the [Apache License 2.0](LICENSE), like the rest of Elio.
+By sending a pull request you agree that your contribution is licensed under the [Apache License 2.0](LICENSE), like the rest of Shellhouse.
 
-## How Elio is written about
+## How Shellhouse is written about
 
-The README, the interface and the website share one style. Please keep it in what you write:
+The README and the interface share one style. Please keep it in what you write:
 
-- **Plain and concrete.** Say what happens, in the words the person using Elio would use: "Elio asks before it runs a plugin for the first time", not "plugin execution is gated behind user consent".
+- **Plain and concrete.** Say what happens, in the words the person using Shellhouse would use: "Shellhouse asks before it runs a plugin for the first time", not "plugin execution is gated behind user consent".
 - **Name things the way the interface names them,** in bold: **Split right**, **Check for updates**. Keys and commands go in code: `Ctrl+Shift+P`, `dotnet test`.
 - **Short sentences, active voice, no hype.** No "seamless", "powerful" or "blazing fast"; say what it does and let the reader judge. If a limitation matters, say it plainly.
 - **Comments in the code follow the same style.** They say why, not what, in full sentences.

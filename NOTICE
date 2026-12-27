@@ -1,3 +1,9 @@
+Shellhouse
+Copyright 2026 The Shellhouse Authors
+
+Shellhouse is a changed version of Elio (https://github.com/localtonet/elio), made from
+its version 0.5.1. What was changed is in CHANGELOG.md and in the history of the repository.
+
 Elio
 Copyright 2026 The Elio Authors
 
@@ -17,7 +23,7 @@ vendor/SSH.NET/THIRD-PARTY-NOTICES.TXT.
 The Android app reads QR codes with ZXing.Net (https://github.com/micjahn/ZXing.Net),
 Copyright (c) Michael Jahn and the ZXing authors, Apache License 2.0.
 
-The packages of Elio also contain these libraries, each under its own license:
+The packages of Shellhouse also contain these libraries, each under its own license:
 
 Avalonia (https://github.com/AvaloniaUI/Avalonia),
 Copyright 2013-2026 The AvaloniaUI Project, MIT License.

@@ -1,14 +1,29 @@
 # Changelog
 
-What changed in each release of Elio. The newest release is at the top, and what is done but not released yet is under "Unreleased".
+What changed in each release of Shellhouse. The newest release is at the top, and what is done but not released yet is under "Unreleased". Everything from 0.5.1 down is the history of [Elio](https://github.com/localtonet/elio), from which Shellhouse was made.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each release is a tag such as `v0.1.8`, and its files are on the [releases page](https://github.com/localtonet/elio/releases).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each release is a tag such as `v1.0.0`, and its files are on the [releases page](https://github.com/LeanFoundry/shellhouse/releases).
 
 ## [Unreleased]
 
 ### Added
 
-- A tab shows an icon before its name while Claude Code works in it, and another one when Claude Code waits for you or has finished. It works in WSL and over SSH too.
+- A tab shows an icon while the program in it works, and another one when it waits for you or has finished. It knows Claude Code, Codex, Gemini CLI, Qwen Code and omp by their titles, and any program that uses the Program Status Protocol (OSC 7501). It works in WSL and over SSH too.
+- A tab takes the title its program sets. A name you gave it stays.
+- Sync can keep its encrypted copy in a folder on one of your SSH servers, or in Google Drive in builds that were made for it.
+
+### Changed
+
+- The app is called Shellhouse and has an icon of its own. Its data folder, saved passwords and links are its own too, so it can be installed and run beside Elio.
+- Backups end in `.shellhouse-backup`. Those made by Elio can still be restored.
+- Updates come from this repository and are signed with its own key.
+- `SHELLHOUSE_DATA_DIR` replaces `ELIO_DATA_DIR`.
+
+### Removed
+
+- Everything for AI tools: the column beside the terminals, the MCP server and its settings.
+- Localtonet: signing in, devices and access keys.
+- The default sync server. Without a server of your own, a terminal can be shared on your own network only.
 
 ## [0.5.1] - 2026-12-26
 
