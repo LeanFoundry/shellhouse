@@ -2,7 +2,7 @@
 
 <h1 align="center">Shellhouse</h1>
 
-A terminal, SSH and remote desktop client for Windows and Linux.
+A terminal, SSH and remote desktop client for Windows.
 
 > **This is a fork of [Elio](https://github.com/localtonet/elio)**, made from version 0.5.1. Nearly all of the code is the work of the Elio authors. Shellhouse is a separate project: it is not made, supported or endorsed by them. Please report problems with Shellhouse [here](https://github.com/LeanFoundry/shellhouse/issues), not to Elio.
 
@@ -24,10 +24,9 @@ A terminal, SSH and remote desktop client for Windows and Linux.
 
 Download from the [releases page](https://github.com/LeanFoundry/shellhouse/releases/latest). .NET does not have to be installed.
 
-- **Windows:** unpack the `.zip` and start `shellhouse.exe`. The program is not signed with a Windows certificate, so Windows may warn before it runs.
-- **Linux:** install the `.deb` with `sudo apt install ./shellhouse-linux-x64.deb`, make the `.AppImage` executable and start it, or unpack the `.tar.gz`.
+Unpack the `.zip` and start `shellhouse.exe`. The program is not signed with a Windows certificate, so Windows may warn before it runs.
 
-`SHA256SUMS` on the same page has the checksum of every file. There are no builds for macOS, Android or iOS. Their code is still here and can be [built](#build-it), but it has not been tried since the fork.
+`SHA256SUMS` on the same page has the checksum of every file. There are no builds for Linux, macOS, Android or iOS. Their code is still here and can be [built](#build-it), but nobody tests it for now.
 
 ## What it does
 
@@ -109,7 +108,7 @@ Sync through Google Drive is in the code but turned off in the releases. The cop
 
 ### Releases
 
-A tag such as `v1.2.3` runs [the release workflow](.github/workflows/release.yml), which builds Windows and Linux (x64 and ARM64) and publishes them. A tag with a hyphen becomes a pre-release, which is not offered as an update.
+A tag such as `v1.2.3` runs [the release workflow](.github/workflows/release.yml), which builds Windows (x64 and ARM64) and publishes it. The repository variable `RELEASE_LINUX` set to `true` adds Linux. A tag with a hyphen becomes a pre-release, which is not offered as an update.
 
 For updates from inside the app, the workflow signs `update.json` with the private key in the secret `UPDATE_SIGNING_KEY`. A fork of this fork makes its own key with `sh build/update-key.sh <private key file>` and replaces the one in `src/Elio.Core/update-keys.txt`. Without the secret, a release is only announced.
 

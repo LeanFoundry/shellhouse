@@ -6,8 +6,8 @@
 # Before anything is built, the "languages" job checks that every text in the code is in every language file. A release
 # that lacks one stops there, with the list of what is missing. A run by hand goes on, with a warning.
 #
-# macOS and Android are left out until there are certificates and keys to sign them with. Set the repository variables
-# RELEASE_MACOS and RELEASE_ANDROID to true to build them.
+# Only Windows is released so far. Set the repository variable RELEASE_LINUX to true to build Linux too. macOS and Android
+# are left out until there are certificates and keys to sign them with: RELEASE_MACOS and RELEASE_ANDROID turn them on.
 #
 # The Windows and Android builds carry a helper that shows a Mac's screen. It is built on a Mac first (the "mac-helper" job) and
 # signed with the macOS certificate below. What a user allows it on their Mac stays allowed from one release to the
@@ -83,8 +83,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Build for Windows and Linux
-        run: sh build/native.sh win-x64 linux-x64 linux-arm64
+      - name: Build for Windows
+        run: sh build/native.sh win-x64
+
+      - name: Build for Linux
+        if: ${{ vars.RELEASE_LINUX == 'true' }}
+        run: sh build/native.sh linux-x64 linux-arm64
 
       # Kept apart, as Android is below: trouble with Windows on ARM costs that build, not the others.
       - name: Build for Windows on ARM
@@ -93,6 +97,7 @@ jobs:
 
       # Kept apart so that trouble with the NDK costs the Android package, not the desktop builds.
       - name: Build for Android
+        if: ${{ vars.RELEASE_ANDROID == 'true' }}
         continue-on-error: true
         run: ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" sh build/native.sh android-arm64 android-arm android-x64
 
@@ -156,19 +161,13 @@ jobs:
     needs: [native, mac-helper]
     strategy:
       fail-fast: false
+      # Windows on ARM is published from an x64 runner, as linux-arm64 is. It is optional: when it fails, the release goes
+      # out without it, and a copy on ARM that tries to update says the release has no build for its system.
       matrix:
-        include:
-          - rid: win-x64
-            os: windows-latest
-          # Windows on ARM, published from an x64 runner as linux-arm64 is. Optional: when it fails, the release goes
-          # out without it, and a copy on ARM that tries to update says the release has no build for its system.
-          - rid: win-arm64
-            os: windows-latest
-            optional: true
-          - rid: linux-x64
-            os: ubuntu-latest
-          - rid: linux-arm64
-            os: ubuntu-latest
+        include: >-
+          ${{ fromJSON(vars.RELEASE_LINUX == 'true'
+          && '[{"rid":"win-x64","os":"windows-latest"},{"rid":"win-arm64","os":"windows-latest","optional":true},{"rid":"linux-x64","os":"ubuntu-latest"},{"rid":"linux-arm64","os":"ubuntu-latest"}]'
+          || '[{"rid":"win-x64","os":"windows-latest"},{"rid":"win-arm64","os":"windows-latest","optional":true}]') }}
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ matrix.optional == true }}
     defaults:
