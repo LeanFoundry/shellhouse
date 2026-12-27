@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shellhouse: terminal, SSH and remote desktop client for Windows</title>
+<meta name="description" content="A terminal, SSH and remote desktop client for Windows. Tabs show which program works and which one waits for you. Open source, no account, no telemetry.">
+<meta property="og:title" content="Shellhouse">
+<meta property="og:description" content="A terminal, SSH and remote desktop client for Windows. Tabs show which program works and which one waits for you.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://leanfoundry.github.io/shellhouse/">
+<meta property="og:image" content="https://leanfoundry.github.io/shellhouse/img/social.jpg">
+<meta name="theme-color" content="#0f6b5c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="wall">
+  <header>
+    <nav class="menu" aria-label="Site">
+      <a href="./" rel="home" aria-current="page"><img src="icon.svg" alt="" width="34" height="34">shellhouse</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/LeanFoundry/shellhouse">Source</a>
+      <a href="https://leanfoundry.github.io/">Lean Foundry</a>
+    </nav>
+  </header>
+  <div class="open">
+    <h1>See which tab is waiting for you</h1>
+    <div class="lede">
+      <p>Shellhouse is a terminal, SSH and remote desktop client for Windows. Each tab shows whether the coding tool in it is still working.</p>
+      <p class="act"><a class="button" href="#install">Download for Windows</a> <span>Free and open source, a fork of <a href="https://github.com/localtonet/elio">Elio</a></span></p>
+    </div>
+    <picture>
+      <source media="(max-width: 860px)" srcset="img/window-small.webp" width="750" height="600">
+      <img class="shot" src="img/window.webp" width="1500" height="900" alt="The Shellhouse window. Servers are listed on the left. Of the four tabs, two have an amber circle and one a green prompt. The open tab is split between a coding tool and a web server's log.">
+    </picture>
+  </div>
+</div>
+
+<main>
+<section class="pair" aria-labelledby="tabs">
+  <div class="copy">
+    <h2 id="tabs">Two signs to look for</h2>
+    <ul class="signs">
+      <li><span class="sign"><svg viewBox="0 0 16 16" aria-hidden="true"><path stroke="#f0a92e" d="M12.6 6A5 5 0 1 0 13 8M12.9 2.9V6.1H9.7"/></svg>Fix login redirect</span> <span>The program is working.</span></li>
+      <li><span class="sign"><svg viewBox="0 0 16 16" aria-hidden="true"><path stroke="#3fbf7f" d="M3 4.5 6.5 8 3 11.5M8.5 11.5H13"/></svg>Review API tests</span> <span>It has finished, or it needs an answer.</span></li>
+    </ul>
+    <p>Shellhouse knows Claude Code, Codex, Gemini CLI, Qwen Code and omp by the title they set, in WSL and over SSH too. Any other program can report its status with the <a href="https://www.superlogical.com/rex/docs/build/program-status">Program Status Protocol</a>.</p>
+    <p class="fine">tmux has to pass titles on, or no sign appears.</p>
+  </div>
+  <img class="shot" loading="lazy" src="img/waiting.webp" width="900" height="430" alt="A tab with a green prompt, named Review API tests. The program in it asks whether to give each test its own data.">
+</section>
+
+<section class="split" aria-labelledby="connect">
+  <h2 id="connect">What you can open in a tab</h2>
+  <ul class="records">
+    <li><strong>This computer.</strong> PowerShell, Command Prompt, WSL and shells you add. You choose which one opens by default.</li>
+    <li><strong>Servers.</strong> SSH with keys, an agent, FIDO2 or Kerberos, through jump hosts and proxies. Mosh, Telnet and serial ports too.</li>
+    <li><strong>Desktops.</strong> RDP and VNC, directly or through SSH.</li>
+    <li><strong>Containers.</strong> Docker containers and Kubernetes pods.</li>
+  </ul>
+</section>
+
+<section class="split" aria-labelledby="files">
+  <div class="copy">
+    <h2 id="files">Copy files from one server to another</h2>
+    <p>Open two servers side by side over SFTP or FTP. You can also compare folders, unpack archives, and preview or edit a file where it is.</p>
+  </div>
+  <picture>
+    <source media="(max-width: 860px)" srcset="img/files-small.webp" width="628" height="400">
+    <img class="shot" loading="lazy" src="img/files.webp" width="1250" height="560" alt="Two servers' files side by side: a home folder on the left and dated database backups on the right.">
+  </picture>
+</section>
+
+<section class="sync" aria-labelledby="sync">
+  <h2 id="sync">Sync through a server you already have</h2>
+  <p>Choose a folder on one of your SSH servers. Shellhouse keeps an encrypted copy of your servers, groups, snippets and workspaces there. On another computer, add that SSH server and type the same sync password. There is no account.</p>
+</section>
+
+<section class="split" aria-labelledby="many">
+  <h2 id="many">When you look after many servers</h2>
+  <ul class="records">
+    <li>Type into several terminals at once, or run one command on many servers.</li>
+    <li>Give a group a user, a key and a jump host, and its servers use them.</li>
+    <li>Import servers from OpenSSH, PuTTY, Ansible or a cloud provider.</li>
+    <li>Save a set of tabs and split panes as a workspace.</li>
+    <li>Show a terminal to a colleague on your network, view only or with typing. Beyond your network this needs <a href="https://github.com/LeanFoundry/shellhouse/blob/main/docs/SYNC-SERVER.md">a server you run</a>.</li>
+  </ul>
+</section>
+
+<section class="split" aria-labelledby="private">
+  <h2 id="private">What it sends, and what it keeps</h2>
+  <ul class="records">
+    <li><strong>No telemetry.</strong> The program asks GitHub for new versions. You can turn that off.</li>
+    <li><strong>Passwords and keys</strong> are encrypted on your computer. Windows Hello or a password of your own can lock them.</li>
+    <li><strong>A changed server key</strong> stops the connection before anything is sent.</li>
+    <li><strong>Updates</strong> install only when you press the button, and only if our signature on them is valid.</li>
+  </ul>
+</section>
+
+<section class="split" aria-labelledby="elio">
+  <div class="copy">
+    <h2 id="elio">Shellhouse or Elio?</h2>
+    <p>Nearly all of the code is the work of the Elio authors. They don't make or support Shellhouse. Both programs can be installed and run at the same time.</p>
+  </div>
+  <table class="versus">
+    <thead><tr><td></td><th scope="col">Shellhouse 1.0.0</th><th scope="col">Elio 0.5.1</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Coding tools on tabs</th><td data-of="Shellhouse">Shows whether they work or wait</td><td data-of="Elio">Shows which one is running</td></tr>
+      <tr><th scope="row">Sync</th><td data-of="Shellhouse">Your SSH server or your own sync server</td><td data-of="Elio">Elio's server or your own sync server</td></tr>
+      <tr><th scope="row">AI column and MCP server</th><td data-of="Shellhouse">No</td><td data-of="Elio">Yes</td></tr>
+      <tr><th scope="row">Localtonet devices</th><td data-of="Shellhouse">No</td><td data-of="Elio">Yes</td></tr>
+      <tr><th scope="row">Downloads</th><td data-of="Shellhouse">Windows</td><td data-of="Elio">Windows, Linux, macOS and Android</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="split" aria-labelledby="install">
+  <h2 id="install">Install</h2>
+  <div class="copy">
+    <table>
+      <thead><tr><th scope="col">Download</th><th scope="col">For</th><th scope="col" class="num">Size</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><a href="https://github.com/LeanFoundry/shellhouse/releases/latest/download/shellhouse-win-x64.zip">shellhouse-win-x64.zip</a></th><td>Most PCs, with an Intel or AMD processor</td><td class="num">27 MB</td></tr>
+        <tr><th scope="row"><a href="https://github.com/LeanFoundry/shellhouse/releases/latest/download/shellhouse-win-arm64.zip">shellhouse-win-arm64.zip</a></th><td>PCs with an ARM processor. Not tried on a real one yet</td><td class="num">26 MB</td></tr>
+      </tbody>
+    </table>
+    <ol class="steps">
+      <li>Unpack the file into a folder of your choice.</li>
+      <li>Start <code>shellhouse.exe</code>. Windows may warn you first, because the program has no Windows certificate.</li>
+      <li>Coming from Elio? Choose <strong>Back up everything to a file</strong> there and restore that file in Shellhouse.</li>
+    </ol>
+    <p class="fine">.NET doesn't have to be installed. The <a href="https://github.com/LeanFoundry/shellhouse/releases/latest">release page</a> has the checksums.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p><a href="https://github.com/LeanFoundry/shellhouse#readme">Read me</a> · <a href="https://github.com/LeanFoundry/shellhouse/blob/main/CHANGELOG.md">Changes</a> · <a href="https://github.com/LeanFoundry/shellhouse/blob/main/docs/PLUGINS.md">Plugins</a> · <a href="https://github.com/LeanFoundry/shellhouse/issues">Report a problem</a></p>
+  <p><a href="https://github.com/LeanFoundry/shellhouse/blob/main/LICENSE">Apache License 2.0</a>. Copyright 2026 The Elio Authors and the Shellhouse Authors.</p>
+  <p>The pictures show Shellhouse 1.0.0 with made-up servers and sample programs. Typefaces: IBM Plex Sans (<a href="OFL-IBMPlexSans.txt">license</a>) and JetBrains Mono (<a href="OFL-JetBrainsMono.txt">license</a>).</p>
+</footer>
+</body>
+</html>
