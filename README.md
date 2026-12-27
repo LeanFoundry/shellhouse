@@ -11,7 +11,7 @@ A terminal, SSH and remote desktop client for Windows and Linux.
 | | Elio | Shellhouse |
 | --- | --- | --- |
 | Tabs | Show when Claude Code works or waits | The same for Codex, Gemini CLI, Qwen Code, omp and any program that reports its status, and a tab takes the title its program sets |
-| Sync | Elio's server, or one of your own | A folder on one of your SSH servers, your Google Drive ([in some builds](#google-drive)), or a sync server of your own. There is no default server |
+| Sync | Elio's server, or one of your own | A folder on one of your SSH servers, or a sync server of your own. There is no default server |
 | AI tools | A column beside the terminals and an MCP server | Removed |
 | Localtonet | Sign-in, devices and access keys | Removed |
 | Updates | From Elio's releases, signed with Elio's key | From [this repository's releases](https://github.com/LeanFoundry/shellhouse/releases), signed with [a key of our own](src/Elio.Core/update-keys.txt) |
@@ -57,7 +57,6 @@ Open **Sync** and choose where the encrypted copy is kept. Use the same place an
 | Place | What it takes |
 | --- | --- |
 | **A folder on one of my servers** | An SSH server with SFTP that is saved in the list. A second device needs that server in its list first |
-| **Google Drive** | A Google account. The copy is in a hidden folder that only this app can open; it cannot see your other files. Offered only in builds [made with a Google client id](#google-drive) |
 | **My own sync server** | [A server you run](docs/SYNC-SERVER.md). More devices join with a one-time code or a QR code |
 
 Your servers, groups, snippets, identities, workspaces and known host keys are synced, and saved passwords if you want. Everything is encrypted on your device with a key made from your password (Argon2id, AES-GCM). If you forget the password, only the recovery key opens the data. It is shown once.
@@ -106,7 +105,7 @@ On a Mac it is `sh build/native-apple.sh osx-arm64 osx-x64 ios`. The phone apps 
 
 ### Google Drive
 
-Google lets only registered apps in. Create an OAuth client of the type **Desktop app** in the Google Cloud console, turn on the Google Drive API and allow the scope `drive.appdata`. Then build with `-p:GoogleClientId=... -p:GoogleClientSecret=...`, or set `SHELLHOUSE_GOOGLE_CLIENT_ID` and `SHELLHOUSE_GOOGLE_CLIENT_SECRET` before you start the program. The release workflow takes them from the repository secrets `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`; without them the released programs do not offer Google Drive. While the Google project is in testing, a sign-in ends after seven days.
+Sync through Google Drive is in the code but turned off in the releases. The copy would be in a hidden folder that only this app can open. To turn it on in a build of your own: Google lets only registered apps in. Create an OAuth client of the type **Desktop app** in the Google Cloud console, turn on the Google Drive API and allow the scope `drive.appdata`. Then build with `-p:GoogleClientId=... -p:GoogleClientSecret=...`, or set `SHELLHOUSE_GOOGLE_CLIENT_ID` and `SHELLHOUSE_GOOGLE_CLIENT_SECRET` before you start the program. The release workflow takes them from the repository secrets `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`; without them the released programs do not offer Google Drive. While the Google project is in testing, a sign-in ends after seven days.
 
 ### Releases
 
