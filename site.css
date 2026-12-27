@@ -83,3 +83,4 @@ footer { inline-size: var(--wrap); margin: clamp(4.5rem, 8vw, 8rem) auto 0; padd
   .versus :is(th, td) { display: block; border: 0; padding: .1rem 0; }
   .versus td::before { content: attr(data-of) ": "; color: var(--soft); }
 }
+@media (max-width: 480px) { .menu { padding-block-start: .5rem; } .menu .org { order: -1; flex-basis: 100%; } }
