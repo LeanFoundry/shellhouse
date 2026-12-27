@@ -182,6 +182,8 @@ internal static unsafe partial class Ghostty
     // GhosttyTerminalBoundary, GhosttySemanticPromptKind and what goes with them
     public const uint BoundaryOscEnd = 1 << 6;
     public const int TerminalOptSemanticPrompt = 43;
+    public const int TerminalOptReset = 44;
+    public const int TerminalOptProgramStatus = 47;
     public const int SemanticPromptStart = 1;
     public const int SemanticInputStart = 2;
     public const int SemanticOutputStart = 3;
@@ -411,6 +413,19 @@ internal static unsafe partial class Ghostty
     {
         public int State;
         public sbyte Progress;
+    }
+
+    /// <summary>GhosttyTerminalProgramStatus</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct ProgramStatus
+    {
+        public int State;
+        public int Kind;
+        public sbyte Progress;
+        public NativeString Id;
+        public NativeString App;
+        public NativeString Title;
+        public NativeString Message;
     }
 
     // GhosttyClipboardWriteResult

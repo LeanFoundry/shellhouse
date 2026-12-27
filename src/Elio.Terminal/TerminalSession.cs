@@ -15,7 +15,7 @@ public sealed partial class TerminalSession : IAsyncDisposable
     // A notification comes from whatever is running on the server, so it does not get to be any length it likes.
     private const int MaxNotificationBytes = 1024;
     private const int MaxDirectoryBytes = 4096;
-    private const int MaxTitleSignBytes = 8;
+    private const int MaxTitleBytes = 512;
 
     private const long MaxImagePixels = TerminalImages.MaxPixels;
 
@@ -95,8 +95,16 @@ public sealed partial class TerminalSession : IAsyncDisposable
     /// <summary>The AI tool in the terminal began to work, or waits for the user, or is gone. Not raised for each turn of its sign.</summary>
     public event Action<ToolActivity>? ActivityChanged;
 
-    /// <summary>What the AI tool in the terminal last said it is doing.</summary>
+    private readonly ProgramStatuses _statuses = new();
+    private ToolActivity _titleActivity;
+
+    /// <summary>What the program in the terminal last said it is doing. A status counts before a sign in the title.</summary>
     public ToolActivity Activity { get; private set; }
+
+    /// <summary>What the running program calls its work, or empty. It comes from the server as it is, so clean it before showing it.</summary>
+    public string ProgramTitle { get; private set; } = string.Empty;
+
+    public event Action? ProgramTitleChanged;
 
     /// <summary>The shell moved to another folder, and said so.</summary>
     public event Action<string>? WorkingDirectoryChanged;
@@ -169,6 +177,8 @@ public sealed partial class TerminalSession : IAsyncDisposable
         Check(Ghostty.TerminalSet(_terminal, Ghostty.TerminalOptDesktopNotification, (delegate* unmanaged<nint, nint, Ghostty.DesktopNotification*, void>)&OnEngineNotification));
         Check(Ghostty.TerminalSet(_terminal, Ghostty.TerminalOptProgressReport, (delegate* unmanaged<nint, nint, Ghostty.ProgressReport*, void>)&OnEngineProgress));
         Check(Ghostty.TerminalSet(_terminal, Ghostty.TerminalOptSemanticPrompt, (delegate* unmanaged<nint, nint, Ghostty.SemanticPrompt*, void>)&OnEnginePrompt));
+        Check(Ghostty.TerminalSet(_terminal, Ghostty.TerminalOptReset, (delegate* unmanaged<nint, nint, void>)&OnEngineReset));
+        Check(Ghostty.TerminalSet(_terminal, Ghostty.TerminalOptProgramStatus, (delegate* unmanaged<nint, nint, Ghostty.ProgramStatus*, void>)&OnEngineStatus));
         Check(Ghostty.TerminalSet(_terminal, Ghostty.TerminalOptDeviceAttributes, (delegate* unmanaged<nint, nint, Ghostty.DeviceAttributes*, byte>)&OnEngineDeviceAttributes));
         Check(Ghostty.TerminalSet(_terminal, Ghostty.TerminalOptSize, (delegate* unmanaged<nint, nint, Ghostty.SizeReport*, byte>)&OnEngineSize));
         _sixel = new SixelFilter(WriteToEngine, ShowSixel, BeginSixel);
@@ -266,6 +276,18 @@ public sealed partial class TerminalSession : IAsyncDisposable
         var session = (TerminalSession)GCHandle.FromIntPtr(userdata).Target!;
         var state = report->State is >= 0 and <= (int)ProgressState.Paused ? (ProgressState)report->State : ProgressState.None;
         session._progressPending = new TerminalProgress(state, Math.Clamp((int)report->Progress, 0, 100));
+    }
+
+    [UnmanagedCallersOnly]
+    private static void OnEngineReset(nint terminal, nint userdata) =>
+        ((TerminalSession)GCHandle.FromIntPtr(userdata).Target!)._statuses.Reset();
+
+    [UnmanagedCallersOnly]
+    private static unsafe void OnEngineStatus(nint terminal, nint userdata, Ghostty.ProgramStatus* status)
+    {
+        Ghostty.NativeString id = status->Id;
+        ((TerminalSession)GCHandle.FromIntPtr(userdata).Target!)._statuses.Report(
+            id.Pointer is null || id.Length == 0 ? string.Empty : Encoding.UTF8.GetString(id.Pointer, (int)id.Length), status->State);
     }
 
     private async Task ReadLoopAsync()
@@ -380,6 +402,7 @@ public sealed partial class TerminalSession : IAsyncDisposable
         string? copied;
         string? directory = null;
         ToolActivity? activity = null;
+        string? programTitle = null;
         CommandFinished[]? finished = null;
         List<TriggerHit>? matched = null;
 
@@ -413,12 +436,15 @@ public sealed partial class TerminalSession : IAsyncDisposable
                 Ghostty.NativeString named = default;
                 if (Ghostty.TerminalGet(_terminal, Ghostty.TerminalDataTitle, &named) == Ghostty.Success)
                 {
-                    // The sign is at the front, so the rest of a long title is left alone.
-                    string start = named.Pointer is null ? string.Empty : Encoding.UTF8.GetString(named.Pointer, (int)Math.Min(named.Length, MaxTitleSignBytes));
-                    ToolActivity now = ToolTitle.Read(start);
-                    if (now != Activity) activity = Activity = now;
+                    string set = named.Pointer is null ? string.Empty : Encoding.UTF8.GetString(named.Pointer, (int)Math.Min(named.Length, MaxTitleBytes));
+                    _titleActivity = ToolTitle.Read(set);
+                    string called = ToolTitle.NameIn(set);
+                    if (called != ProgramTitle) programTitle = ProgramTitle = called;
                 }
             }
+
+            ToolActivity now = _statuses.Activity ?? _titleActivity;
+            if (now != Activity) activity = Activity = now;
 
             if (_directoryPending)
             {
@@ -442,6 +468,7 @@ public sealed partial class TerminalSession : IAsyncDisposable
             foreach (TriggerHit hit in matched) Triggered?.Invoke(hit);
         }
         if (progress is TerminalProgress reported) ProgressChanged?.Invoke(reported);
+        if (programTitle is not null) ProgramTitleChanged?.Invoke();
         if (activity is ToolActivity doing) ActivityChanged?.Invoke(doing);
         if (directory is not null) WorkingDirectoryChanged?.Invoke(directory);
         if (finished is not null)
@@ -463,9 +490,28 @@ public sealed partial class TerminalSession : IAsyncDisposable
         SendTyped(ToServer(text));
     }
 
+    private void SeeWhatIsDone()
+    {
+        ToolActivity now;
+        lock (_terminalGate)
+        {
+            _statuses.Seen();
+            now = _statuses.Activity ?? _titleActivity;
+            if (now == Activity) return;
+            Activity = now;
+        }
+
+        ActivityChanged?.Invoke(now);
+    }
+
     private void SendTyped(byte[] data)
     {
-        if (data.AsSpan().Contains((byte)'\r')) Volatile.Write(ref _enteredAt, Environment.TickCount64);
+        if (data.AsSpan().Contains((byte)'\r'))
+        {
+            Volatile.Write(ref _enteredAt, Environment.TickCount64);
+            SeeWhatIsDone();
+        }
+
         _outgoing.Writer.TryWrite(data);
     }
 

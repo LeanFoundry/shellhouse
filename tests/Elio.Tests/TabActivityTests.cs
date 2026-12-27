@@ -63,4 +63,26 @@ public sealed class TabActivityTests(WindowFixture app)
         server.Break();
         window.Until(() => Shown(window) == (0, 0), "no icon on a terminal that ended");
     });
+
+    private static bool Named(WindowDriver window, string name) => window.All<TextBlock>("tab-name").Any(t => t.Text == name);
+
+    [EngineFact]
+    public void TheTab_TakesTheTitleOfTheProgram_AndItsOwnNameBackAfterwards() => app.Run(window =>
+    {
+        using var server = new GreetingServer();
+        Connect(window, server, live: 1);
+        WorkspaceTab tab = window.View.Workspace.Tabs.Single();
+        string saved = tab.Title;
+
+        server.Say(Title("\u25d0 Fix the tests"));
+        window.Until(() => tab.Title == "Fix the tests" && Named(window, "Fix the tests"), "the title of the tool on the tab");
+
+        server.Say(Title("me@web-1: ~/src"));
+        window.Until(() => tab.Title == saved && Named(window, saved), "the saved name at the prompt");
+
+        tab.CustomTitle = "Mine";
+        server.Say(Title("\u2733 Something else"));
+        window.Until(() => Shown(window) == (0, 1), "the icon of a tool that waits");
+        Assert.Equal("Mine", tab.Title);
+    });
 }

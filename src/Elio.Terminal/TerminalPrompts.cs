@@ -72,6 +72,7 @@ public sealed partial class TerminalSession
         var session = (TerminalSession)GCHandle.FromIntPtr(userdata).Target!;
         Ghostty.NativeString command = prompt->Command;
         string? text = command.Pointer is null || command.Length == 0 ? null : Encoding.UTF8.GetString(command.Pointer, (int)Math.Min(command.Length, MaxCommandBytes));
+        if (prompt->Kind == Ghostty.SemanticPromptStart && prompt->PromptKind == Ghostty.SemanticPromptPrimary) session._statuses.Prompt();
         session._promptEvents.Add(new PromptEvent(prompt->Kind, prompt->PromptKind, prompt->HasExitCode != 0 ? prompt->ExitCode : null, text));
     }
 

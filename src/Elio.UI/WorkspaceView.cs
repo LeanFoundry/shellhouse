@@ -516,9 +516,19 @@ public sealed class WorkspaceTab
     /// <summary>The name the user gave the tab. Without one it is named after what it shows.</summary>
     public string? CustomTitle { get; internal set; }
 
+    private const int MaxProgramTitle = 100;
+
+    /// <summary>The title the program in the current terminal gives it, or null. Another server's text, so nothing in it may draw elsewhere.</summary>
+    private string? ProgramTitle =>
+        Active is TerminalPane { TmuxPaneId: null, View.Session: { HasEnded: false, ProgramTitle.Length: > 0 } session }
+        && NotificationText.Clean(session.ProgramTitle, MaxProgramTitle) is { Length: > 0 } title ? title : null;
+
     /// <summary>A shell working inside a git repository is named after it too, since that is what tells such tabs apart.</summary>
-    /// <remarks>Files between two servers name both, in the order they are on screen.</remarks>
-    public string Title => CustomTitle ?? Active switch
+    /// <remarks>
+    /// Files between two servers name both, in the order they are on screen. The title a program sets comes before all of
+    /// these, except in tmux, which names its windows itself.
+    /// </remarks>
+    public string Title => CustomTitle ?? ProgramTitle ?? Active switch
     {
         TerminalPane { Repository: string repository } => $"{Active.Host.Name} \u00b7 {repository}",
         FilesPane { Other: HostEntry other } => $"{other.Name} \u2194 {Active.Host.Name}",
@@ -1291,11 +1301,13 @@ public sealed partial class WorkspaceView : UserControl
 
     private async Task RenameTabAsync(WorkspaceTab tab)
     {
-        if (await _dialogs.AskTextAsync(L.T("Rename tab"), L.T("Tab name"), tab.Title, L.T("Rename")) is not string name) return;
+        string before = tab.Title;
+        if (await _dialogs.AskTextAsync(L.T("Rename tab"), L.T("Tab name"), before, L.T("Rename")) is not string name) return;
 
         // Giving it the name it would have anyway means going back to following what it shows.
+        bool unchanged = name == before && tab.CustomTitle is null;
         tab.CustomTitle = null;
-        tab.CustomTitle = name == tab.Active.Host.Name || name == tab.Title ? null : name;
+        tab.CustomTitle = unchanged || name == tab.Active.Host.Name || name == tab.Title ? null : name;
         RebuildTabStrip();
         LayoutChanged();
     }
@@ -2244,6 +2256,7 @@ public sealed partial class WorkspaceView : UserControl
         };
         session.ProgressChanged += progress => Dispatcher.UIThread.Post(() => pane.Owner.OnProgress(pane, progress));
         session.ActivityChanged += _ => Dispatcher.UIThread.Post(() => pane.Owner.RebuildTabStrip());
+        session.ProgramTitleChanged += () => Dispatcher.UIThread.Post(() => pane.Owner.OnProgramTitle(pane.Tab));
         session.CommandFinished += command => Dispatcher.UIThread.Post(() => pane.Owner.OnCommandFinished(pane, command));
         if (pane.Host.Kind == HostKind.Local) session.WorkingDirectoryChanged += reported => Dispatcher.UIThread.Post(() => pane.Owner.OnDirectory(pane, reported));
         WatchFolderOf(pane, session);
@@ -2345,6 +2358,13 @@ public sealed partial class WorkspaceView : UserControl
         if (finished) AskForAttention(pane, L.T("The task finished."));
         if (finished && pane.Tab != _current) pane.Tab.NeedsAttention = true;
         RebuildTabStrip();
+    }
+
+    // Only the text changes. A strip drawn anew under the pointer would lose a click, and some tools change their title
+    // several times in a second.
+    private void OnProgramTitle(WorkspaceTab tab)
+    {
+        if (_tabNames.TryGetValue(tab, out TextBlock? name)) name.Text = tab.Label;
     }
 
     private void OnSessionEnded(TerminalPane pane)
@@ -2892,9 +2912,12 @@ public sealed partial class WorkspaceView : UserControl
         WatchServerStatus();
     }
 
+    private readonly Dictionary<WorkspaceTab, TextBlock> _tabNames = [];
+
     private void RebuildTabStrip()
     {
         _tabStrip.Children.Clear();
+        _tabNames.Clear();
         foreach (WorkspaceTab tab in _tabs) _tabStrip.Children.Add(TabHeader(tab));
         _tabTrack.IsVisible = _tabs.Count > 0;
     }
@@ -2943,6 +2966,9 @@ public sealed partial class WorkspaceView : UserControl
         close.Opacity = selected ? 1 : 0;
         close.Transitions = [new Avalonia.Animation.DoubleTransition { Property = OpacityProperty, Duration = ElioStyle.Fade }];
 
+        var name = new TextBlock { Tag = "tab-name", Text = tab.Label, Foreground = selected ? ElioColors.Text : tab.NeedsAttention ? ElioColors.Accent : ElioColors.TextMuted, FontSize = 12, FontWeight = selected ? FontWeight.Medium : FontWeight.Normal, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+        _tabNames[tab] = name;
+
         var header = new Border
         {
             Background = selected ? ElioColors.TabActive : ElioColors.Transparent,
@@ -2968,7 +2994,7 @@ public sealed partial class WorkspaceView : UserControl
                             DockRight(TabPin(tab)),
                             TabColorDot(tab),
                             TabActivityIcon(tab),
-                            new TextBlock { Text = tab.Label, Foreground = selected ? ElioColors.Text : tab.NeedsAttention ? ElioColors.Accent : ElioColors.TextMuted, FontSize = 12, FontWeight = selected ? FontWeight.Medium : FontWeight.Normal, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis },
+                            name,
                         },
                     },
                     TabProgressBar(tab),
