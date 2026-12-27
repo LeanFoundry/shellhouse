@@ -134,15 +134,49 @@ public sealed class SyncEngine(ISyncStore server, ISyncLocal local)
 
         byte[] dataKey = SyncCrypto.NewDataKey();
         var (keyring, recovery) = SyncCrypto.CreateKeyring(dataKey, passphrase);
-        await server.PutAsync(new VaultUpload
+        var upload = new VaultUpload
         {
             ExpectedVersion = 0,
             Keyring = JsonSerializer.Serialize(keyring, SyncJson.Default.Keyring),
             Data = Convert.ToBase64String(SyncCrypto.Seal(dataKey, local.Capture())),
-        }, cancellation).ConfigureAwait(false);
+        };
+
+        for (int attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await server.PutAsync(upload, cancellation).ConfigureAwait(false);
+                break;
+            }
+            catch (SyncConflictException) when (attempt < MaxAttempts)
+            {
+                // Another device started at the same moment. Where both stepped back there is nothing yet, and this one tries again.
+                if (await server.GetAsync(cancellation).ConfigureAwait(false) is not null)
+                    throw new InvalidOperationException(L.T("This account already has synced data. Open it with your password."));
+            }
+            catch (Exception ex) when (ex is IOException or HttpRequestException)
+            {
+                // The connection may have dropped after the upload arrived. Then it is done, and only here is the
+                // recovery key known.
+                if (!await IsStoredAsync(upload.Keyring, cancellation).ConfigureAwait(false)) throw;
+                break;
+            }
+        }
 
         local.SaveDataKey(dataKey);
         return recovery;
+    }
+
+    private async Task<bool> IsStoredAsync(string keyring, CancellationToken cancellation)
+    {
+        try
+        {
+            return (await server.GetAsync(cancellation).ConfigureAwait(false))?.Keyring == keyring;
+        }
+        catch (Exception ex) when (ex is IOException or HttpRequestException)
+        {
+            return false;
+        }
     }
 
     /// <summary>Opens the stored copy with the passphrase or the recovery key, and remembers the key on this device.</summary>

@@ -257,4 +257,48 @@ public sealed class FolderSyncStoreTests
         await Assert.ThrowsAsync<SyncConflictException>(() => store.PutAsync(Upload(2, "mine"), CancellationToken.None));
         Assert.Equal("theirs", (await store.GetAsync(CancellationToken.None))!.Data);
     }
+
+    [Fact]
+    public async Task Create_WhenTheConnectionDropsAfterTheUpload_StillGivesTheRecoveryKey()
+    {
+        var folder = new MemoryFolder();
+        folder.AfterNextCreate = () => folder.AfterNextList = () => throw new IOException("The connection dropped.");
+        var device = new Device();
+
+        string recovery = await new SyncEngine(new FolderSyncStore(folder, NoWait), device).CreateAsync(Passphrase, CancellationToken.None).WaitAsync(Patience);
+
+        var other = new Device();
+        await new SyncEngine(new FolderSyncStore(folder, NoWait), other).UnlockAsync(recovery, CancellationToken.None).WaitAsync(Patience);
+        Assert.Equal(device.LoadDataKey(), other.LoadDataKey());
+    }
+
+    [Fact]
+    public async Task Create_WhenTheUploadNeverArrived_FailsAndKeepsNoKey()
+    {
+        var folder = new MemoryFolder();
+        folder.AfterNextList = () => folder.AfterNextList = () => throw new IOException("The connection dropped.");
+        var device = new Device();
+
+        await Assert.ThrowsAsync<IOException>(() => new SyncEngine(new FolderSyncStore(folder, NoWait), device).CreateAsync(Passphrase, CancellationToken.None).WaitAsync(Patience));
+
+        Assert.Null(device.LoadDataKey());
+        Assert.Empty(folder.Names);
+    }
+
+    [Fact]
+    public async Task Create_WhenTwoDevicesStartAtOnceAndBothStepBack_TriesAgain()
+    {
+        var folder = new MemoryFolder();
+        folder.AfterNextCreate = () =>
+        {
+            folder.Put("vault-0000000001-00ff.json", "{}");
+            folder.AfterNextList = () => folder.Remove("vault-0000000001-00ff.json");
+        };
+        var device = new Device();
+
+        await new SyncEngine(new FolderSyncStore(folder, NoWait), device).CreateAsync(Passphrase, CancellationToken.None).WaitAsync(Patience);
+
+        Assert.NotNull(device.LoadDataKey());
+        Assert.Single(folder.Names);
+    }
 }

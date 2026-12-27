@@ -249,7 +249,7 @@ public sealed partial class DialogHost
             {
                 await work();
             }
-            catch (Exception ex) when (ex is WrongPassphraseException or PairingCodeException or SyncStepException)
+            catch (Exception ex) when (ex is WrongPassphraseException or PairingCodeException or SyncStepException or SyncConflictException)
             {
                 Fail(ErrorText.Of(ex));
             }
