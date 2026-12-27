@@ -36,7 +36,7 @@ Download from the [releases page](https://github.com/LeanFoundry/shellhouse/rele
 - **Remote desktops.** RDP and VNC, directly or through SSH.
 - **Files.** Two panes over SFTP and FTP, server to server copies, an editor and preview, folder comparison, archives, Zmodem, Xmodem and Ymodem.
 - **Many servers.** Groups with shared defaults, a keychain, workspaces, broadcast input, snippets, one command on several servers, import from OpenSSH, PuTTY, Ansible and cloud providers.
-- **Sharing.** Show a terminal to someone else, view only or with typing, encrypted from end to end.
+- **Sharing.** Show a terminal to someone else, view only or with typing, encrypted from end to end. Outside your own network this needs [a server you run](docs/SYNC-SERVER.md).
 - **[Plugins](docs/PLUGINS.md)** in any language, and an interface in 30 languages.
 
 `Ctrl+Shift+P` lists every command, and `Ctrl+Shift+K` every shortcut. [Elio's README for version 0.5.1](https://github.com/localtonet/elio/blob/v0.5.1/README.md) describes each feature in detail. It holds for Shellhouse too, apart from the differences above.
