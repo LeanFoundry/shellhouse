@@ -140,6 +140,7 @@
   "Sync is already on on this device. Turn it off here first to join another one.": "এই ডিভাইসে সিঙ্ক আগে থেকেই চালু আছে। অন্য একটিতে যোগ দিতে আগে এখানে এটি বন্ধ করুন।",
   "Sync password": "সিঙ্ক পাসওয়ার্ড",
   "Tap a server in the list to connect.": "সংযোগ করতে তালিকার একটি সার্ভারে ট্যাপ করুন।",
+  "Terminals shared through Elio's servers are not opened.": "Elio-র সার্ভারের মাধ্যমে শেয়ার করা টার্মিনাল খোলা হয় না।",
   "That QR code is not one of Shellhouse's.": "এই QR কোডটি Shellhouse-এর নয়।",
   "That file is too large to be a list of servers.": "ফাইলটি সার্ভারের তালিকা হওয়ার পক্ষে অনেক বড়।",
   "That is not a code Shellhouse knows. Type the code another device shows under \"Add another device\".": "Shellhouse এই কোড চেনে না। অন্য ডিভাইস \"আরেকটি ডিভাইস যোগ করুন\"-এর নিচে যে কোড দেখায় তা লিখুন।",

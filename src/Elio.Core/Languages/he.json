@@ -140,6 +140,7 @@
   "Sync is already on on this device. Turn it off here first to join another one.": "הסנכרון כבר פועל במכשיר זה. כבו אותו כאן קודם כדי להצטרף לסנכרון אחר.",
   "Sync password": "סיסמת סנכרון",
   "Tap a server in the list to connect.": "הקישו על שרת ברשימה כדי להתחבר.",
+  "Terminals shared through Elio's servers are not opened.": "טרמינלים ששותפו דרך השרתים של Elio אינם נפתחים.",
   "That QR code is not one of Shellhouse's.": "קוד QR זה אינו של Shellhouse.",
   "That file is too large to be a list of servers.": "הקובץ גדול מדי מכדי להיות רשימת שרתים.",
   "That is not a code Shellhouse knows. Type the code another device shows under \"Add another device\".": "זה אינו קוד ש-Shellhouse מכיר. הקלידו את הקוד שמכשיר אחר מציג תחת \"הוספת מכשיר נוסף\".",

@@ -140,6 +140,7 @@
   "Sync is already on on this device. Turn it off here first to join another one.": "Синхронизация на этом устройстве уже включена. Чтобы присоединиться к другой, сначала отключите её здесь.",
   "Sync password": "Пароль синхронизации",
   "Tap a server in the list to connect.": "Нажмите на сервер в списке, чтобы подключиться.",
+  "Terminals shared through Elio's servers are not opened.": "Терминалы, к которым открыт доступ через серверы Elio, не открываются.",
   "That QR code is not one of Shellhouse's.": "Этот QR-код создан не в Shellhouse.",
   "That file is too large to be a list of servers.": "Этот файл слишком велик для списка серверов.",
   "That is not a code Shellhouse knows. Type the code another device shows under \"Add another device\".": "Shellhouse не знает такого кода. Введите код, который другое устройство показывает в разделе «Добавить ещё одно устройство».",

@@ -140,6 +140,7 @@
   "Sync is already on on this device. Turn it off here first to join another one.": "Synchronisatie staat al aan op dit apparaat. Zet de synchronisatie hier eerst uit om u bij een andere aan te sluiten.",
   "Sync password": "Synchronisatiewachtwoord",
   "Tap a server in the list to connect.": "Tik op een server in de lijst om te verbinden.",
+  "Terminals shared through Elio's servers are not opened.": "Terminals die via de servers van Elio worden gedeeld, worden niet geopend.",
   "That QR code is not one of Shellhouse's.": "Die QR-code is niet van Shellhouse.",
   "That file is too large to be a list of servers.": "Dat bestand is te groot om een lijst met servers te zijn.",
   "That is not a code Shellhouse knows. Type the code another device shows under \"Add another device\".": "Dat is geen code die Shellhouse kent. Typ de code die een ander apparaat toont onder \"Nog een apparaat toevoegen\".",

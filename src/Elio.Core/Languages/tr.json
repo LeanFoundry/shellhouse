@@ -140,6 +140,7 @@
   "Sync is already on on this device. Turn it off here first to join another one.": "Eşitleme bu cihazda zaten açık. Başka birine katılmak için önce burada kapatın.",
   "Sync password": "Eşitleme parolası",
   "Tap a server in the list to connect.": "Bağlanmak için listeden bir sunucuya dokunun.",
+  "Terminals shared through Elio's servers are not opened.": "Elio'nun sunucuları üzerinden paylaşılan terminaller açılmaz.",
   "That QR code is not one of Shellhouse's.": "Bu QR kodu Shellhouse'a ait değil.",
   "That file is too large to be a list of servers.": "Bu dosya bir sunucu listesi olamayacak kadar büyük.",
   "That is not a code Shellhouse knows. Type the code another device shows under \"Add another device\".": "Bu, Shellhouse'un tanıdığı bir kod değil. Başka bir cihazın \"Başka bir cihaz ekle\" altında gösterdiği kodu yazın.",

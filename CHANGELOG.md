@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Everything for AI tools: the column beside the terminals, the MCP server and its settings.
 - Localtonet: signing in, devices and access keys.
 - The default sync server. Without a server of your own, a terminal can be shared on your own network only.
+- Terminals shared through Elio's own servers can no longer be opened.
 - Elio's website, store pictures and screenshots.
 
 ## [0.5.1] - 2026-12-26

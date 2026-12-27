@@ -140,6 +140,7 @@
   "Sync is already on on this device. Turn it off here first to join another one.": "Sincronizarea este deja activată pe acest dispozitiv. Dezactivați-o mai întâi aici pentru a vă alătura alteia.",
   "Sync password": "Parolă de sincronizare",
   "Tap a server in the list to connect.": "Atingeți un server din listă pentru a vă conecta.",
+  "Terminals shared through Elio's servers are not opened.": "Terminalele partajate prin serverele Elio nu sunt deschise.",
   "That QR code is not one of Shellhouse's.": "Acest cod QR nu este de la Shellhouse.",
   "That file is too large to be a list of servers.": "Fișierul este prea mare pentru a fi o listă de servere.",
   "That is not a code Shellhouse knows. Type the code another device shows under \"Add another device\".": "Acesta nu este un cod cunoscut de Shellhouse. Introduceți codul afișat de alt dispozitiv la „Adăugați alt dispozitiv”.",

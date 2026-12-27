@@ -140,6 +140,7 @@
   "Sync is already on on this device. Turn it off here first to join another one.": "이 기기에서는 동기화가 이미 켜져 있습니다. 다른 동기화에 참여하려면 먼저 여기에서 끄세요.",
   "Sync password": "동기화 비밀번호",
   "Tap a server in the list to connect.": "연결하려면 목록에서 서버를 탭하세요.",
+  "Terminals shared through Elio's servers are not opened.": "Elio의 서버를 통해 공유된 터미널은 열지 않습니다.",
   "That QR code is not one of Shellhouse's.": "Shellhouse의 QR 코드가 아닙니다.",
   "That file is too large to be a list of servers.": "이 파일은 서버 목록이라고 하기에는 너무 큽니다.",
   "That is not a code Shellhouse knows. Type the code another device shows under \"Add another device\".": "Shellhouse가 알지 못하는 코드입니다. 다른 기기의 \"다른 기기 추가\"에 표시된 코드를 입력하세요.",

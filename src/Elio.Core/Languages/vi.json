@@ -140,6 +140,7 @@
   "Sync is already on on this device. Turn it off here first to join another one.": "Đồng bộ đã bật trên thiết bị này. Hãy tắt ở đây trước để tham gia một bản đồng bộ khác.",
   "Sync password": "Mật khẩu đồng bộ",
   "Tap a server in the list to connect.": "Chạm vào một máy chủ trong danh sách để kết nối.",
+  "Terminals shared through Elio's servers are not opened.": "Không mở terminal được chia sẻ qua máy chủ của Elio.",
   "That QR code is not one of Shellhouse's.": "Mã QR đó không phải của Shellhouse.",
   "That file is too large to be a list of servers.": "Tệp đó quá lớn để là một danh sách máy chủ.",
   "That is not a code Shellhouse knows. Type the code another device shows under \"Add another device\".": "Đó không phải là mã Shellhouse nhận ra. Nhập mã mà một thiết bị khác hiển thị trong mục \"Thêm một thiết bị khác\".",

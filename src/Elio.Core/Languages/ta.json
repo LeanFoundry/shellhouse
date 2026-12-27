@@ -140,6 +140,7 @@
   "Sync is already on on this device. Turn it off here first to join another one.": "இந்தச் சாதனத்தில் ஒத்திசைவு ஏற்கெனவே இயக்கத்தில் உள்ளது. வேறொன்றில் சேர, முதலில் இங்கே அதை அணைக்கவும்.",
   "Sync password": "ஒத்திசைவு கடவுச்சொல்",
   "Tap a server in the list to connect.": "இணைக்க, பட்டியலில் ஒரு சேவையகத்தைத் தட்டவும்.",
+  "Terminals shared through Elio's servers are not opened.": "Elio-வின் சேவையகங்கள் வழியாகப் பகிரப்பட்ட டெர்மினல்கள் திறக்கப்படுவதில்லை.",
   "That QR code is not one of Shellhouse's.": "அந்த QR குறியீடு Shellhouse வுடையது அல்ல.",
   "That file is too large to be a list of servers.": "சேவையகங்களின் பட்டியலாக இருக்க அந்தக் கோப்பு மிகவும் பெரியது.",
   "That is not a code Shellhouse knows. Type the code another device shows under \"Add another device\".": "இது Shellhouse அறிந்த குறியீடு அல்ல. மற்றொரு சாதனம் \"வேறொரு சாதனத்தைச் சேர்\" என்பதன் கீழ் காட்டும் குறியீட்டை உள்ளிடவும்.",

@@ -140,6 +140,7 @@
   "Sync is already on on this device. Turn it off here first to join another one.": "ఈ పరికరంలో సింక్ ఇప్పటికే ఆన్‌లో ఉంది. మరొకదానిలో చేరడానికి ముందు ఇక్కడ దాన్ని ఆఫ్ చేయండి.",
   "Sync password": "సింక్ పాస్‌వర్డ్",
   "Tap a server in the list to connect.": "కనెక్ట్ చేయడానికి జాబితాలోని సర్వర్‌ను తాకండి.",
+  "Terminals shared through Elio's servers are not opened.": "Elio సర్వర్ల ద్వారా షేర్ చేసిన టెర్మినల్‌లు తెరవబడవు.",
   "That QR code is not one of Shellhouse's.": "ఆ QR కోడ్ Shellhouseది కాదు.",
   "That file is too large to be a list of servers.": "సర్వర్ల జాబితాగా ఉండటానికి ఆ ఫైల్ చాలా పెద్దది.",
   "That is not a code Shellhouse knows. Type the code another device shows under \"Add another device\".": "అది Shellhouseకు తెలిసిన కోడ్ కాదు. \"మరొక పరికరాన్ని జోడించు\" కింద మరొక పరికరం చూపే కోడ్‌ను టైప్ చేయండి.",

@@ -140,6 +140,7 @@
   "Sync is already on on this device. Turn it off here first to join another one.": "या डिव्हाइसवर सिंक आधीच चालू आहे. दुसऱ्यात सामील होण्यासाठी आधी ते येथे बंद करा.",
   "Sync password": "सिंक पासवर्ड",
   "Tap a server in the list to connect.": "कनेक्ट करण्यासाठी यादीतील सर्व्हरवर टॅप करा.",
+  "Terminals shared through Elio's servers are not opened.": "Elio च्या सर्व्हरद्वारे शेअर केलेली टर्मिनल उघडली जात नाहीत.",
   "That QR code is not one of Shellhouse's.": "तो QR कोड Shellhouse चा नाही.",
   "That file is too large to be a list of servers.": "ती फाइल सर्व्हरची यादी असण्यासाठी खूपच मोठी आहे.",
   "That is not a code Shellhouse knows. Type the code another device shows under \"Add another device\".": "हा कोड Shellhouse ला माहीत नाही. दुसरे डिव्हाइस \"आणखी एक डिव्हाइस जोडा\" अंतर्गत दाखवत असलेला कोड टाइप करा.",

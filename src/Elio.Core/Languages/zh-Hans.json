@@ -140,6 +140,7 @@
   "Sync is already on on this device. Turn it off here first to join another one.": "此设备上已开启同步。要加入另一个同步，请先在此处将其关闭。",
   "Sync password": "同步密码",
   "Tap a server in the list to connect.": "点按列表中的服务器即可连接。",
+  "Terminals shared through Elio's servers are not opened.": "不会打开通过 Elio 的服务器共享的终端。",
   "That QR code is not one of Shellhouse's.": "该二维码不是 Shellhouse 的二维码。",
   "That file is too large to be a list of servers.": "该文件太大，不可能是服务器列表。",
   "That is not a code Shellhouse knows. Type the code another device shows under \"Add another device\".": "这不是 Shellhouse 认识的代码。请输入另一台设备在“添加另一台设备”下显示的代码。",

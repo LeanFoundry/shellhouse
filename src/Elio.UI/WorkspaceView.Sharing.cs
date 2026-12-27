@@ -145,6 +145,11 @@ public sealed partial class WorkspaceView
         if (string.IsNullOrWhiteSpace(link)) return;
 
         link = link.Trim();
+        if (Uri.TryCreate(link, UriKind.Absolute, out Uri? given) && SyncCoordinator.IsUpstream(given))
+        {
+            await _dialogs.ConfirmAsync(L.T("Watch a shared terminal"), L.T("Terminals shared through Elio's servers are not opened."), L.T("Close"));
+            return;
+        }
 
         // A link that names a room goes through the relay, which is reached as a port on this computer from then on.
         ShareRelayViewer? relay = null;

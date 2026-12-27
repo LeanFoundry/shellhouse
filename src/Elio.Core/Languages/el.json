@@ -140,6 +140,7 @@
   "Sync is already on on this device. Turn it off here first to join another one.": "Ο συγχρονισμός είναι ήδη ενεργός σε αυτή τη συσκευή. Απενεργοποιήστε τον πρώτα εδώ για να συμμετάσχετε σε άλλον.",
   "Sync password": "Κωδικός πρόσβασης συγχρονισμού",
   "Tap a server in the list to connect.": "Πατήστε έναν διακομιστή στη λίστα για σύνδεση.",
+  "Terminals shared through Elio's servers are not opened.": "Τα τερματικά που κοινοποιούνται μέσω των διακομιστών του Elio δεν ανοίγουν.",
   "That QR code is not one of Shellhouse's.": "Αυτός ο κωδικός QR δεν είναι του Shellhouse.",
   "That file is too large to be a list of servers.": "Το αρχείο είναι πολύ μεγάλο για να είναι λίστα διακομιστών.",
   "That is not a code Shellhouse knows. Type the code another device shows under \"Add another device\".": "Αυτός ο κωδικός δεν αναγνωρίζεται από το Shellhouse. Πληκτρολογήστε τον κωδικό που εμφανίζει μια άλλη συσκευή στην επιλογή «Προσθήκη άλλης συσκευής».",

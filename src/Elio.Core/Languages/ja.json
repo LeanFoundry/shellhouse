@@ -140,6 +140,7 @@
   "Sync is already on on this device. Turn it off here first to join another one.": "このデバイスではすでに同期がオンです。別の同期に参加するには、先にここでオフにしてください。",
   "Sync password": "同期パスワード",
   "Tap a server in the list to connect.": "接続するには、一覧のサーバーをタップします。",
+  "Terminals shared through Elio's servers are not opened.": "Elio のサーバー経由で共有されたターミナルは開きません。",
   "That QR code is not one of Shellhouse's.": "この QR コードは Shellhouse のものではありません。",
   "That file is too large to be a list of servers.": "このファイルはサーバーの一覧にしては大きすぎます。",
   "That is not a code Shellhouse knows. Type the code another device shows under \"Add another device\".": "Shellhouse が認識できないコードです。別のデバイスの「別のデバイスを追加」に表示されたコードを入力してください。",

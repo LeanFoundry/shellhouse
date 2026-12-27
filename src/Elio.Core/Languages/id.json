@@ -140,6 +140,7 @@
   "Sync is already on on this device. Turn it off here first to join another one.": "Sinkronisasi sudah aktif di perangkat ini. Nonaktifkan dulu di sini untuk bergabung dengan yang lain.",
   "Sync password": "Kata sandi sinkronisasi",
   "Tap a server in the list to connect.": "Ketuk server di daftar untuk terhubung.",
+  "Terminals shared through Elio's servers are not opened.": "Terminal yang dibagikan melalui server Elio tidak dibuka.",
   "That QR code is not one of Shellhouse's.": "Kode QR itu bukan dari Shellhouse.",
   "That file is too large to be a list of servers.": "File itu terlalu besar untuk sebuah daftar server.",
   "That is not a code Shellhouse knows. Type the code another device shows under \"Add another device\".": "Itu bukan kode yang dikenal Shellhouse. Ketik kode yang ditampilkan perangkat lain di bawah \"Tambahkan perangkat lain\".",

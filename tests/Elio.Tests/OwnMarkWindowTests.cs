@@ -32,4 +32,17 @@ public sealed class OwnMarkWindowTests(WindowFixture app)
     });
 
     private static string Described(Geometry shape, Color color) => $"{shape.Bounds} {color}";
+
+    [Theory]
+    [InlineData("elio-share://sync.elio.sh/k7qm2xpd9rk7qm2xpd9r")]
+    [InlineData("elio-share://elio.sh:4100")]
+    public void ATerminalSharedThroughTheServersOfElio_IsNotOpened(string link) => app.Run(window =>
+    {
+        window.Run(L.T("Watch a shared terminal"));
+        window.Find<TextBox>("text", window.Dialogs).Text = link;
+        window.Click(window.Find<Button>("primary", window.Dialogs));
+
+        window.Until(() => WindowDriver.Texts(window.Dialogs).Contains("Terminals shared through Elio's servers are not opened."), "the link to be turned down");
+        window.Click(window.Find<Button>("primary", window.Dialogs));
+    });
 }

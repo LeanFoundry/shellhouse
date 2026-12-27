@@ -140,6 +140,7 @@
   "Sync is already on on this device. Turn it off here first to join another one.": "Usawazishaji tayari umewashwa kwenye kifaa hiki. Uzime hapa kwanza ili ujiunge na mwingine.",
   "Sync password": "Nenosiri la usawazishaji",
   "Tap a server in the list to connect.": "Gusa seva kwenye orodha ili kuunganisha.",
+  "Terminals shared through Elio's servers are not opened.": "Terminal zinazoshirikiwa kupitia seva za Elio hazifunguliwi.",
   "That QR code is not one of Shellhouse's.": "Msimbo huo wa QR si wa Shellhouse.",
   "That file is too large to be a list of servers.": "Faili hilo ni kubwa mno kuwa orodha ya seva.",
   "That is not a code Shellhouse knows. Type the code another device shows under \"Add another device\".": "Huo si msimbo ambao Shellhouse inaujua. Andika msimbo ambao kifaa kingine kinaonyesha chini ya \"Ongeza kifaa kingine\".",

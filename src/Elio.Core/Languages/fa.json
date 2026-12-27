@@ -140,6 +140,7 @@
   "Sync is already on on this device. Turn it off here first to join another one.": "همگام‌سازی از قبل روی این دستگاه روشن است. برای پیوستن به همگام‌سازی دیگر، ابتدا آن را اینجا خاموش کنید.",
   "Sync password": "رمز عبور همگام‌سازی",
   "Tap a server in the list to connect.": "برای اتصال، روی یک سرور در فهرست بزنید.",
+  "Terminals shared through Elio's servers are not opened.": "ترمینال‌هایی که از طریق سرورهای Elio هم‌رسانی شده‌اند باز نمی‌شوند.",
   "That QR code is not one of Shellhouse's.": "این کد QR متعلق به Shellhouse نیست.",
   "That file is too large to be a list of servers.": "این فایل بزرگ‌تر از آن است که فهرست سرورها باشد.",
   "That is not a code Shellhouse knows. Type the code another device shows under \"Add another device\".": "Shellhouse این کد را نمی‌شناسد. کدی را بنویسید که دستگاه دیگر زیر «افزودن یک دستگاه دیگر» نشان می‌دهد.",

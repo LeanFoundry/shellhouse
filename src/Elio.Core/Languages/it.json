@@ -140,6 +140,7 @@
   "Sync is already on on this device. Turn it off here first to join another one.": "La sincronizzazione è già attiva su questo dispositivo. Disattivala prima qui per unirti a un'altra.",
   "Sync password": "Password di sincronizzazione",
   "Tap a server in the list to connect.": "Tocca un server nell'elenco per connetterti.",
+  "Terminals shared through Elio's servers are not opened.": "I terminali condivisi tramite i server di Elio non vengono aperti.",
   "That QR code is not one of Shellhouse's.": "Quel codice QR non è di Shellhouse.",
   "That file is too large to be a list of servers.": "Il file è troppo grande per essere un elenco di server.",
   "That is not a code Shellhouse knows. Type the code another device shows under \"Add another device\".": "Shellhouse non conosce questo codice. Digita il codice che un altro dispositivo mostra in \"Aggiungi un altro dispositivo\".",

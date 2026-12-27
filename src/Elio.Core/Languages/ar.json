@@ -140,6 +140,7 @@
   "Sync is already on on this device. Turn it off here first to join another one.": "المزامنة مفعّلة بالفعل على هذا الجهاز. أوقفها هنا أولًا للانضمام إلى مزامنة أخرى.",
   "Sync password": "كلمة مرور المزامنة",
   "Tap a server in the list to connect.": "اضغط على خادم في القائمة للاتصال.",
+  "Terminals shared through Elio's servers are not opened.": "لا تُفتح الطرفيات المشتركة عبر خوادم Elio.",
   "That QR code is not one of Shellhouse's.": "رمز QR هذا ليس من رموز Shellhouse.",
   "That file is too large to be a list of servers.": "هذا الملف أكبر من أن يكون قائمة خوادم.",
   "That is not a code Shellhouse knows. Type the code another device shows under \"Add another device\".": "هذا ليس رمزًا يعرفه Shellhouse. اكتب الرمز الذي يعرضه جهاز آخر ضمن «إضافة جهاز آخر».",
