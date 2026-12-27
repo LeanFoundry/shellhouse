@@ -64,6 +64,8 @@ public sealed partial class DialogHost
 
         try
         {
+            // Logged in first, while no window is in the way of what the login may ask.
+            await sync.ExistsAsync(mayAsk: true, CancellationToken.None);
             SyncEngine engine = sync.Engine();
             if (await WaitAsync(L.T("Changing password"), L.T("Preparing the new key..."), null, null, cancellation => engine.ChangePassphraseAsync(first.Secret, cancellation)))
                 await ShowMessageAsync(L.T("Password changed"), L.T("Your other devices keep syncing. Use the new password on a new device."));
@@ -767,6 +769,7 @@ public sealed partial class DialogHost
             now.Click += (_, _) => Finish();
 
             Button change = MakeButton(L.T("Change password"), primary: false);
+            change.Tag = "sync-password";
             change.Click += (_, _) =>
             {
                 result.TrySetResult(true);

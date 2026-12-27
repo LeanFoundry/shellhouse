@@ -117,4 +117,35 @@ public sealed class SyncWithoutAccountWindowTests(WindowFixture app)
             Task.Run(async () => await server.DisposeAsync()).GetAwaiter().GetResult();
         }
     });
+
+    [Fact]
+    public void ChangingThePassword_AsksForTheLoginOfTheServerWithTheFolder() => app.Run(window =>
+    {
+        var host = new HostEntry { Name = "box", Address = "127.0.0.1", Port = 9, User = "me" };
+        AppServices.Library.Hosts.Add(host);
+        (AppServices.Settings.SyncPlace, AppServices.Settings.SyncHost, AppServices.Settings.SyncFolder) = (SyncPlace.Sftp, host.Id, "sync");
+        AppServices.Sync.SetDataKey(RandomNumberGenerator.GetBytes(32));
+        try
+        {
+            window.Run(L.T("Sync"));
+            window.Click(window.Find<Button>("sync-password", window.Dialogs));
+            for (int time = 0; time < 2; time++)
+            {
+                window.Until(() => window.All<TextBox>("secret", window.Dialogs) is [{ Text: null or "" }], "the question for the new password");
+                window.Find<TextBox>("secret", window.Dialogs).Text = "correct horse battery";
+                window.Click(window.Find<Button>("primary", window.Dialogs));
+            }
+
+            // The third question is the server's.
+            window.Until(() => window.All<TextBox>("secret", window.Dialogs) is [{ Text: null or "" }], "the question for the login");
+            window.Click(window.Find<Button>("secondary", window.Dialogs));
+            window.Until(() => WindowDriver.Texts(window.Dialogs).Contains(L.T("Login cancelled.")), "the reason it was not changed");
+            window.Click(window.Find<Button>("primary", window.Dialogs));
+        }
+        finally
+        {
+            AppServices.Sync.TurnOff();
+            AppServices.Library.Hosts.Remove(host);
+        }
+    });
 }
