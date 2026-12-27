@@ -110,21 +110,6 @@ public sealed class HostEntry : CarriesUnknown
     /// <summary>Programs on the server may use the keys in this computer's SSH agent.</summary>
     public bool ForwardAgent { get; set; }
 
-    /// <summary>Whether AI tools connected through `elio --mcp` may run commands on this server. The setting for all of them has to be on as well.</summary>
-    public bool AllowMcpCommands { get; set; }
-
-    /// <summary>
-    /// Whether AI tools connected through `elio --mcp` may send files to this server and save files from it. Apart from
-    /// <see cref="AllowMcpCommands"/>: one does not allow the other. The setting for all of them has to be on as well.
-    /// </summary>
-    public bool AllowMcpFiles { get; set; }
-
-    /// <summary>
-    /// Whether <see cref="AllowMcpCommands"/> and <see cref="AllowMcpFiles"/> also count for AI tools that connect from
-    /// elsewhere, over HTTP or through a server that passes them along, and not only for those started on this computer.
-    /// </summary>
-    public bool AllowMcpRemote { get; set; }
-
     /// <summary>Graphical programs on the server open their windows on this computer.</summary>
     public bool ForwardX11 { get; set; }
 
@@ -764,55 +749,6 @@ public sealed class AppSettings : IVersionedFile
     /// may have been removed since. They are locked the way the vault is, and never leave the device.
     /// </summary>
     public bool KeepEarlierStates { get; set; } = true;
-
-    /// <summary>Whether AI tools connected through `elio --mcp` may run commands on the saved servers.</summary>
-    public bool McpRunCommands { get; set; }
-
-    /// <summary>
-    /// Whether AI tools connected through `elio --mcp` may send files from this computer to the saved servers and save
-    /// files from them here, to the servers that allow it (<see cref="HostEntry.AllowMcpFiles"/>). Apart from
-    /// <see cref="McpRunCommands"/>: running commands does not allow it, and it does not allow running commands.
-    /// </summary>
-    public bool McpTransferFiles { get; set; }
-
-    /// <summary>
-    /// Whether the app answers AI tools over HTTP while it is open, for a tool that runs elsewhere and cannot start
-    /// `elio --mcp`, such as Claude on the web reaching this device through a tunnel. Off unless turned on. Every
-    /// request has to carry a secret kept in the vault, and what it may do is still decided by the two switches above
-    /// and the boxes on each server, one of which is for tools that connect from elsewhere.
-    /// </summary>
-    public bool McpHttpEnabled { get; set; }
-
-    /// <summary>The AI tools that were started in the column beside the terminals, by the names Elio has for them, the last one first.</summary>
-    public List<string> AiToolsUsed { get; set; } = [];
-
-    /// <summary>The folder those tools work in. Null is the one Elio keeps for them (<see cref="ElioPaths.AiToolDirectory"/>).</summary>
-    public string? AiToolFolder { get; set; }
-
-    /// <summary>How wide the user has made that column. Null goes by how much room there is.</summary>
-    public double? AiPanelWidth { get; set; }
-
-    /// <summary>The port the HTTP MCP server listens on.</summary>
-    public int McpHttpPort { get; set; } = 47900;
-
-    /// <summary>
-    /// Whether the HTTP MCP server takes connections from other devices on the network too. Off, it listens only on
-    /// this device's loopback address, which is all a tunnel running on the same device needs.
-    /// </summary>
-    public bool McpHttpAllInterfaces { get; set; }
-
-    /// <summary>
-    /// Whether Elio connects out to a server that passes AI tools along, so that one that runs elsewhere, such as Claude
-    /// on the web, reaches it without a tunnel or an open port. Off unless turned on, since that server can read what
-    /// passes. Only servers with <see cref="HostEntry.AllowMcpRemote"/> can be reached this way.
-    /// </summary>
-    public bool McpRelayEnabled { get; set; }
-
-    /// <summary>
-    /// The server that passes AI tools along, when it is not the usual one. Null uses the sync server if that is one of
-    /// the user's own, and Elio's otherwise.
-    /// </summary>
-    public string? McpRelayServer { get; set; }
 
     /// <summary>A key that shows or hides the window from anywhere, such as "Ctrl+Oem3". Empty means there is none.</summary>
     public string? SummonKey { get; set; }

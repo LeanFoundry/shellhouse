@@ -709,7 +709,7 @@ public sealed class VaultPasswordTests : TempDataDirectoryTest, IDisposable
         window.Set(id, "server-password");
         keychain.WhileAsked = () => window.SetPassword(Password);
 
-        // The copy of Elio that an AI tool starts.
+        // Another copy of Elio.
         var other = new Vault();
 
         Assert.True(other.IsLocked);

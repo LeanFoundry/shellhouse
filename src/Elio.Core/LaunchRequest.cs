@@ -62,7 +62,6 @@ public sealed record LaunchRequest(LaunchKind Kind, string? Name = null, SshTarg
         "  elio ssh://user@host:port         The same, as a link\n" +
         "  elio connect <server name>        Connect to a saved server\n" +
         "  elio workspace <workspace name>   Open a saved workspace\n" +
-        "  elio --mcp                        Run as a Model Context Protocol server for AI tools\n" +
         "  elio --version                    Print the version\n";
 
     /// <summary>Reads the arguments Elio was started with, the program's own name not included.</summary>

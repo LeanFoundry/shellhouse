@@ -108,7 +108,7 @@ public static class LibraryFile
 
     /// <summary>
     /// Whether an entry does more than connect: it starts a program on this computer, runs something on the
-    /// server, hands the server the SSH agent, lets AI tools run commands or move files, opens a port to other computers,
+    /// server, hands the server the SSH agent, opens a port to other computers,
     /// or shows a Remote Desktop server a folder of this computer.
     /// A file from someone else can carry these, so they are asked about before it is taken in.
     /// </summary>
@@ -117,9 +117,6 @@ public static class LibraryFile
         || !string.IsNullOrWhiteSpace(host.LoginScript)
         || !string.IsNullOrWhiteSpace(host.RemoteCommand)
         || host.ForwardAgent
-        || host.AllowMcpCommands
-        || host.AllowMcpFiles
-        || host.AllowMcpRemote
         || host.Proxy is { Kind: ProxyKind.Command }
         || (host.Kind == HostKind.Rdp && !string.IsNullOrWhiteSpace(host.Directory))
         || host.Forwards.Any(OpensToOthers);
@@ -178,9 +175,6 @@ public static class LibraryFile
             host.LoginScript = null;
             host.RemoteCommand = null;
             host.ForwardAgent = false;
-            host.AllowMcpCommands = false;
-            host.AllowMcpFiles = false;
-            host.AllowMcpRemote = false;
             if (host.Kind == HostKind.Rdp) host.Directory = null;
             if (host.Proxy is { Kind: ProxyKind.Command }) host.Proxy = null;
             host.Forwards.RemoveAll(OpensToOthers);

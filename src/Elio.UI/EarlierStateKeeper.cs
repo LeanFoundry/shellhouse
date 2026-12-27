@@ -16,7 +16,6 @@ internal sealed record EarlierStateChoice(KeptState State, GoingBackSummary Chan
 /// packing, sealing and writing are done elsewhere, one after the other in the order they were asked for, and that
 /// order is what makes forgetting complete: a state that was copied before the user had the states forgotten is
 /// written before they are removed and goes with them. It cannot turn up afterwards.
-/// <para>None of this is for AI tools. Nothing in <see cref="McpServer"/> may lead here.</para>
 /// </remarks>
 /// <param name="store">Where the states are.</param>
 /// <param name="vault">Holds the key they are sealed with. While it is shut nothing is kept and nothing opened.</param>

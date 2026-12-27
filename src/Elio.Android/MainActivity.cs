@@ -55,7 +55,6 @@ public class MainActivity : AvaloniaMainActivity
         AppServices.KeepGesturesOut = KeepGesturesOut;
         AppServices.SettingsChanged += KeepOutOfPictures;
         KeepOutOfPictures();
-        AppServices.SettingsChanged += FollowAiTools;
         AppServices.SettingsChanged += FollowConnections;
         AppServices.ConnectionsChanged += FollowConnections;
 
@@ -69,7 +68,6 @@ public class MainActivity : AvaloniaMainActivity
     protected override void OnDestroy()
     {
         AppServices.SettingsChanged -= KeepOutOfPictures;
-        AppServices.SettingsChanged -= FollowAiTools;
         AppServices.SettingsChanged -= FollowConnections;
         AppServices.ConnectionsChanged -= FollowConnections;
         if (ReferenceEquals(Current, this)) Current = null;
@@ -147,16 +145,8 @@ public class MainActivity : AvaloniaMainActivity
     {
         base.OnResume();
         AppServices.AppCameToForeground();
-        FollowAiTools();
         FollowConnections();
     }
-
-    // Keeps Elio running out of sight while AI tools may reach it from elsewhere, and only then.
-    private void FollowAiTools() => RunOnUiThread(() =>
-    {
-        if (AppServices.Settings.McpRelayEnabled || AppServices.Settings.McpHttpEnabled) AskToShowNotifications();
-        AiToolsService.Follow(this);
-    });
 
     // Keeps Elio running out of sight while connections are open, and only then. Called whenever one may have
     // opened or ended, and when a window comes up, which is the one time Android lets the service start.

@@ -68,20 +68,6 @@ public partial class MainView : UserControl
         Elio.Connections.ProxyCommand.Approve = ApproveProxyCommandAsync;
         Elio.Connections.PasswordManagers.AskBitwardenPassword = AskBitwardenPasswordAsync;
 
-        // AI tools work in a process of their own; this is how the window gets to say what they did.
-        if (!AppServices.MobileLayout)
-        {
-            // The line says that something happened; the column it opens shows the commands and what they printed.
-            AiRuns.Watch();
-            AiActivity.Watch(static command =>
-            {
-                if (OpenViews.Front?.Workspace is not { } workspace || OpenViews.All.Any(view => view.Workspace.AiPanelOpen)) return;
-                workspace.ShowNotice(
-                    L.T("An AI tool ran a command on {0}: {1}", command.Server, command.Command),
-                    L.T("Show all"),
-                    workspace.ShowAiPanel);
-            });
-        }
         if (AppServices.TakePendingLaunch() is { } waiting) HandleLaunch(waiting);
 
         FontFamily = ElioStyle.Font;
@@ -340,7 +326,6 @@ public partial class MainView : UserControl
             case "tunnels": _ = ShowTunnelsAsync(); break;
             case "shortcuts": _ = ShowShortcutsAsync(); break;
             case "workspaces": _ = ShowWorkspacesAsync(); break;
-            case "ai-panel": Workspace.ToggleAiPanel(); break;
             case "server-list": ShowServers(!HostList.IsVisible); break;
             case "font-larger": ChangeFontSize(AppServices.Settings.FontSize + 1); break;
             case "font-smaller": ChangeFontSize(AppServices.Settings.FontSize - 1); break;
@@ -431,9 +416,8 @@ public partial class MainView : UserControl
 
     public async Task ShowSettingsAsync()
     {
-        bool connect = false, password = false;
-        if (await Dialogs.EditSettingsAsync(AppServices.Settings, () => connect = true, () => password = true)) AppServices.SaveSettings();
-        if (connect) await Dialogs.ShowConnectAiToolAsync();
+        bool password = false;
+        if (await Dialogs.EditSettingsAsync(AppServices.Settings, () => password = true)) AppServices.SaveSettings();
         if (password) await SetVaultPasswordAsync();
     }
 
@@ -550,7 +534,6 @@ public partial class MainView : UserControl
         ("history", L.T("Command history")),
         ("next-pane", L.T("Next pane")),
         ("previous-pane", L.T("Previous pane")),
-        ("ai-panel", L.T("AI tools beside the terminals")),
         ("server-list", L.T("Server list on / off")),
         .. Enumerable.Range(1, ShortcutMap.TabShortcuts - 1).Select(tab => (ShortcutMap.TabAction(tab), L.T("Go to tab {0}", tab))),
         (ShortcutMap.TabAction(ShortcutMap.TabShortcuts), L.T("Go to the last tab")),
@@ -607,8 +590,6 @@ public partial class MainView : UserControl
             new(L.T("Keychain"), L.T("App"), () => _ = ShowKeychainAsync()),
             new(L.T("Port forwards"), L.T("Servers"), () => _ = ShowTunnelsAsync()),
             new(L.T("Certificate authorities"), "@cert-authority", () => _ = ShowHostAuthoritiesAsync()),
-            new(L.T("Commands run by AI tools"), L.T("App"), Workspace.ShowAiPanel),
-            new(L.T("Connect an AI tool"), L.T("App"), () => _ = Dialogs.ShowConnectAiToolAsync()),
             AppServices.Localtonet.SignedIn
                 ? new(L.T("Sign out of Localtonet"), "Localtonet", AppServices.Localtonet.SignOut)
                 : new(L.T("Sign in with Localtonet"), "Localtonet", () => _ = HostList.Localtonet.SignInAsync()),
@@ -639,12 +620,6 @@ public partial class MainView : UserControl
         items.Add(new(L.T("Next pane"), L.T("Pane"), () => Workspace.FocusPane(1)));
         items.Add(new(L.T("Previous pane"), L.T("Pane"), () => Workspace.FocusPane(-1)));
         if (AppServices.LocalShells.Count > 0) items.Add(new(L.T("Add a shell of your own"), L.T("Local shell"), () => _ = HostList.AddAsync(HostKind.Local)));
-        if (AiTools.CanRun)
-        {
-            items.Add(new(L.T("AI tools beside the terminals"), string.Join(", ", AiTools.All.Select(tool => tool.Name)), Workspace.OpenAiTool));
-            items.Add(new(L.T("Ask the AI tool about this"), L.T("Pane"), Workspace.AskAiTool));
-        }
-
         if (!AppServices.MobileLayout)
         {
             items.Add(new(L.T("New window"), L.T("App"), () => Run("new-window")));

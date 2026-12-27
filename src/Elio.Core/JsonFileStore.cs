@@ -40,8 +40,8 @@ internal static class AtomicFile
     }
 
     /// <summary>
-    /// Reads the whole file without standing in the way of <see cref="Write"/>. Another Elio process, such as the one an
-    /// AI tool starts with --mcp, reads these files while the window may be saving them, and on Windows a reader that
+    /// Reads the whole file without standing in the way of <see cref="Write"/>. Another Elio process reads
+    /// these files while the window may be saving them, and on Windows a reader that
     /// does not share deletion makes the window's save fail, and what it was saving is lost.
     /// </summary>
     public static byte[] Read(string path)
@@ -193,15 +193,6 @@ public static class ElioPaths
         CustomDirectory is string custom
             ? Path.Combine(custom, "logs")
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Elio", "logs");
-
-    /// <summary>
-    /// Where an AI tool in the window works, unless the user has chosen another folder. One of its own, so that it is not
-    /// let loose on the home folder, and always the same, so that it can take up an earlier conversation.
-    /// </summary>
-    public static string AiToolDirectory =>
-        CustomDirectory is string custom
-            ? Path.Combine(custom, "ai")
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Elio", "ai");
 }
 
 public static class Stores

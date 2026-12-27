@@ -5,8 +5,8 @@ using Elio.Core;
 namespace Elio.UI;
 
 // What a server asks while logging in, where it is not the password: put to the user, who is at the window. Only
-// the connections that go through WithLoginChecksAsync get this. A command run on many servers and the server for
-// AI tools that run elsewhere have nobody to ask, and log in with what is saved or not at all.
+// the connections that go through WithLoginChecksAsync get this. A command run on many servers has
+// nobody to ask, and logs in with what is saved or not at all.
 public partial class WorkspaceView
 {
     /// <summary>

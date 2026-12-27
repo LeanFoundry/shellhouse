@@ -16,7 +16,7 @@ public sealed class DeviceEntriesTests
         DeviceEntries.Build(devices, "acct", previous ?? [], hasKey ?? (_ => false));
 
     [Fact]
-    public void ANewDevice_IsShownUnderItsOwnNameAndIsNotOpenToAiTools()
+    public void ANewDevice_IsShownUnderItsOwnName()
     {
         HostEntry entry = Assert.Single(Build([Device(Laptop, "laptop", "ferha")]));
 
@@ -26,8 +26,6 @@ public sealed class DeviceEntriesTests
         Assert.Equal("ferha", entry.User);
         Assert.True(entry.Localtonet);
         Assert.Equal("acct", entry.LocaltonetAccountId);
-        Assert.False(entry.AllowMcpCommands);
-        Assert.False(entry.AllowMcpFiles);
         Assert.False(DeviceEntries.IsRenamed(entry));
     }
 
@@ -48,7 +46,7 @@ public sealed class DeviceEntriesTests
     public void WhenTheListIsAskedForAgain_TheNameTheUserGaveStays()
     {
         HostEntry before = Build([Device(Laptop, "laptop")]).Single();
-        DeviceEntries.Customize(before, "Work laptop", allowMcpCommands: false, allowMcpFiles: false);
+        DeviceEntries.Customize(before, "Work laptop");
 
         HostEntry after = Build([Device(Laptop, "laptop")], Known(before)).Single();
 
@@ -58,52 +56,11 @@ public sealed class DeviceEntriesTests
     }
 
     [Fact]
-    public void WhenTheListIsAskedForAgain_AiToolsStayAllowedToMoveFilesOrNot_ApartFromCommands()
-    {
-        HostEntry filesOnly = Build([Device(Laptop, "laptop")]).Single();
-        DeviceEntries.Customize(filesOnly, null, allowMcpCommands: false, allowMcpFiles: true);
-        HostEntry commandsOnly = Build([Device(Server, "server")]).Single();
-        DeviceEntries.Customize(commandsOnly, null, allowMcpCommands: true, allowMcpFiles: false);
-
-        List<HostEntry> after = Build([Device(Laptop, "laptop"), Device(Server, "server")], Known(filesOnly, commandsOnly));
-
-        Assert.Equal((false, true), (after.Single(e => e.Id == Laptop).AllowMcpCommands, after.Single(e => e.Id == Laptop).AllowMcpFiles));
-        Assert.Equal((true, false), (after.Single(e => e.Id == Server).AllowMcpCommands, after.Single(e => e.Id == Server).AllowMcpFiles));
-    }
-
-    [Fact]
-    public void WhenTheListIsAskedForAgain_AiToolsStayAllowedOrNot()
-    {
-        HostEntry open = Build([Device(Laptop, "laptop")]).Single();
-        DeviceEntries.Customize(open, null, allowMcpCommands: true, allowMcpFiles: false);
-        HostEntry closed = Build([Device(Server, "server")]).Single();
-
-        List<HostEntry> after = Build([Device(Laptop, "laptop"), Device(Server, "server")], Known(open, closed));
-
-        Assert.True(after.Single(e => e.Id == Laptop).AllowMcpCommands);
-        Assert.False(after.Single(e => e.Id == Server).AllowMcpCommands);
-    }
-
-    [Fact]
-    public void WhenTheListIsAskedForAgain_AiToolsFromElsewhereStayAllowedOrNot()
-    {
-        HostEntry open = Build([Device(Laptop, "laptop")]).Single();
-        DeviceEntries.Customize(open, null, allowMcpCommands: true, allowMcpFiles: false, allowMcpRemote: true);
-        HostEntry closed = Build([Device(Server, "server")]).Single();
-        DeviceEntries.Customize(closed, null, allowMcpCommands: true, allowMcpFiles: false);
-
-        List<HostEntry> after = Build([Device(Laptop, "laptop"), Device(Server, "server")], Known(open, closed));
-
-        Assert.True(after.Single(e => e.Id == Laptop).AllowMcpRemote);
-        Assert.False(after.Single(e => e.Id == Server).AllowMcpRemote);
-    }
-
-    [Fact]
     public void ADeviceLocaltonetRenames_FollowsItUnlessTheUserNamedItToo()
     {
         HostEntry plain = Build([Device(Laptop, "laptop")]).Single();
         HostEntry named = Build([Device(Server, "server")]).Single();
-        DeviceEntries.Customize(named, "Build box", allowMcpCommands: false, allowMcpFiles: false);
+        DeviceEntries.Customize(named, "Build box");
 
         List<HostEntry> after = Build([Device(Laptop, "laptop-2"), Device(Server, "server-2")], Known(plain, named));
 
@@ -124,7 +81,7 @@ public sealed class DeviceEntriesTests
     public void TheEntriesAreOrderedByTheNameTheyAreShownUnder()
     {
         HostEntry plain = Build([Device(Laptop, "alpha")]).Single();
-        DeviceEntries.Customize(plain, "Zulu", allowMcpCommands: false, allowMcpFiles: false);
+        DeviceEntries.Customize(plain, "Zulu");
 
         List<HostEntry> after = Build([Device(Laptop, "alpha"), Device(Server, "mike")], Known(plain));
 
@@ -135,13 +92,12 @@ public sealed class DeviceEntriesTests
     public void Customizing_WithoutAName_GoesBackToTheDevicesOwn()
     {
         HostEntry entry = Build([Device(Laptop, "laptop")]).Single();
-        DeviceEntries.Customize(entry, "Work laptop", allowMcpCommands: true, allowMcpFiles: false);
+        DeviceEntries.Customize(entry, "Work laptop");
 
-        DeviceEntries.Customize(entry, "   ", allowMcpCommands: true, allowMcpFiles: false);
+        DeviceEntries.Customize(entry, "   ");
 
         Assert.Equal("laptop", entry.Name);
         Assert.False(DeviceEntries.IsRenamed(entry));
-        Assert.True(entry.AllowMcpCommands);
     }
 
     [Fact]
@@ -149,7 +105,7 @@ public sealed class DeviceEntriesTests
     {
         HostEntry entry = Build([Device(Laptop, "laptop")]).Single();
 
-        DeviceEntries.Customize(entry, "  Work laptop ", allowMcpCommands: false, allowMcpFiles: false);
+        DeviceEntries.Customize(entry, "  Work laptop ");
 
         Assert.Equal("Work laptop", entry.Name);
         Assert.Equal("laptop", entry.Address);

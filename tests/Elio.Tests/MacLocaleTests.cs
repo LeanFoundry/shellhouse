@@ -32,7 +32,7 @@ public sealed class MacLocaleTests
 
         // As in an app that was opened from the Dock.
         var nothing = new Dictionary<string, string> { ["LC_ALL"] = string.Empty, ["LC_CTYPE"] = string.Empty, ["LANG"] = string.Empty };
-        string said = await ProgramStandIn.OutputOfAsync(LocalShellTransport.StartProgram("/usr/bin/locale", ["charmap"], 80, 25, environment: nothing));
+        string said = await ProgramStandIn.OutputOfAsync(LocalShellTransport.Start("/usr/bin/locale charmap", 80, 25, environment: nothing));
 
         Assert.Contains("UTF-8", said, StringComparison.Ordinal);
     }

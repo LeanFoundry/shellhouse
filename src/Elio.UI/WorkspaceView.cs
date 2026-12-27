@@ -190,9 +190,6 @@ public sealed partial class TerminalPane : ContentPane
     /// <summary>The local shell's process, for seeing what runs under it. Zero when there is none.</summary>
     internal int ShellProcessId { get; set; }
 
-    /// <summary>The AI tool running in this terminal, if one was recognised.</summary>
-    internal string? Agent { get; set; }
-
     /// <summary>The last notification the running program sent, shown under the terminal.</summary>
     internal string? Note { get; set; }
 
@@ -583,8 +580,7 @@ public sealed class WorkspaceTab
                 ProgressState.Error => "\u2715 ",
                 _ => string.Empty,
             };
-            string agent = Panes.Select(p => p.Agent).FirstOrDefault(a => a is not null) is string running ? $"{running} \u00b7 " : string.Empty;
-            return (NeedsAttention ? "\u25cf " : string.Empty) + state + agent + Title;
+            return (NeedsAttention ? "\u25cf " : string.Empty) + state + Title;
         }
     }
 
@@ -710,7 +706,6 @@ public sealed partial class WorkspaceView : UserControl
     private const int MaxNoteLength = 120;
     private const int MaxClosedTabs = 10;
     private const string PromptCommand = "PROMPT_COMMAND";
-    private static readonly TimeSpan AgentCheckInterval = TimeSpan.FromSeconds(3);
 
     // The colors a tab can be marked with.
     private static readonly uint[] TabColors = [0xF7768E, 0xFF9E64, 0xE0AF68, 0x9ECE6A, 0x7DCFFF, 0x7AA2F7, 0xBB9AF7];
@@ -750,8 +745,6 @@ public sealed partial class WorkspaceView : UserControl
 
     private WorkspaceTab? _current;
     private WorkspaceTab? _previous;
-    private readonly DispatcherTimer _agentTimer;
-    private bool _checkingAgents;
     private readonly List<TabLayout> _closedTabs = [];
     private bool _restoring;
 
@@ -772,6 +765,10 @@ public sealed partial class WorkspaceView : UserControl
 
     /// <summary>Looks up a saved server, for following jump hosts.</summary>
     public Func<Guid, HostEntry?> FindHost { get; set; } = _ => null;
+
+    // What a pane was opened with may have been changed since.
+    private HostEntry AsItIsNow(HostEntry server) =>
+        FindHost(server.Id) ?? AppServices.Localtonet.Devices.FirstOrDefault(d => d.Id == server.Id) ?? server;
 
     public WorkspaceView(DialogHost dialogs)
     {
@@ -844,9 +841,6 @@ public sealed partial class WorkspaceView : UserControl
         DockPanel.SetDock(_updateBar, Dock.Top);
         layout.Children.Add(_updateBar);
 
-        DockPanel.SetDock(_aiHolder, Dock.Right);
-        layout.Children.Add(_aiHolder);
-
         // The panes bring half of the space around them, and this adds the other half at the window's edge.
         // The tab bar above already keeps its distance.
         layout.Children.Add(new Border { Padding = new Thickness(ContentPane.PaneMargin, 0, ContentPane.PaneMargin, ContentPane.PaneMargin), Child = _content });
@@ -854,8 +848,6 @@ public sealed partial class WorkspaceView : UserControl
 
         AddHandler(KeyDownEvent, OnShortcut, RoutingStrategies.Tunnel);
         AppServices.SettingsChanged += OnSettingsChanged;
-        _agentTimer = new DispatcherTimer { Interval = AgentCheckInterval };
-        _agentTimer.Tick += (_, _) => _ = CheckAgentsAsync();
         ShowCurrent();
     }
 
@@ -1083,8 +1075,6 @@ public sealed partial class WorkspaceView : UserControl
             if (pane.View.Session is { } session) session.TakesClipboard = ProgramsMayCopy(pane);
         }
 
-        _ai?.MatchSettings();
-        FitAiPanel();
         WatchServerStatus();
     }
 
@@ -1096,7 +1086,7 @@ public sealed partial class WorkspaceView : UserControl
         if (_dialogs.IsVisible || !_shortcuts.Process(e, out string? action)) return;
 
         e.Handled = true;
-        if (action is null || (AiPanelHasKeyboard && TakeInAiPanel(action))) return;
+        if (action is null) return;
 
         switch (action)
         {
@@ -1119,7 +1109,6 @@ public sealed partial class WorkspaceView : UserControl
             case "picture": if (_current?.ActiveTerminal is TerminalPane shown) _ = TakePictureAsync(shown); break;
             case "next-pane": FocusPane(1); break;
             case "previous-pane": FocusPane(-1); break;
-            case "ai-panel": GoToAiTool(); break;
             default:
                 if (ShortcutMap.TabOf(action) is int place) SelectTabAt(place);
                 else RunCommand?.Invoke(action);
@@ -1127,24 +1116,15 @@ public sealed partial class WorkspaceView : UserControl
         }
     }
 
-    /// <summary>
-    /// Gives the keyboard to the next pane of the tab in front, or to the one before it, going round at the ends. An AI tool
-    /// that runs beside them comes after the last one.
-    /// </summary>
+    /// <summary>Gives the keyboard to the next pane of the tab in front, or to the one before it, going round at the ends.</summary>
     public void FocusPane(int direction)
     {
         if (_current is not WorkspaceTab tab) return;
 
         List<ContentPane> panes = tab.AllPanes.ToList();
-        int places = panes.Count + (AiPanelHasKeyboard || (AiPanelOpen && AiToolRuns) ? 1 : 0);
-        if (places < 2) return;
+        if (panes.Count < 2) return;
 
-        int place = ((AiPanelHasKeyboard ? panes.Count : panes.IndexOf(tab.Active)) + direction + places) % places;
-        if (place == panes.Count)
-        {
-            _ai!.TakeKeyboard();
-            return;
-        }
+        int place = (panes.IndexOf(tab.Active) + direction + panes.Count) % panes.Count;
 
         ContentPane next = panes[place];
         if (tab.Zoomed is not null && tab.Zoomed != next)
@@ -1668,7 +1648,7 @@ public sealed partial class WorkspaceView : UserControl
         get
         {
             List<ContentPane> panes = _tabs.SelectMany(t => t.AllPanes).ToList();
-            return (AppServices.Settings.ConfirmClose && (AiToolRuns || panes.Any(IsLive))) || RunningTransfers(panes) > 0 || HasUnsavedChanges(panes);
+            return (AppServices.Settings.ConfirmClose && panes.Any(IsLive)) || RunningTransfers(panes) > 0 || HasUnsavedChanges(panes);
         }
     }
 
@@ -1680,7 +1660,7 @@ public sealed partial class WorkspaceView : UserControl
     public async Task<bool> ConfirmCloseAllAsync(Action? beforeAsking = null)
     {
         List<ContentPane> panes = _tabs.SelectMany(t => t.AllPanes).ToList();
-        int busy = AppServices.Settings.ConfirmClose ? await CountBusyAsync(panes) + (AiToolRuns ? 1 : 0) : 0;
+        int busy = AppServices.Settings.ConfirmClose ? await CountBusyAsync(panes) : 0;
         if (busy == 0 && RunningTransfers(panes) == 0 && !HasUnsavedChanges(panes)) return true;
 
         beforeAsking?.Invoke();
@@ -1772,8 +1752,6 @@ public sealed partial class WorkspaceView : UserControl
     {
         All.Remove(this);
         AppServices.SettingsChanged -= OnSettingsChanged;
-        _agentTimer.Stop();
-        if (_ai is not null) await _ai.EndAsync();
         foreach (ContentPane pane in _tabs.SelectMany(t => t.AllPanes).ToList())
         {
             // Shells are only kept for tabs that will come back.
@@ -2310,7 +2288,6 @@ public sealed partial class WorkspaceView : UserControl
         if (AppServices.MobileLayout) menu.Insert(0, MenuItemFor(L.T("Select text"), pane.View.SelectWithNextTouch));
         menu.Add(MenuItemFor(L.T("Find in output"), pane.ShowFind));
         menu.Add(MenuItemFor(L.T("Clear screen and history"), () => Clear(pane)));
-        if (AiTools.CanRun) menu.Add(MenuItemFor(L.T("Ask the AI tool about this"), () => pane.Owner.AskAiToolAbout(pane)));
         if (host.Kind == HostKind.Ssh) menu.Add(MenuItemFor(L.T("Open files beside"), () => _ = pane.Owner.OpenFilesBesideAsync()));
         if (host.Kind == HostKind.Serial) menu.Add(MenuItemFor(L.T("Send hex"), () => _ = pane.Owner.SendHexAsync(pane)));
         menu.Add(ModemMenu(pane));
@@ -2403,64 +2380,6 @@ public sealed partial class WorkspaceView : UserControl
         Notify(pane, text);
     }
 
-    /// <summary>
-    /// Starts looking, every few seconds, at what runs under the local shells, to name the AI tools among them.
-    /// It runs only while there is a local shell and the window is in front, so an idle app stays idle.
-    /// </summary>
-    private void WatchAgents()
-    {
-        if (_agentTimer.IsEnabled) return;
-        if (TopLevel.GetTopLevel(this) is Window window)
-        {
-            window.Activated -= OnWindowActivated;
-            window.Deactivated -= OnWindowDeactivated;
-            window.Activated += OnWindowActivated;
-            window.Deactivated += OnWindowDeactivated;
-            if (!window.IsActive) return;
-        }
-
-        _agentTimer.Start();
-        _ = CheckAgentsAsync();
-    }
-
-    private void OnWindowActivated(object? sender, EventArgs e) => WatchAgents();
-
-    private void OnWindowDeactivated(object? sender, EventArgs e) => _agentTimer.Stop();
-
-    private async Task CheckAgentsAsync()
-    {
-        if (_checkingAgents) return;
-
-        List<TerminalPane> shells = _tabs.SelectMany(t => t.Panes).Where(p => p.ShellProcessId != 0).ToList();
-        if (shells.Count == 0)
-        {
-            _agentTimer.Stop();
-            return;
-        }
-
-        _checkingAgents = true;
-        try
-        {
-            int[] ids = shells.Select(p => p.ShellProcessId).Distinct().ToArray();
-            Dictionary<int, List<string>> running = await Task.Run(() => ProcessTree.Descendants(ids));
-
-            bool changed = false;
-            foreach (TerminalPane pane in shells)
-            {
-                string? agent = running.TryGetValue(pane.ShellProcessId, out List<string>? names) ? CodingAgents.Among(names) : null;
-                if (agent == pane.Agent) continue;
-                pane.Agent = agent;
-                changed = true;
-            }
-
-            if (changed) RebuildTabStrip();
-        }
-        finally
-        {
-            _checkingAgents = false;
-        }
-    }
-
     // Only a shell on this computer reports folders that mean something here, and even then WSL does not.
     private void OnDirectory(TerminalPane pane, string reported)
     {
@@ -2528,7 +2447,6 @@ public sealed partial class WorkspaceView : UserControl
     private void OnSessionEnded(TerminalPane pane)
     {
         pane.ShellProcessId = 0;
-        pane.Agent = null;
         RebuildTabStrip();
         WatchServerStatus();
 
@@ -2735,7 +2653,6 @@ public sealed partial class WorkspaceView : UserControl
             pane.ForwardProblems = [];
             pane.ShellProcessId = (opened as LocalShellTransport)?.ProcessId ?? pane.Hosted?.ProcessId ?? 0;
             pane.HideStatus();
-            if (pane.ShellProcessId != 0) Dispatcher.UIThread.Post(WatchAgents);
 
             // The shell's name is only known now, and the saved layout needs it to find the shell again.
             if (pane.Hosted is not null) Dispatcher.UIThread.Post(LayoutChanged);

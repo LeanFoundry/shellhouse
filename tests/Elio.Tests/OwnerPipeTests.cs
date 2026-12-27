@@ -75,3 +75,11 @@ public sealed class OwnerPipeTests
         Assert.Equal(UnixFileMode.None, folder & (UnixFileMode.GroupWrite | UnixFileMode.OtherRead | UnixFileMode.OtherWrite | UnixFileMode.OtherExecute));
     }
 }
+
+internal sealed class UnixFactAttribute : FactAttribute
+{
+    public UnixFactAttribute()
+    {
+        if (OperatingSystem.IsWindows()) Skip = "This is about systems with a Unix shell.";
+    }
+}

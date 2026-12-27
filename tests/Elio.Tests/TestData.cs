@@ -48,7 +48,7 @@ public abstract class TempDataDirectoryTest : IDisposable
 {
     protected string DataDirectory { get; } = Path.Combine(TestData.Root, Guid.NewGuid().ToString("N"));
 
-    /// <summary>For files that an AI tool sends or saves, since those in the data folder itself are Elio's own and refused.</summary>
+    /// <summary>For files of the user's that a test saves or sends, apart from Elio's own in the data folder.</summary>
     protected static string LocalFiles => Directory.CreateDirectory(ElioPaths.DownloadDirectory).FullName;
 
     protected TempDataDirectoryTest()

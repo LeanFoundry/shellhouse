@@ -3,8 +3,8 @@ using Elio.Core;
 namespace Elio.Connections;
 
 /// <summary>
-/// Turns what <see cref="ConnectionResolver"/> worked out into what a connection is made with. The app's window and
-/// the server for AI tools both build their paths here, so a server logs in the same way wherever it is opened from.
+/// Turns what <see cref="ConnectionResolver"/> worked out into what a connection is made with. The app builds its
+/// paths here, so a server logs in the same way wherever it is opened from.
 /// </summary>
 public static class SshEndpoints
 {

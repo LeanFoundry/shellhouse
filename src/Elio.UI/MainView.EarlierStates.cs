@@ -5,7 +5,7 @@ namespace Elio.UI;
 
 /// <content>
 /// Going back to an earlier state of the servers and what goes with them, and having the kept states forgotten. Only
-/// ever started by the user from the command palette: <see cref="McpServer"/> must have no way to either.
+/// ever started by the user from the command palette.
 /// </content>
 public partial class MainView
 {

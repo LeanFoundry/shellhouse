@@ -1,7 +1,3 @@
-using System.Net;
-using System.Net.Http.Headers;
-using System.Net.Sockets;
-using System.Text;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Elio.Core;
@@ -396,9 +392,9 @@ public sealed class VaultWindowTests : IDisposable
     [Fact]
     public void LocaltonetDevices_StayWhileThereIsNoKeyToAskForThemWith() => _app.Run(window =>
     {
-        // What the user decided about them, their names and what AI tools may do there, is in this list and nowhere else.
+        // What the user decided about them, their names, is in this list and nowhere else.
         JsonFileStore<LocaltonetCache> store = Stores.Localtonet();
-        store.Save(new LocaltonetCache { Devices = [new HostEntry { Name = "Mum's laptop", Address = "DESKTOP-1A2B", Localtonet = true, LocaltonetAccountId = string.Empty, AllowMcpCommands = true }] });
+        store.Save(new LocaltonetCache { Devices = [new HostEntry { Name = "Mum's laptop", Address = "DESKTOP-1A2B", Localtonet = true, LocaltonetAccountId = string.Empty }] });
         AppServices.Settings.LocaltonetAccounts.Add(new LocaltonetLogin { Email = "me@example.invalid" });
         try
         {
@@ -413,61 +409,12 @@ public sealed class VaultWindowTests : IDisposable
             Open(window, First);
             account.RefreshAsync().GetAwaiter().GetResult();
             Assert.Equal("Mum's laptop", Assert.Single(account.Devices).Name);
-            Assert.True(Assert.Single(store.Load().Devices).AllowMcpCommands);
         }
         finally
         {
             AppServices.Settings.LocaltonetAccounts.Clear();
             AppServices.SaveSettings();
             store.Save(new LocaltonetCache());
-        }
-    });
-
-    [Fact]
-    public void AiToolsOverHttp_GetInWithTheirSecret_OnceTheVaultIsOpen() => _app.Run(window =>
-    {
-        int port;
-        using (var free = new TcpListener(IPAddress.Loopback, 0))
-        {
-            free.Start();
-            port = ((IPEndPoint)free.LocalEndpoint).Port;
-        }
-
-        // The secret the tool was set up with at some earlier time.
-        const string Kept = "mcp-http-secret";
-        string secret = McpHttpHost.NewSecret();
-        string? before = AppServices.Vault.GetLocal(Kept);
-        (int portBefore, bool enabledBefore) = (AppServices.Settings.McpHttpPort, AppServices.Settings.McpHttpEnabled);
-        try
-        {
-            AppServices.Vault.SetLocal(Kept, secret);
-            SetPassword(window, First);
-            (AppServices.Settings.McpHttpPort, AppServices.Settings.McpHttpEnabled) = (port, true);
-
-            // The server is started at once, with the vault still shut.
-            WindowDriver.ShutTheVault();
-            McpHttpHost.Apply();
-            Assert.Equal(HttpStatusCode.Unauthorized, Ask());
-
-            Open(window, First);
-
-            Assert.Equal(HttpStatusCode.OK, Ask());
-        }
-        finally
-        {
-            (AppServices.Settings.McpHttpPort, AppServices.Settings.McpHttpEnabled) = (portBefore, enabledBefore);
-            AppServices.Vault.SetLocal(Kept, before);
-            McpHttpHost.Apply();
-        }
-
-        HttpStatusCode Ask()
-        {
-            using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            using var request = new HttpRequestMessage(HttpMethod.Post, $"http://127.0.0.1:{port}/mcp") { Content = new StringContent("""{"jsonrpc":"2.0","id":1,"method":"ping"}""", Encoding.UTF8, "application/json") };
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", secret);
-            request.Headers.Accept.ParseAdd("application/json");
-            request.Headers.Accept.ParseAdd("text/event-stream");
-            return Task.Run(() => client.SendAsync(request)).GetAwaiter().GetResult().StatusCode;
         }
     });
 

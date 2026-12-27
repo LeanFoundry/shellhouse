@@ -32,7 +32,6 @@ public sealed class SyncedSettingsTests
         nameof(AppSettings.EditorFontSize),
         nameof(AppSettings.ScrollbackLines),
         nameof(AppSettings.BackgroundOpacity),
-        nameof(AppSettings.AiPanelWidth),
         nameof(AppSettings.DownloadLimitKb),
         nameof(AppSettings.UploadLimitKb),
 
@@ -44,15 +43,6 @@ public sealed class SyncedSettingsTests
         // What may run, be typed or be reached. None of these may ever follow: another device could then decide it here.
         nameof(AppSettings.Triggers),
         nameof(AppSettings.EditorCommand),
-        nameof(AppSettings.McpRunCommands),
-        nameof(AppSettings.McpTransferFiles),
-        nameof(AppSettings.AiToolsUsed),
-        nameof(AppSettings.AiToolFolder),
-        nameof(AppSettings.McpHttpEnabled),
-        nameof(AppSettings.McpHttpPort),
-        nameof(AppSettings.McpHttpAllInterfaces),
-        nameof(AppSettings.McpRelayEnabled),
-        nameof(AppSettings.McpRelayServer),
         nameof(AppSettings.KeepShellsRunning),
         nameof(AppSettings.SeedSuggestionsFromShellHistory),
         nameof(AppSettings.ProgramsMayCopy),
@@ -125,12 +115,6 @@ public sealed class SyncedSettingsTests
     [Theory]
     [InlineData(nameof(AppSettings.Triggers))]
     [InlineData(nameof(AppSettings.EditorCommand))]
-    [InlineData(nameof(AppSettings.McpRunCommands))]
-    [InlineData(nameof(AppSettings.McpTransferFiles))]
-    [InlineData(nameof(AppSettings.McpHttpEnabled))]
-    [InlineData(nameof(AppSettings.McpHttpAllInterfaces))]
-    [InlineData(nameof(AppSettings.McpRelayEnabled))]
-    [InlineData(nameof(AppSettings.McpRelayServer))]
     [InlineData(nameof(AppSettings.SyncServer))]
     [InlineData(nameof(AppSettings.SyncSecrets))]
     [InlineData(nameof(AppSettings.SyncSettings))]
@@ -476,7 +460,7 @@ public sealed class SyncedSettingsTests
         desk.Sync(ref server, Now);
         string before = JsonSerializer.Serialize(server);
 
-        Assert.False(desk.Change(s => { s.FontSize = 20; s.McpRunCommands = true; s.Triggers = ["password: => hunter2"]; s.EditorCommand = "notepad"; }, Now.AddHours(1)));
+        Assert.False(desk.Change(s => { s.FontSize = 20; s.Triggers = ["password: => hunter2"]; s.EditorCommand = "notepad"; }, Now.AddHours(1)));
         Assert.Equal(0, desk.Sync(ref server, Now.AddHours(1)));
 
         string after = JsonSerializer.Serialize(server);

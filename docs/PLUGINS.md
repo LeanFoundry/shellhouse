@@ -5,8 +5,7 @@ talks to over its standard input and output. Because it is a separate process, a
 or crashes takes only itself down.
 
 A complete example is in [`plugin-example`](plugin-example): copy that folder into the plugins
-folder and Elio gains a "Show the date" command. A larger one, [`plugin-ask-claude`](plugin-ask-claude), asks Claude
-what the output in a terminal means, using the official Anthropic SDK for Python and your own API key.
+folder and Elio gains a "Show the date" command.
 
 ## Where plugins live
 

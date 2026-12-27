@@ -453,7 +453,7 @@ public sealed class HostAuthority
 /// this file but this class, so sync, backups and exported server files cannot carry it.
 /// </para>
 /// <para>
-/// The file is read again each time it is needed, by the window and by the process an AI tool starts alike, so an
+/// The file is read again each time it is needed, by every process that asks, so an
 /// authority that was removed stops counting for the very next connection.
 /// </para>
 /// </remarks>

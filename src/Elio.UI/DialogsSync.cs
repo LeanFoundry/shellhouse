@@ -746,7 +746,7 @@ public sealed partial class DialogHost
                         Children =
                         {
                             looks,
-                            Hint(L.T("The theme, the font, the language, the colored words and a few habits of the terminal then follow you from device to device. A device that turns this on takes the settings your other devices already share. Sizes, shortcuts and everything about security and AI tools stay as each device has them.")),
+                            Hint(L.T("The theme, the font, the language, the colored words and a few habits of the terminal then follow you from device to device. A device that turns this on takes the settings your other devices already share. Sizes, shortcuts and everything about security stay as each device has them.")),
                         },
                     },
                     new Border { Height = 1, Background = ElioColors.Border },

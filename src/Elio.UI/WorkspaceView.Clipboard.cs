@@ -56,11 +56,6 @@ public sealed partial class WorkspaceView
         }
     }
 
-    /// <summary>Puts what the AI tool beside the terminals copied on the clipboard.</summary>
-    /// <returns>What to say about it. Null where there is no clipboard.</returns>
-    internal async Task<string?> CopyForProgramAsync(string text) =>
-        TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard ? await CopyForProgramAsync(clipboard, text) : null;
-
     /// <summary>Whether a pane can be seen: its tab is the one shown, no other pane fills that tab, and neither the window nor Elio is put away or locked.</summary>
     private bool IsOnScreen(TerminalPane pane) =>
         pane.Tab == _current && (pane.Tab.Zoomed is null || pane.Tab.Zoomed == pane) && IsShown();

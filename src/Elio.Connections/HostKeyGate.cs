@@ -15,7 +15,7 @@ internal sealed record CertificateFinding(bool Trusted, HostCertificateOutcome? 
 /// <remarks>
 /// <para>
 /// Every SSH connection Elio makes is made by <see cref="SshChain"/>, and each of them asks here: terminals, file
-/// transfers, tunnels, and commands run for the user or for an AI tool. Whoever connects brings a
+/// transfers, tunnels, and commands run for the user. Whoever connects brings a
 /// <see cref="HostKeyPolicy"/> for the plain key and has no way around what is decided here before that policy is asked.
 /// </para>
 /// <para>

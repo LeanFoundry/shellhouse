@@ -32,9 +32,6 @@ public static class DeviceEntries
                 User = device.RunAsUser ?? "device",
                 Localtonet = true,
                 LocaltonetAccountId = accountId,
-                AllowMcpCommands = before?.AllowMcpCommands == true,
-                AllowMcpFiles = before?.AllowMcpFiles == true,
-                AllowMcpRemote = before?.AllowMcpRemote == true,
                 Desktop = before?.Desktop,
                 ModifiedUtc = before?.ModifiedUtc ?? default,
 
@@ -53,17 +50,12 @@ public static class DeviceEntries
     public static bool IsRenamed(HostEntry device) => !string.Equals(device.Name, device.Address, StringComparison.Ordinal);
 
     /// <summary>
-    /// Gives the device the name it is shown under, or its own name at Localtonet when <paramref name="name"/> is empty,
-    /// and says whether AI tools may run commands on it, whether they may move files to and from it, and whether that
-    /// counts for tools that connect from elsewhere too. Only the entry changes: connecting still goes by
-    /// <see cref="HostEntry.Address"/>.
+    /// Gives the device the name it is shown under, or its own name at Localtonet when <paramref name="name"/> is empty.
+    /// Only the entry changes: connecting still goes by <see cref="HostEntry.Address"/>.
     /// </summary>
-    public static void Customize(HostEntry device, string? name, bool allowMcpCommands, bool allowMcpFiles, bool allowMcpRemote = false)
+    public static void Customize(HostEntry device, string? name)
     {
         device.Name = string.IsNullOrWhiteSpace(name) ? device.Address : name.Trim();
-        device.AllowMcpCommands = allowMcpCommands;
-        device.AllowMcpFiles = allowMcpFiles;
-        device.AllowMcpRemote = allowMcpRemote;
         device.Changed(DateTime.UtcNow);
     }
 }

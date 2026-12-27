@@ -22,7 +22,6 @@ public class Application(nint javaReference, JniHandleOwnership transfer) : Aval
         // Before the app itself starts, which is when it decides whether it starts locked. Not in the static
         // constructor above, for the reason given there.
         AppServices.Authenticate = DeviceCheck.AuthenticateAsync;
-        AppServices.KeepAwake = AiToolsService.KeepAwake;
         RdpSupport.Connector = new Elio.Rdp.IronRdpConnector();
         MacScreenSupport.Decoder = (width, height) => new H264Decoder(width, height);
         MacScreenSupport.Wish = H264Decoder.Wish;

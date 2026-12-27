@@ -198,7 +198,7 @@ public partial class App : Application
         return plain is null ? null : new Elio.Terminal.ImagePixels(info.Width, info.Height, plain.Bytes);
     }
 
-    /// <summary>What runs once per app, whatever the platform: the device list, keeping earlier states, sync, and AI tools from elsewhere if they are let in.</summary>
+    /// <summary>What runs once per app, whatever the platform: the device list, keeping earlier states and sync.</summary>
     public static void StartBackgroundWork()
     {
         _ = AppServices.Localtonet.RefreshAsync();
@@ -207,10 +207,5 @@ public partial class App : Application
         // Before sync, so that what was here when Elio was closed is kept before the changes from other devices come on top of it.
         AppServices.EarlierStates.Start();
         AppServices.Sync.Start();
-
-        // AI tools that reach the app while it is open use the vault the window opened, where it has a password.
-        McpServer.AppVault = () => AppServices.Vault;
-        McpHttpHost.Start();
-        McpRelayHost.Start();
     }
 }

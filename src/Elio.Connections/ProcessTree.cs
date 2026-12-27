@@ -9,46 +9,6 @@ public static partial class ProcessTree
 {
     private readonly record struct Entry(int Id, int Parent, string Name);
 
-    /// <summary>
-    /// The names of everything started, directly or not, by the given processes. One look at the system
-    /// answers for all of them, so asking for every terminal at once costs the same as asking for one.
-    /// </summary>
-    /// <returns>For each process asked about, the names of what runs under it, without paths or extensions.</returns>
-    public static Dictionary<int, List<string>> Descendants(IReadOnlyCollection<int> roots)
-    {
-        var found = roots.ToDictionary(r => r, _ => new List<string>());
-        if (roots.Count == 0) return found;
-
-        List<Entry> all;
-        try
-        {
-            all = OperatingSystem.IsWindows() ? WindowsProcesses() : OperatingSystem.IsLinux() ? LinuxProcesses() : [];
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
-        {
-            return found;
-        }
-
-        ILookup<int, Entry> children = all.ToLookup(e => e.Parent);
-        foreach (int root in roots)
-        {
-            // A process number can be reused, and a parent can be gone: the visited set keeps a loop from forming.
-            var visited = new HashSet<int> { root };
-            var pending = new Queue<int>([root]);
-            while (pending.TryDequeue(out int current))
-            {
-                foreach (Entry child in children[current])
-                {
-                    if (!visited.Add(child.Id)) continue;
-                    found[root].Add(child.Name);
-                    pending.Enqueue(child.Id);
-                }
-            }
-        }
-
-        return found;
-    }
-
     // Shells whose commands run as processes of this computer, so that a look at the processes tells a prompt
     // from a job. A way into somewhere else, such as wsl, docker or ssh, is not among them: what runs behind
     // it cannot be seen from here.
@@ -85,8 +45,7 @@ public static partial class ProcessTree
         List<Entry> processes;
         try
         {
-            // The names Linux adds from a program's arguments are listed under the negative of its number.
-            processes = (OperatingSystem.IsWindows() ? WindowsProcesses() : OperatingSystem.IsLinux() ? LinuxProcesses() : []).Where(e => e.Id > 0).ToList();
+            processes = OperatingSystem.IsWindows() ? WindowsProcesses() : OperatingSystem.IsLinux() ? LinuxProcesses() : [];
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         {
@@ -270,8 +229,6 @@ public static partial class ProcessTree
         return entries;
     }
 
-    // A script run by node or python shows up under the interpreter's name, so the script's own name is added:
-    // "node /usr/lib/node_modules/@scope/tool/cli.js" also answers to "tool".
     [SupportedOSPlatform("linux")]
     private static List<Entry> LinuxProcesses()
     {
@@ -292,13 +249,6 @@ public static partial class ProcessTree
                 if (rest.Length < 2 || !int.TryParse(rest[1], out int parent)) continue;
 
                 entries.Add(new Entry(id, parent, stat[(open + 1)..close]));
-
-                string[] arguments = File.ReadAllText(Path.Combine(folder, "cmdline")).Split('\0', StringSplitOptions.RemoveEmptyEntries);
-                foreach (string argument in arguments.Take(3))
-                {
-                    foreach (string part in argument.Split('/', StringSplitOptions.RemoveEmptyEntries).TakeLast(3))
-                        entries.Add(new Entry(-id, id, Path.GetFileNameWithoutExtension(part)));
-                }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -349,32 +299,4 @@ public static partial class ProcessTree
     [LibraryImport("kernel32")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool CloseHandle(nint handle);
-}
-
-/// <summary>The command-line AI tools Elio can name when it sees one running in a terminal.</summary>
-public static class CodingAgents
-{
-    // What each tool's process is called, and what to show for it.
-    private static readonly (string Process, string Label)[] Known =
-    [
-        ("claude", "Claude"),
-        ("codex", "Codex"),
-        ("agy", "Antigravity"),
-        ("gemini", "Gemini"),
-        ("copilot", "Copilot"),
-        ("aider", "Aider"),
-        ("cursor-agent", "Cursor"),
-    ];
-
-    /// <summary>The tool among these process names, if one of them is one.</summary>
-    public static string? Among(IEnumerable<string> processNames)
-    {
-        foreach (string name in processNames)
-        {
-            foreach (var (process, label) in Known)
-                if (name.Equals(process, StringComparison.OrdinalIgnoreCase)) return label;
-        }
-
-        return null;
-    }
 }

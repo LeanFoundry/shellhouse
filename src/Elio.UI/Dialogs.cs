@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Input.Platform;
 using Avalonia.Input.TextInput;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
@@ -283,93 +282,6 @@ public sealed partial class DialogHost : Panel
         return new() { Children = { Label(label), input } };
     }
 
-    /// <summary>
-    /// The box that lets AI tools run commands on one server is one of two switches, and the other one is in Settings.
-    /// Ticked with that one off it would look allowed and do nothing, so the form says so and offers to turn the
-    /// other on from here.
-    /// </summary>
-    /// <returns>The note to put under the box, and the box that asks for Settings to be switched on too.</returns>
-    private static (Control Note, CheckBox Everywhere) McpSettingsNote(CheckBox mcpCommands) => SettingsNote(
-        mcpCommands,
-        L.T("This does nothing yet: running commands is switched off for all AI tools in Settings."),
-        "mcp-everywhere",
-        () => AppServices.Settings.McpRunCommands);
-
-    /// <summary>The same for the box that lets AI tools send files to one server and save files from it.</summary>
-    private static (Control Note, CheckBox Everywhere) McpFilesSettingsNote(CheckBox mcpFiles) => SettingsNote(
-        mcpFiles,
-        L.T("This does nothing yet: sending and receiving files is switched off for all AI tools in Settings."),
-        "mcp-files-everywhere",
-        () => AppServices.Settings.McpTransferFiles);
-
-    private static (Control Note, CheckBox Everywhere) SettingsNote(CheckBox box, string message, string tag, Func<bool> switchedOn)
-    {
-        CheckBox everywhere = Check(L.T("Switch it on in Settings too"), false, tag);
-        var note = new StackPanel
-        {
-            Spacing = 4,
-            Margin = new Thickness(26, 0, 0, 0),
-            Children =
-            {
-                new TextBlock { Text = message, Foreground = ElioColors.Accent, TextWrapping = TextWrapping.Wrap, FontSize = 12 },
-                everywhere,
-            },
-        };
-        void Show() => note.IsVisible = box.IsChecked == true && !switchedOn();
-        box.IsCheckedChanged += (_, _) => Show();
-        Show();
-        return (note, everywhere);
-    }
-
-    /// <summary>
-    /// The box that makes the two above it count for AI tools that connect from elsewhere too. It is only there once one
-    /// of them is ticked, since by itself it allows nothing. Nothing can come from elsewhere until that is turned on in
-    /// Settings, which is also where the address for the tool is, so the note sends the user there.
-    /// </summary>
-    private static (Control Part, CheckBox Box) McpRemoteBox(CheckBox mcpCommands, CheckBox mcpFiles, bool ticked)
-    {
-        CheckBox box = Check(L.T("Also for AI tools that connect from elsewhere, such as Claude on the web"), ticked, "mcp-remote");
-        var note = new TextBlock
-        {
-            Text = L.T("This does nothing yet: AI tools cannot connect from elsewhere until you turn that on in Settings. The address to give the tool is there too."),
-            Foreground = ElioColors.Accent,
-            TextWrapping = TextWrapping.Wrap,
-            FontSize = 12,
-            Margin = new Thickness(26, 0, 0, 0),
-            Tag = "mcp-remote-note",
-        };
-        var part = new StackPanel { Spacing = 4, Margin = new Thickness(26, 0, 0, 0), Children = { box, note } };
-        void Show()
-        {
-            part.IsVisible = mcpCommands.IsChecked == true || mcpFiles.IsChecked == true;
-            note.IsVisible = box.IsChecked == true && !AppServices.Settings.McpRelayEnabled && !AppServices.Settings.McpHttpEnabled;
-        }
-
-        foreach (CheckBox each in (CheckBox[])[mcpCommands, mcpFiles, box]) each.IsCheckedChanged += (_, _) => Show();
-        Show();
-        return (part, box);
-    }
-
-    private static bool IsWidened(CheckBox mcpRemote, CheckBox mcpCommands, CheckBox mcpFiles) =>
-        mcpRemote.IsChecked == true && (mcpCommands.IsChecked == true || mcpFiles.IsChecked == true);
-
-    /// <summary>Asked for on the very form, with the reason in front of the user: the other half of the permission.</summary>
-    private static void SwitchOnMcpInSettings(CheckBox mcpCommands, CheckBox everywhere)
-    {
-        if (mcpCommands.IsChecked != true || everywhere.IsChecked != true || AppServices.Settings.McpRunCommands) return;
-
-        AppServices.Settings.McpRunCommands = true;
-        AppServices.SaveSettings();
-    }
-
-    private static void SwitchOnMcpFilesInSettings(CheckBox mcpFiles, CheckBox everywhere)
-    {
-        if (mcpFiles.IsChecked != true || everywhere.IsChecked != true || AppServices.Settings.McpTransferFiles) return;
-
-        AppServices.Settings.McpTransferFiles = true;
-        AppServices.SaveSettings();
-    }
-
     private static void SubmitOnEnter(Control input, Action submit) => input.KeyDown += (_, e) =>
     {
         if (e.Key != Key.Enter) return;
@@ -598,12 +510,6 @@ public sealed partial class DialogHost : Panel
         // Not shown where there can be no ticket, but kept as it is: what was set on a computer comes back to it.
         var kerberos = new InheritableCheck(L.T("Log in with Kerberos (the ticket of your domain sign-in, or of kinit)"), existing?.UseKerberos == true, "kerberos");
         CheckBox forwardAgent = Check(L.T("Let the server use my SSH agent (agent forwarding)"), existing?.ForwardAgent == true, "forward-agent");
-        CheckBox mcpCommands = Check(L.T("AI tools may run commands on this server"), existing?.AllowMcpCommands == true, "mcp-commands");
-
-        (Control mcpNote, CheckBox mcpEverywhere) = McpSettingsNote(mcpCommands);
-        CheckBox mcpFiles = Check(L.T("AI tools may send and receive files on this server"), existing?.AllowMcpFiles == true, "mcp-files");
-        (Control mcpFilesNote, CheckBox mcpFilesEverywhere) = McpFilesSettingsNote(mcpFiles);
-        (Control mcpRemotePart, CheckBox mcpRemote) = McpRemoteBox(mcpCommands, mcpFiles, existing?.AllowMcpRemote == true);
         CheckBox forwardX11 = Check(L.T("Show the server's graphical programs here (X11 forwarding)"), existing?.ForwardX11 == true, "forward-x11");
         var mosh = new InheritableCheck(L.T("Use Mosh, which survives sleep and changing networks (the server needs mosh-server)"), existing?.UseMosh == true, "mosh");
         CheckBox reconnect = Check(L.T("Reconnect automatically if the connection drops"),existing?.AutoReconnect ?? true, "reconnect");
@@ -628,7 +534,7 @@ public sealed partial class DialogHost : Panel
         var advanced = new StackPanel
         {
             Spacing = 12,
-            IsVisible = existing is not null && (existing.UseAgent || (existing.UseKerberos && Kerberos.IsSupported) || existing.ForwardAgent || existing.AllowMcpCommands || existing.AllowMcpFiles || existing.ForwardX11 || existing.UseMosh || !existing.AutoReconnect || existing.JumpHosts.Count > 0 || existing.Forwards.Count > 0 || existing.LoginScript is not null || existing.RemoteCommand is not null || existing.Proxy is not null || (existing.Kind == HostKind.Ssh && existing.Environment.Count > 0) || existing.LogOutput || existing.RecordSessions || existing.KeepAliveSeconds > 0 || existing.ShareConnection || TerminalFields.AreSet(existing)),
+            IsVisible = existing is not null && (existing.UseAgent || (existing.UseKerberos && Kerberos.IsSupported) || existing.ForwardAgent || existing.ForwardX11 || existing.UseMosh || !existing.AutoReconnect || existing.JumpHosts.Count > 0 || existing.Forwards.Count > 0 || existing.LoginScript is not null || existing.RemoteCommand is not null || existing.Proxy is not null || (existing.Kind == HostKind.Ssh && existing.Environment.Count > 0) || existing.LogOutput || existing.RecordSessions || existing.KeepAliveSeconds > 0 || existing.ShareConnection || TerminalFields.AreSet(existing)),
             Children =
             {
                 agent.Box,
@@ -642,11 +548,6 @@ public sealed partial class DialogHost : Panel
                 shareConnection,
                 Field(L.T("Seconds between keep-alives on a quiet connection (empty for 20)"), keepAlive),
                 terminal.View,
-                mcpCommands,
-                mcpNote,
-                mcpFiles,
-                mcpFilesNote,
-                mcpRemotePart,
                 jumpsField,
                 proxy.View,
                 forwardsField,
@@ -797,9 +698,6 @@ public sealed partial class DialogHost : Panel
                 return;
             }
 
-            if (ssh) SwitchOnMcpInSettings(mcpCommands, mcpEverywhere);
-            if (ssh) SwitchOnMcpFilesInSettings(mcpFiles, mcpFilesEverywhere);
-
             var entry = new HostEntry
             {
                 Id = existing?.Id ?? Guid.NewGuid(),
@@ -816,9 +714,6 @@ public sealed partial class DialogHost : Panel
                 UseAgent = ssh && agent.Own,
                 UseKerberos = ssh && kerberos.Own,
                 ForwardAgent = ssh && forwardAgent.IsChecked == true,
-                AllowMcpCommands = ssh && mcpCommands.IsChecked == true,
-                AllowMcpFiles = ssh && mcpFiles.IsChecked == true,
-                AllowMcpRemote = ssh && IsWidened(mcpRemote, mcpCommands, mcpFiles),
                 ForwardX11 = ssh && forwardX11.IsChecked == true,
                 UseMosh = ssh && mosh.Own,
                 Proxy = through,
@@ -979,7 +874,7 @@ public sealed partial class DialogHost : Panel
             vncNote.IsVisible = vnc;
             ftpFields.View.IsVisible = ftp;
             local.IsVisible = chosen == HostKind.Local;
-            agent.Box.IsVisible = forwardAgent.IsVisible = mcpCommands.IsVisible = mcpFiles.IsVisible = forwardX11.IsVisible = mosh.Box.IsVisible = jumpsField.IsVisible = forwardsField.IsVisible = remoteField.IsVisible = proxy.View.IsVisible = ssh;
+            agent.Box.IsVisible = forwardAgent.IsVisible = forwardX11.IsVisible = mosh.Box.IsVisible = jumpsField.IsVisible = forwardsField.IsVisible = remoteField.IsVisible = proxy.View.IsVisible = ssh;
             kerberos.Box.IsVisible = ssh && Kerberos.IsSupported;
             reconnect.IsVisible = chosen != HostKind.Local;
             terminal.ShowFor(chosen);
@@ -1044,9 +939,8 @@ public sealed partial class DialogHost : Panel
 
     /// <summary>Lets the user change the settings in place. Returns true if they were saved.</summary>
     /// <param name="settings">The settings to change.</param>
-    /// <param name="connectAiTool">Told when the user wants to go on to connecting an AI tool, which saves as well.</param>
     /// <param name="vaultPassword">Told when the user wants to go on to the vault's password, which saves as well.</param>
-    public Task<bool> EditSettingsAsync(AppSettings settings, Action? connectAiTool = null, Action? vaultPassword = null) => Enqueue(false, result =>
+    public Task<bool> EditSettingsAsync(AppSettings settings, Action? vaultPassword = null) => Enqueue(false, result =>
     {
         var themes = TerminalTheme.All.Select(t => t.Name).ToList();
 
@@ -1140,16 +1034,6 @@ public sealed partial class DialogHost : Panel
         CheckBox lockApp = Check(L.T("Lock Elio with this device's fingerprint, face or passcode"), settings.LockApp, "lock-app");
         lockApp.IsVisible = AppServices.Authenticate is not null;
         CheckBox earlierStates = Check(L.T("Keep earlier states of servers and saved passwords on this device, to go back to after a mistake"), settings.KeepEarlierStates, "earlier-states");
-        CheckBox mcp = Check(L.T("Let AI tools connected with \"elio --mcp\" run commands on your servers"), settings.McpRunCommands, "mcp");
-        CheckBox mcpFiles = Check(L.T("Let AI tools connected with \"elio --mcp\" send files from this computer to your servers and save files from them here"), settings.McpTransferFiles, "mcp-files");
-        CheckBox mcpRelay = Check(L.T("Let AI tools that run elsewhere, such as Claude on the web, reach Elio through a server while it is open"), settings.McpRelayEnabled, "mcp-relay");
-        TextBox mcpRelayServer = Input(settings.McpRelayServer, tag: "mcp-relay-server");
-        Control mcpRelayDetails = McpRelayDetails(mcpRelay, mcpRelayServer);
-        CheckBox mcpHttp = Check(L.T("Let AI tools reach Elio over HTTP at an address on this device, for a tunnel of your own"), settings.McpHttpEnabled, "mcp-http");
-        TextBox mcpPort = Input(settings.McpHttpPort.ToString(System.Globalization.CultureInfo.InvariantCulture), tag: "mcp-http-port");
-        CheckBox mcpNetwork = Check(L.T("Take connections from other devices on the network too, not only from this one"), settings.McpHttpAllInterfaces, "mcp-http-network");
-        Control mcpHttpDetails = McpHttpDetails(mcpHttp, mcpPort, mcpNetwork);
-
         // Asked of the operating system each time, since another program may have taken the links over since.
         ILinkRegistration? links = AppServices.Links;
         bool linksWereOurs = links?.IsRegistered == true;
@@ -1186,13 +1070,6 @@ public sealed partial class DialogHost : Panel
             settings.LightTheme = themes[Math.Max(0, lightTheme.SelectedIndex)];
             settings.SummonKey = string.IsNullOrWhiteSpace(summon.Text) ? null : summon.Text.Trim();
             settings.SummonFromTop = fromTop.IsChecked == true;
-            settings.McpRunCommands = mcp.IsChecked == true;
-            settings.McpTransferFiles = mcpFiles.IsChecked == true;
-            settings.McpRelayEnabled = mcpRelay.IsChecked == true;
-            settings.McpRelayServer = string.IsNullOrWhiteSpace(mcpRelayServer.Text) ? null : mcpRelayServer.Text.Trim();
-            settings.McpHttpEnabled = mcpHttp.IsChecked == true;
-            settings.McpHttpPort = McpHttpHost.ParsePort(mcpPort.Text) ?? settings.McpHttpPort;
-            settings.McpHttpAllInterfaces = mcpNetwork.IsChecked == true;
             settings.GroupTabsByRepository = groupTabs.IsChecked == true;
             settings.ShareServer = string.IsNullOrWhiteSpace(shareServer.Text) ? null : shareServer.Text.Trim();
             settings.KeepShellsRunning = keepShells.IsChecked == true;
@@ -1212,15 +1089,6 @@ public sealed partial class DialogHost : Panel
         }
 
         save.Click += (_, _) => Submit();
-        Button connectAi = MakeButton(L.T("Save and connect an AI tool…"), primary: false);
-        connectAi.HorizontalAlignment = HorizontalAlignment.Left;
-        connectAi.IsVisible = connectAiTool is not null;
-        connectAi.Tag = "connect-ai";
-        connectAi.Click += (_, _) =>
-        {
-            connectAiTool?.Invoke();
-            Submit();
-        };
         cancel.Click += (_, _) => result.TrySetResult(false);
 
         // A phone keeps an app's files to itself.
@@ -1231,158 +1099,8 @@ public sealed partial class DialogHost : Panel
         });
         data.IsVisible = !AppServices.MobileLayout;
 
-        return Frame(L.T("Settings"), new ScrollViewer { MaxHeight = 520, Margin = ScrollOutset, Content = new StackPanel { Margin = ScrollInset, Spacing = 12, Children = { new TextBlock { Text = L.T("Elio {0}", UpdateCheck.RunningText), FontSize = 12, Foreground = ElioColors.TextMuted, Tag = "version" }, Field(L.T("Language (applies after a restart)"), language), Field(L.T("Theme"), theme), followSystem, Field(L.T("Theme while the system is light"), lightTheme), Field(L.T("Font"), font), Field(L.T("Font size"), size), light, ligatures, look.View, Field(L.T("Lines of output a terminal keeps to scroll back through (for terminals opened from now on)"), scrollback), restore, confirmClose, keepConnections, systemNotifications, updates, copy, paste, programsCopy, groupTabs, keepShells, suggestions, seedSuggestions, highlightCommands, highlightUnknown, data, hello, lockApp, earlierStates, openLinks, Field(L.T("Editor for remote files (empty for the system's)"), editor), Field(L.T("Server that passes shared terminals along (empty uses the sync server)"), shareServer), Field(L.T("Key that shows or hides the window from anywhere (for example Ctrl+Oem3, applies after a restart)"), summon), fromTop, mcp, mcpFiles, connectAi, mcpRelay, mcpRelayDetails, mcpHttp, mcpHttpDetails, Field(L.T("Text to highlight (one per line: #ff5555 error)"), highlights), Field(L.T("Tell me when the output shows (one word or regular expression per line, for new terminals; \"pattern => text\" types the text and Enter instead)"), triggers) } } }, cancel, save);
+        return Frame(L.T("Settings"), new ScrollViewer { MaxHeight = 520, Margin = ScrollOutset, Content = new StackPanel { Margin = ScrollInset, Spacing = 12, Children = { new TextBlock { Text = L.T("Elio {0}", UpdateCheck.RunningText), FontSize = 12, Foreground = ElioColors.TextMuted, Tag = "version" }, Field(L.T("Language (applies after a restart)"), language), Field(L.T("Theme"), theme), followSystem, Field(L.T("Theme while the system is light"), lightTheme), Field(L.T("Font"), font), Field(L.T("Font size"), size), light, ligatures, look.View, Field(L.T("Lines of output a terminal keeps to scroll back through (for terminals opened from now on)"), scrollback), restore, confirmClose, keepConnections, systemNotifications, updates, copy, paste, programsCopy, groupTabs, keepShells, suggestions, seedSuggestions, highlightCommands, highlightUnknown, data, hello, lockApp, earlierStates, openLinks, Field(L.T("Editor for remote files (empty for the system's)"), editor), Field(L.T("Server that passes shared terminals along (empty uses the sync server)"), shareServer), Field(L.T("Key that shows or hides the window from anywhere (for example Ctrl+Oem3, applies after a restart)"), summon), fromTop, Field(L.T("Text to highlight (one per line: #ff5555 error)"), highlights), Field(L.T("Tell me when the output shows (one word or regular expression per line, for new terminals; \"pattern => text\" types the text and Enter instead)"), triggers) } } }, cancel, save);
     });
-
-    /// <summary>
-    /// What goes with the switch for AI tools that come through a server, shown while it is ticked: the address to give the
-    /// tool, whether Elio is connected, which server it is, and what that server gets to see.
-    /// </summary>
-    private Control McpRelayDetails(CheckBox enabled, TextBox server)
-    {
-        var address = new TextBox { IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontSize = 12, Tag = "mcp-relay-address" };
-        Avalonia.Automation.AutomationProperties.SetName(address, L.T("Address for the AI tool"));
-        var status = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 12, Tag = "mcp-relay-status" };
-        Button renew = MakeButton(L.T("New secret"), primary: false);
-        ToolTip.SetTip(renew, L.T("Makes a new secret. The old address stops working at once."));
-
-        void ShowStatus()
-        {
-            Uri? written = McpRelayHost.ServerFor(server.Text);
-
-            // What is connected now says nothing about a server that was only just written here.
-            bool saved = AppServices.Settings.McpRelayEnabled && written == McpRelayHost.ServerFor(AppServices.Settings.McpRelayServer);
-            string? problem = written is null ? McpRelayHost.NotAServer : saved ? McpRelayHost.Problem : null;
-            status.Text = problem
-                ?? (!saved ? L.T("Elio connects once you save.")
-                    : McpRelayHost.Connected ? L.T("Connected. AI tools can reach Elio at this address.")
-                    : L.T("Connecting..."));
-            status.Foreground = problem is not null ? ElioColors.Danger : ElioColors.TextMuted;
-        }
-
-        void Show()
-        {
-            // Made as soon as the box is ticked, so the address can be copied before Settings is saved.
-            address.Text = McpRelayHost.Address(server.Text, create: enabled.IsChecked == true) ?? string.Empty;
-            ShowStatus();
-        }
-
-        renew.Click += (_, _) =>
-        {
-            McpRelayHost.RenewSecret();
-            Show();
-        };
-
-        var details = new StackPanel
-        {
-            Spacing = 8,
-            Margin = new Thickness(26, 0, 0, 0),
-            Children =
-            {
-                Paragraph(McpRelayNotice),
-                Field(L.T("Address for the AI tool (keep it secret: whoever has it can do what the two switches above allow)"), address),
-                new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = 8, LineSpacing = 8, Children = { CopyButton(address), renew } },
-                status,
-                Field(L.T("Server that passes AI tools along (empty uses your own sync server, or else Elio's)"), server),
-            },
-        };
-        if (OperatingSystem.IsAndroid())
-            details.Children.Add(Paragraph(L.T("While this is on, Android shows a notification and keeps Elio running when you leave it.")));
-        else if (OperatingSystem.IsIOS())
-            details.Children.Add(Paragraph(L.T("iOS stops Elio soon after you leave it, so AI tools can reach it only while it is open in front of you.")));
-
-        // It connects and is cut off on its own, also while this is being looked at.
-        void Changed() => Avalonia.Threading.Dispatcher.UIThread.Post(ShowStatus);
-        details.AttachedToVisualTree += (_, _) => McpRelayHost.Changed += Changed;
-        details.DetachedFromVisualTree += (_, _) => McpRelayHost.Changed -= Changed;
-
-        void Toggle()
-        {
-            details.IsVisible = enabled.IsChecked == true;
-            Show();
-        }
-
-        enabled.IsCheckedChanged += (_, _) => Toggle();
-        server.TextChanged += (_, _) => Show();
-        Toggle();
-        return details;
-    }
-
-    /// <summary>A button that copies what a box holds, and says so for a moment.</summary>
-    private Button CopyButton(TextBox from)
-    {
-        Button copy = MakeButton(L.T("Copy"), primary: false);
-        copy.Click += async (_, _) =>
-        {
-            if (string.IsNullOrEmpty(from.Text) || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;
-            await clipboard.SetTextAsync(from.Text);
-            copy.Content = "✓";
-            await Task.Delay(1200);
-            copy.Content = L.T("Copy");
-        };
-        return copy;
-    }
-
-    /// <summary>
-    /// What goes with the switch for AI tools over HTTP, shown while it is ticked: the port, whether other devices may
-    /// connect, and the address to give the tool, with its secret, a way to copy it and a way to replace the secret.
-    /// </summary>
-    private Control McpHttpDetails(CheckBox enabled, TextBox port, CheckBox network)
-    {
-        var address = new TextBox { IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontSize = 12, Tag = "mcp-http-address" };
-        Avalonia.Automation.AutomationProperties.SetName(address, L.T("Address for the AI tool"));
-        var problem = new TextBlock { Foreground = ElioColors.Danger, TextWrapping = TextWrapping.Wrap, FontSize = 12, Tag = "mcp-http-problem" };
-        Button renew = MakeButton(L.T("New secret"), primary: false);
-        ToolTip.SetTip(renew, L.T("Makes a new secret. The old address stops working at once."));
-
-        void Show()
-        {
-            // The secret is made as soon as the box is ticked, so the address can be copied before Settings is saved.
-            string? secret = McpHttpHost.Secret(create: enabled.IsChecked == true);
-            int chosen = McpHttpHost.ParsePort(port.Text) ?? AppServices.Settings.McpHttpPort;
-            address.Text = secret is null ? string.Empty : McpHttpHost.Address(chosen, secret);
-            problem.Text = McpHttpHost.Problem ?? string.Empty;
-            problem.IsVisible = McpHttpHost.Problem is not null;
-        }
-
-        renew.Click += (_, _) =>
-        {
-            McpHttpHost.RenewSecret();
-            Show();
-        };
-
-        var details = new StackPanel
-        {
-            Spacing = 8,
-            Margin = new Thickness(26, 0, 0, 0),
-            Children =
-            {
-                Field(L.T("Port"), port),
-                network,
-                Field(L.T("Address for the AI tool (keep it secret: whoever has it can do what the two switches above allow)"), address),
-                new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = 8, LineSpacing = 8, Children = { CopyButton(address), renew } },
-                problem,
-                new TextBlock
-                {
-                    Text = L.T("To reach it from outside this device, publish the port with a tunnel such as Localtonet, and give the AI tool the tunnel's https address followed by {0}/ and the secret.", McpHttpServer.Path),
-                    Foreground = ElioColors.TextMuted,
-                    TextWrapping = TextWrapping.Wrap,
-                    FontSize = 12,
-                },
-            },
-        };
-
-        void Toggle()
-        {
-            details.IsVisible = enabled.IsChecked == true;
-            Show();
-        }
-
-        enabled.IsCheckedChanged += (_, _) => Toggle();
-        port.TextChanged += (_, _) => Show();
-        Toggle();
-        return details;
-    }
 
     // Windows shows its own prompt, and waits for it, so this stays off the thread the window lives on.
     private async Task ChangeHelloAsync(Vault vault, bool enable)

@@ -13,19 +13,7 @@ internal static partial class Program
     [STAThread]
     public static void Main(string[] args)
     {
-        // No window in this mode: an AI tool started Elio to talk to it over its input and output.
-        if (args.Contains(McpServer.Argument))
-        {
-            (Stream input, Stream output) = (Console.OpenStandardInput(), Console.OpenStandardOutput());
-
-            // A tool that runs in Elio's own window is answered there. This copy decides nothing and only passes on what is said.
-            int window = Array.IndexOf(args, McpServer.WindowArgument);
-            Task<int> run = window < 0 ? McpServer.RunAsync(input, output) : McpServer.PassOnAsync(args.ElementAtOrDefault(window + 1) ?? string.Empty, input, output);
-            Environment.ExitCode = run.GetAwaiter().GetResult();
-            return;
-        }
-
-        // No window in this mode either: this copy keeps local shells running while windows come and go.
+        // No window in this mode: this copy keeps local shells running while windows come and go.
         if (args.Contains(ShellHost.Argument))
         {
             Environment.ExitCode = ShellHost.Run();

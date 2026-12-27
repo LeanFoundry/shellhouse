@@ -161,7 +161,6 @@ public sealed class RemoteDockerContainersTests
     {
         HostEntry server = Server();
         server.Serial = new SerialSettings { BaudRate = 9600 };
-        server.AllowMcpCommands = true;
         server.ForwardX11 = true;
         server.Directory = "/srv";
         server.Localtonet = true;

@@ -124,30 +124,6 @@ public sealed class LibraryFileTests
         Assert.True(LibraryFile.ActsOnItsOwn(host));
     }
 
-    [Fact]
-    public void ActsOnItsOwn_AllowMcpCommands_IsTrue()
-    {
-        HostEntry host = Ssh();
-        host.AllowMcpCommands = true;
-        Assert.True(LibraryFile.ActsOnItsOwn(host));
-    }
-
-    [Fact]
-    public void ActsOnItsOwn_AllowMcpFiles_IsTrue()
-    {
-        HostEntry host = Ssh();
-        host.AllowMcpFiles = true;
-        Assert.True(LibraryFile.ActsOnItsOwn(host));
-    }
-
-    [Fact]
-    public void ActsOnItsOwn_AllowMcpRemote_IsTrue()
-    {
-        HostEntry host = Ssh();
-        host.AllowMcpRemote = true;
-        Assert.True(LibraryFile.ActsOnItsOwn(host));
-    }
-
     [Theory]
     [InlineData("127.0.0.1")]
     [InlineData("0.0.0.0")]
@@ -190,9 +166,6 @@ public sealed class LibraryFileTests
         loaded.LoginScript = "sudo -i";
         loaded.RemoteCommand = "tmux attach";
         loaded.ForwardAgent = true;
-        loaded.AllowMcpCommands = true;
-        loaded.AllowMcpFiles = true;
-        loaded.AllowMcpRemote = true;
         loaded.ForwardX11 = true;
         loaded.UseAgent = true;
         loaded.KeyPath = "~/.ssh/id_ed25519";
@@ -227,9 +200,6 @@ public sealed class LibraryFileTests
         Assert.Null(host.LoginScript);
         Assert.Null(host.RemoteCommand);
         Assert.False(host.ForwardAgent);
-        Assert.False(host.AllowMcpCommands);
-        Assert.False(host.AllowMcpFiles);
-        Assert.False(host.AllowMcpRemote);
         Assert.False(LibraryFile.ActsOnItsOwn(host));
     }
 

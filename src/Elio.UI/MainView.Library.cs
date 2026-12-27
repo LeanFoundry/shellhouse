@@ -88,7 +88,7 @@ public partial class MainView
             {
                 int choice = await Dialogs.AskChoiceAsync(
                     L.T("Import servers from a file"),
-                    L.T("{0} entries in this file do more than connect: they run commands on this computer or on the server, let the server use your SSH agent, let AI tools run commands, or open ports to other computers. Keep that only if you trust where the file came from.", acting)
+                    L.T("{0} entries in this file do more than connect: they run commands on this computer or on the server, let the server use your SSH agent, or open ports to other computers. Keep that only if you trust where the file came from.", acting)
                         + (library.Groups.Any(LibraryFile.ActsOnItsOwn) ? " " + L.T("Some groups in it also send every server placed in them through jump hosts or a proxy.") : string.Empty),
                     L.T("Import without those settings"),
                     L.T("Import as they are"));

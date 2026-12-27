@@ -1,9 +1,6 @@
 using System.Globalization;
-using System.Text;
-using System.Text.Json;
 using Elio.Connections;
 using Elio.Core;
-using Elio.UI;
 using Renci.SshNet;
 
 namespace Elio.Tests;
@@ -354,52 +351,6 @@ public sealed class SshdCertificateTests : TempDataDirectoryTest
             Assert.Equal("Host key", step.Name);
             Assert.True(step.Passed, step.Detail);
             return step.Detail;
-        }
-    }
-
-    // Nobody can be asked while an AI tool works, so a server that is not known is refused, unless an authority the
-    // user trusts vouches for it.
-    [CertifiedSshdFact]
-    public async Task AiTool_ReachesAServerNobodyWasAskedAbout_OnlyThroughATrustedAuthority()
-    {
-        using var server = new CertifyingServer();
-        string authority = server.MakeAuthority("ours");
-        server.Certify("ours", ForThisServer);
-
-        using var keys = new TestVaultKeys();
-        AppSettings settings = Stores.Settings().Load();
-        settings.McpRunCommands = true;
-        Stores.Settings().Save(settings);
-        HostLibrary library = Stores.Hosts().Load();
-        var host = new HostEntry { Name = "Certified", Kind = HostKind.Ssh, Address = Target.Host, Port = Target.Port, User = Target.User, AllowMcpCommands = true };
-        library.Hosts.Add(host);
-        Stores.Hosts().Save(library);
-        new Vault().Set(host.Id, Target.Password);
-
-        (string text, bool failed) = await RunCommandAsync();
-        Assert.True(failed, text);
-        Assert.Contains("The host key is not known. Connect once first.", text, StringComparison.Ordinal);
-
-        TrustOnly(Here, authority);
-        (text, failed) = await RunCommandAsync();
-        Assert.False(failed, text);
-        Assert.Contains("reached 42", text, StringComparison.Ordinal);
-        Assert.Empty(new KnownHosts().Entries);
-
-        TrustOnly("*.example.com", authority);
-        (text, failed) = await RunCommandAsync();
-        Assert.True(failed, text);
-        Assert.Contains($"which does not cover {Here}.", text, StringComparison.Ordinal);
-
-        static async Task<(string Text, bool Failed)> RunCommandAsync()
-        {
-            string call = JsonSerializer.Serialize(new { jsonrpc = "2.0", id = 1, method = "tools/call", @params = new { name = "run_command", arguments = new { server = "Certified", command = "echo reached $((40 + 2))" } } });
-            using var output = new MemoryStream();
-            Assert.Equal(0, await McpServer.RunAsync(new MemoryStream(Encoding.UTF8.GetBytes(call + "\n")), output).WaitAsync(Patience));
-
-            using JsonDocument answer = JsonDocument.Parse(output.ToArray());
-            JsonElement result = answer.RootElement.GetProperty("result");
-            return (result.GetProperty("content")[0].GetProperty("text").GetString()!, result.GetProperty("isError").GetBoolean());
         }
     }
 }

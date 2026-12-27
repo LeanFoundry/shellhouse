@@ -4,9 +4,8 @@ using Elio.Sync;
 namespace Elio.Tests;
 
 /// <summary>
-/// A server edited in a dialog, or added while a sync is under way, has to end up in hosts.json, which is where the
-/// AI tools connected through elio --mcp look for it. A sync replaces every item in the library with a new copy, and
-/// that used to lose an edit made across it without a word.
+/// A server edited in a dialog, or added while a sync is under way, has to end up in hosts.json. A sync replaces
+/// every item in the library with a new copy, and that used to lose an edit made across it without a word.
 /// </summary>
 public sealed class LibraryEditsTests : TempDataDirectoryTest
 {
@@ -36,14 +35,14 @@ public sealed class LibraryEditsTests : TempDataDirectoryTest
         Assert.DoesNotContain(opened, library.Hosts);
 
         HostEntry edited = HostCopy.Of(opened);
-        edited.AllowMcpCommands = true;
+        edited.ForwardAgent = true;
         edited.ModifiedUtc = Now;
         LibraryEdits.Replace(library, edited);
         Stores.Hosts().Save(library);
 
         HostLibrary saved = Stores.Hosts().Load();
         Assert.Equal(["db", "web"], saved.Hosts.Select(h => h.Name).Order());
-        Assert.True(saved.Hosts.Single(h => h.Id == opened.Id).AllowMcpCommands);
+        Assert.True(saved.Hosts.Single(h => h.Id == opened.Id).ForwardAgent);
     }
 
     [Fact]
@@ -53,11 +52,11 @@ public sealed class LibraryEditsTests : TempDataDirectoryTest
         var library = new HostLibrary { Hosts = [Host("db", Earlier)], Deleted = { [web.Id] = Later } };
 
         HostEntry edited = HostCopy.Of(web);
-        edited.AllowMcpCommands = true;
+        edited.ForwardAgent = true;
         edited.ModifiedUtc = Now;
         LibraryEdits.Replace(library, edited);
 
-        Assert.True(library.Hosts.Single(h => h.Id == web.Id).AllowMcpCommands);
+        Assert.True(library.Hosts.Single(h => h.Id == web.Id).ForwardAgent);
         Assert.False(library.Deleted.ContainsKey(web.Id));
     }
 
@@ -87,17 +86,17 @@ public sealed class LibraryEditsTests : TempDataDirectoryTest
         var remote = new SyncDocument { Hosts = [renamed, d, Host("c", Later)], Deleted = { [b.Id] = Later } }.Clone();
         SyncDocument merged = SyncMerge.Merge(captured, remote, Now);
 
-        // Meanwhile, here: a server was added and another one given to the AI tools.
+        // Meanwhile, here: a server was added and another one changed.
         SyncDocument live = captured.Clone();
         live.Hosts.Add(Host("new", Now));
         HostEntry allowed = live.Hosts.Single(h => h.Id == d.Id);
-        allowed.AllowMcpCommands = true;
+        allowed.ForwardAgent = true;
         allowed.ModifiedUtc = Now;
 
         SyncDocument applied = SyncMerge.Merge(live, merged, Now);
 
         Assert.Equal(["a-renamed-elsewhere", "c", "d", "new"], applied.Hosts.Select(h => h.Name).Order());
-        Assert.True(applied.Hosts.Single(h => h.Id == d.Id).AllowMcpCommands);
+        Assert.True(applied.Hosts.Single(h => h.Id == d.Id).ForwardAgent);
         Assert.True(applied.Deleted.ContainsKey(b.Id));
     }
 
@@ -107,7 +106,7 @@ public sealed class LibraryEditsTests : TempDataDirectoryTest
         var library = new HostLibrary { Hosts = [Host("web", Earlier)] };
         Stores.Hosts().Save(library);
 
-        // What elio --mcp does on every call, over and over, while the window keeps saving.
+        // What another copy of Elio may do, over and over, while the window keeps saving.
         using var stop = new CancellationTokenSource();
         Task reader = Task.Run(() =>
         {
@@ -149,7 +148,7 @@ public sealed class LibraryEditsTests : TempDataDirectoryTest
         Guid id = Guid.NewGuid();
         new Vault().Set(id, "first");
 
-        // elio --mcp opens the vault for each command it runs, while the window may be saving a password.
+        // Another copy of Elio may open the vault while the window is saving a password.
         using var stop = new CancellationTokenSource();
         Task reader = Task.Run(() =>
         {

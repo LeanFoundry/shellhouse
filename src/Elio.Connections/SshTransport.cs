@@ -74,8 +74,8 @@ public sealed class HostKeyRejectedException(SshEndpoint endpoint, HostKeyInfo k
     public HostKeyInfo Key { get; } = key;
 
     /// <summary>
-    /// What to tell whoever cannot ask the user about the key, such as a command run on many servers or for an AI
-    /// tool. Where the server showed a certificate that did not count, it says why.
+    /// What to tell whoever cannot ask the user about the key, such as a command run on many servers.
+    /// Where the server showed a certificate that did not count, it says why.
     /// </summary>
     public string NotKnownMessage =>
         Key.CertificateNote is { Length: > 0 } note ? L.T("The host key is not known. Connect once first.") + " " + note : L.T("The host key is not known. Connect once first.");
@@ -118,11 +118,6 @@ internal sealed class SshChain : IDisposable
     // A proxy command that carries the first connection, ended with the chain.
     private ProxyCommandBridge? _bridge;
 
-    private string _path = string.Empty;
-
-    /// <summary>Whether a path is the one this connection was made along.</summary>
-    public bool IsAlong(IReadOnlyList<SshEndpoint> path) => _path == SshConnectionPool.KeyOf(path);
-
     public SshClient Last => (SshClient)_clients[^1];
 
     /// <summary>The last server's file client, when the chain was opened for files.</summary>
@@ -140,7 +135,7 @@ internal sealed class SshChain : IDisposable
 
     private static async Task<SshChain> OpenAsync(IReadOnlyList<SshEndpoint> path, HostKeyPolicy policy, Func<ConnectionInfo, BaseClient> createLast, CancellationToken cancellation, TimeSpan? timeout = null)
     {
-        var chain = new SshChain { _path = SshConnectionPool.KeyOf(path) };
+        var chain = new SshChain();
         try
         {
             string host = path[0].Host;
@@ -574,18 +569,6 @@ public sealed class SshTransport : ITerminalTransport
         ServerStatus.Parse(await AnswerOfAsync(ServerStatus.Command, ServerStatus.LongestAnswer, cancellation).ConfigureAwait(false));
 
     /// <summary>
-    /// Whether this terminal is where a path leads now. The saved server may have been changed since it was opened, and what
-    /// is meant for the server as it is saved must not go to the one it was.
-    /// </summary>
-    public bool IsAlong(IReadOnlyList<SshEndpoint> path) => _chain.IsAlong(path);
-
-    /// <summary>Runs a command beside the shell, on a channel of its own. The shell in the terminal knows nothing of it.</summary>
-    /// <param name="most">How much of what it prints is kept, in bytes, of its output and of its errors each.</param>
-    /// <returns>Null if the server did not let it be started. Nothing of it has run then, so it can be run in another way.</returns>
-    public Task<CommandResult?> RunCommandAsync(string command, int most, CancellationToken cancellation) =>
-        SshCommandRunner.RunOnAsync(_chain.Last, command, most, cancellation);
-
-    /// <summary>
     /// What a command of Elio's own printed, run beside the shell on a channel of its own. Null if it could not be
     /// run, did not end in time, or printed more than <paramref name="longest"/> bytes.
     /// </summary>
@@ -736,128 +719,5 @@ public static class SshCommandRunner
         {
             return new CommandResult(null, string.Empty, string.Empty, clock.Elapsed, ErrorText.Of(ex)) { Refused = ex as LoginRefusedException };
         }
-    }
-
-    /// <summary>
-    /// Runs a command on a connection that is open. A command may print without end, so only the beginning of that is
-    /// kept, with a note of how much more there was.
-    /// </summary>
-    /// <param name="most">How many bytes are kept, of its output and of its errors each.</param>
-    /// <returns>Null if the server did not let it be started. Nothing of it has run then.</returns>
-    /// <exception cref="OperationCanceledException">It was given up on. What it had printed until then is in <see cref="CommandStoppedException"/>.</exception>
-    internal static async Task<CommandResult?> RunOnAsync(SshClient client, string command, int most, CancellationToken cancellation)
-    {
-        var clock = Stopwatch.StartNew();
-        SshCommand? run = null;
-        try
-        {
-            Task ended;
-            try
-            {
-                // Opening the channel waits for the server on the thread that asks for it.
-                (run, ended) = await Task.Run(() =>
-                {
-                    SshCommand made = client.CreateCommand(command);
-                    try
-                    {
-                        return (made, made.ExecuteAsync(cancellation));
-                    }
-                    catch
-                    {
-                        made.Dispose();
-                        throw;
-                    }
-                }, cancellation).ConfigureAwait(false);
-            }
-            catch (Exception ex) when (ex is SshException or SocketException or IOException or InvalidOperationException)
-            {
-                return null;
-            }
-
-            Task<string> output = KeepAsync(run.OutputStream, most);
-            Task<string> errors = KeepAsync(run.ExtendedOutputStream, most);
-            try
-            {
-                await ended.ConfigureAwait(false);
-            }
-            catch (OperationCanceledException)
-            {
-                run.Dispose();
-                throw new CommandStoppedException(await output.ConfigureAwait(false), await errors.ConfigureAwait(false), cancellation);
-            }
-            catch (Exception ex) when (ex is SshException or SocketException or IOException or InvalidOperationException)
-            {
-                run.Dispose();
-                return new CommandResult(null, await output.ConfigureAwait(false), await errors.ConfigureAwait(false), clock.Elapsed, ErrorText.Of(ex));
-            }
-
-            return new CommandResult(run.ExitStatus, await output.ConfigureAwait(false), await errors.ConfigureAwait(false), clock.Elapsed, null);
-        }
-        finally
-        {
-            run?.Dispose();
-        }
-    }
-
-    // Reads a stream of a command until the command is over, which is when the stream ends, however that came about.
-    private static Task<string> KeepAsync(Stream stream, int most) => Task.Run(() =>
-    {
-        var kept = new MemoryStream();
-        byte[] buffer = new byte[16 * 1024];
-        long left = 0;
-        try
-        {
-            for (int count; (count = stream.Read(buffer, 0, buffer.Length)) > 0;)
-            {
-                int room = (int)Math.Min(count, most - kept.Length);
-                kept.Write(buffer, 0, room);
-                left += count - room;
-            }
-        }
-        catch (Exception ex) when (ex is IOException or ObjectDisposedException)
-        {
-            // A stream closed under its reader has ended too, whichever way it says so.
-        }
-
-        string text = Encoding.UTF8.GetString(kept.GetBuffer(), 0, (int)kept.Length);
-        return left == 0 ? text : $"{text}\n[{left} more bytes not shown]";
-    });
-}
-
-/// <summary>A command was given up on before it ended.</summary>
-/// <param name="output">What it had printed until then.</param>
-/// <param name="error">What it had said on its other stream.</param>
-public sealed class CommandStoppedException(string output, string error, CancellationToken cancellation) : OperationCanceledException(cancellation)
-{
-    public string Output { get; } = output;
-
-    public string Error { get; } = error;
-}
-
-/// <summary>A connection to a server for running commands and nothing else, for whoever has several to run one after the other.</summary>
-public sealed class SshCommandConnection : IDisposable
-{
-    private readonly SshChain _chain;
-    private volatile bool _disposed;
-
-    private SshCommandConnection(SshChain chain) => _chain = chain;
-
-    /// <summary>Logs in to the last server of a path. What stands in the way of that is thrown, for the caller to ask the user about.</summary>
-    public static async Task<SshCommandConnection> ConnectAsync(IReadOnlyList<SshEndpoint> path, HostKeyPolicy policy, CancellationToken cancellation) =>
-        new(await SshChain.OpenAsync(path, policy, cancellation).ConfigureAwait(false));
-
-    public bool IsConnected => !_disposed && _chain.Last.IsConnected;
-
-    /// <inheritdoc cref="SshTransport.IsAlong"/>
-    public bool IsAlong(IReadOnlyList<SshEndpoint> path) => _chain.IsAlong(path);
-
-    /// <inheritdoc cref="SshTransport.RunCommandAsync"/>
-    public Task<CommandResult?> RunAsync(string command, int most, CancellationToken cancellation) =>
-        SshCommandRunner.RunOnAsync(_chain.Last, command, most, cancellation);
-
-    public void Dispose()
-    {
-        _disposed = true;
-        _chain.Dispose();
     }
 }

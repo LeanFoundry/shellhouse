@@ -16,8 +16,7 @@ namespace Elio.Tests;
 /// what reaches outside the window.
 /// </summary>
 /// <remarks>
-/// What <see cref="App"/> does once Avalonia is up is left out, all of it: it checks for a new version, starts sync and
-/// the servers for AI tools, switches the key repeat of a Mac, and takes the language of the computer the tests run on.
+/// What <see cref="App"/> does once Avalonia is up is left out, all of it: it checks for a new version, starts sync, switches the key repeat of a Mac, and takes the language of the computer the tests run on.
 /// A test makes the window itself. The language stays the one the other tests use, which is English.
 /// </remarks>
 internal sealed class WindowTestApp : App

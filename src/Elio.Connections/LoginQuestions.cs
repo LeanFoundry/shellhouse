@@ -18,7 +18,7 @@ public sealed record LoginQuestion(string Text, bool Echo, string Instruction);
 /// <summary>
 /// The user, as far as a login can reach them: the window, which puts a server's question on screen and gives back
 /// what was typed. A connection that has one asks it for the one-time code it has no key for. A connection without
-/// one, such as those the server for AI tools makes, has nobody to ask and logs in with what is saved or not at all.
+/// one has nobody to ask and logs in with what is saved or not at all.
 /// </summary>
 public sealed class LoginAsker
 {

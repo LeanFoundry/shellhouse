@@ -521,7 +521,7 @@ public sealed class Vault
     {
         locked = false;
 
-        // Read once, and everything is decided by these bytes. Another copy of Elio, such as the one an AI tool starts,
+        // Read once, and everything is decided by these bytes. Another copy of Elio
         // may be giving the vault a password at this very moment. A second look would see the new file where the first
         // one saw the old, and take it for something that cannot be read.
         byte[]? stored = ReadIfThere(_keyPath);

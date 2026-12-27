@@ -76,12 +76,6 @@ public sealed class LocalShellTransport : ITerminalTransport
         return Start(expanded, words, columns, rows, directory, environment);
     }
 
-    /// <summary>Starts a program whose arguments are given one by one, so that nothing in them has to be written the way it would be typed.</summary>
-    /// <param name="program">The program's file. On Windows it can be a batch file, which is what npm makes for the programs it installs.</param>
-    /// <inheritdoc cref="Start(string, int, int, string?, IReadOnlyDictionary{string, string}?)"/>
-    public static LocalShellTransport StartProgram(string program, IReadOnlyList<string> arguments, int columns, int rows, string? directory = null, IReadOnlyDictionary<string, string>? environment = null) =>
-        Start(OperatingSystem.IsWindows() ? CommandLine.ForWindows(program, arguments) : program, [program, .. arguments], columns, rows, directory, environment);
-
     private static LocalShellTransport Start(string written, List<string> words, int columns, int rows, string? directory, IReadOnlyDictionary<string, string>? environment)
     {
         if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory))
@@ -255,53 +249,6 @@ internal static class CommandLine
 
         if (inWord) words.Add(word.ToString());
         return words;
-    }
-
-    // What means something to cmd.exe unless it is between quotes, or parts what follows it from what is before.
-    private const string SpecialInBatch = "&|<>^()!,;=";
-
-    /// <summary>
-    /// The one line Windows starts a program with, such that the program finds the same arguments in it again. A batch file
-    /// is run by cmd.exe, which reads the line in its own way before the program sees any of it.
-    /// </summary>
-    /// <exception cref="IOException">An argument for a batch file has something in it that cmd.exe has no safe way of being given.</exception>
-    public static string ForWindows(string program, IReadOnlyList<string> arguments)
-    {
-        bool batch = Path.GetExtension(program) is { } kind && (kind.Equals(".cmd", StringComparison.OrdinalIgnoreCase) || kind.Equals(".bat", StringComparison.OrdinalIgnoreCase));
-        if (!batch) return string.Join(' ', arguments.Prepend(program).Select(word => ForWindows(word, quoted: false)));
-
-        // Between quotes only the quote itself and what stands between two percent signs are read as anything but text.
-        if (arguments.Prepend(program).FirstOrDefault(word => word.Any(c => c is '"' or '%' || char.IsControl(c))) is string unsafeWord)
-            throw new IOException(L.T("This cannot be given to a batch file safely: {0}", unsafeWord));
-
-        string line = string.Join(' ', arguments.Prepend(program).Select(word => ForWindows(word, quoted: word.Any(SpecialInBatch.Contains))));
-
-        // With /s exactly the outer pair of quotes is taken off, whatever is between them. /d leaves out what the user may
-        // have set to run at every start of cmd.exe.
-        string interpreter = Environment.GetEnvironmentVariable("ComSpec") is { Length: > 0 } comSpec ? comSpec : "cmd.exe";
-        return $"{ForWindows(interpreter, quoted: false)} /d /s /c \"{line}\"";
-    }
-
-    // As CommandLineToArgvW and the C library read it: a backslash is one unless it stands before a quote.
-    private static string ForWindows(string word, bool quoted)
-    {
-        if (!quoted && word.Length > 0 && !word.Any(c => char.IsWhiteSpace(c) || c == '"')) return word;
-
-        var text = new StringBuilder("\"");
-        int backslashes = 0;
-        foreach (char c in word)
-        {
-            if (c == '\\')
-            {
-                backslashes++;
-                continue;
-            }
-
-            text.Append('\\', c == '"' ? (backslashes * 2) + 1 : backslashes).Append(c);
-            backslashes = 0;
-        }
-
-        return text.Append('\\', backslashes * 2).Append('"').ToString();
     }
 }
 

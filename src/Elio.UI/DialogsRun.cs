@@ -102,39 +102,6 @@ public sealed partial class DialogHost
         return Frame(title, new StackPanel { Spacing = 12, Children = { Paragraph(message[..at].Trim()), badge, after, progress } }, [.. buttons]);
     });
 
-    /// <summary>Lists the commands AI tools have run through Elio, newest first: when, where, how it ended, and the command.</summary>
-    public Task ShowAiCommandsAsync(IReadOnlyList<AiCommand> commands) => Enqueue(false, result =>
-    {
-        Button close = MakeButton(L.T("Close"), primary: true);
-        close.Click += (_, _) => result.TrySetResult(true);
-
-        var rows = new StackPanel { Spacing = 10 };
-        if (commands.Count == 0) rows.Children.Add(Paragraph(L.T("No AI tool has run a command yet.")));
-        foreach (AiCommand command in commands)
-        {
-            bool fine = command.Outcome == "exit 0";
-            rows.Children.Add(new StackPanel
-            {
-                Spacing = 2,
-                Children =
-                {
-                    new TextBlock
-                    {
-                        Text = $"{command.Utc.ToLocalTime():g}  ·  {command.Server}  ·  {command.Outcome}",
-                        FontSize = 12,
-                        Foreground = fine ? ElioColors.TextMuted : ElioColors.Danger,
-                    },
-                    new SelectableTextBlock { Text = command.Command, FontFamily = new FontFamily("Consolas, Menlo, monospace"), Foreground = ElioColors.Text, TextWrapping = TextWrapping.Wrap },
-                },
-            });
-        }
-
-        var list = new ScrollViewer { MaxHeight = 380, Content = rows, Padding = ScrollInset, Margin = ScrollOutset };
-        Control frame = Frame(L.T("Commands run by AI tools"), list, close);
-        if (frame is Border card) card.Width = 560;
-        return frame;
-    });
-
     public Task ShowMessageAsync(string title, string message) => Enqueue(false, result =>
     {
         Button ok = MakeButton(L.T("OK"), primary: true);
