@@ -370,6 +370,7 @@
   "Link": "Odkaz",
   "Local": "Lokální",
   "Local shell": "Lokální shell",
+  "Local shell that opens by default": "Lokální shell, který se otevírá jako výchozí",
   "Login cancelled.": "Přihlášení bylo zrušeno.",
   "Login script (typed line by line after connecting)": "Přihlašovací skript (po připojení se zadává řádek po řádku)",
   "Look in subfolders too: on / off. Turning it off stops a search that is still running.": "Hledat i v podsložkách: zap. / vyp. Vypnutím se ještě probíhající hledání zastaví.",

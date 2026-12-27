@@ -370,6 +370,7 @@
   "Link": "الرابط",
   "Local": "محلي",
   "Local shell": "شل محلي",
+  "Local shell that opens by default": "الشل المحلي الذي يُفتح افتراضيًا",
   "Login cancelled.": "تم إلغاء تسجيل الدخول.",
   "Login script (typed line by line after connecting)": "سكربت الدخول (يُكتب سطرًا سطرًا بعد الاتصال)",
   "Look in subfolders too: on / off. Turning it off stops a search that is still running.": "البحث في المجلدات الفرعية أيضًا: تشغيل / إيقاف. يؤدي إيقافه إلى إيقاف بحث لا يزال جاريًا.",

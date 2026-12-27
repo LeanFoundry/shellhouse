@@ -131,6 +131,7 @@ public sealed partial class HostListView : UserControl
 
     // The shells of this computer, listed only while there is nothing else to open. Null where there are none.
     private readonly DockPanel? _localShells;
+    private Button? _shellButton;
 
     public event Action<HostEntry>? ConnectRequested;
 
@@ -294,9 +295,13 @@ public sealed partial class HostListView : UserControl
     /// <summary>Opens the usual shell of this computer, and beside that, with an arrow or a right click, any other one.</summary>
     private Control ShellButtons()
     {
-        Button shell = HeaderButton(ElioStyle.IconTerminal, L.T("Open local shell: {0}", AppServices.LocalShells[0].Name));
+        Button shell = HeaderButton(ElioStyle.IconTerminal, null);
         shell.Tag = "local-shell";
-        shell.Click += (_, _) => ConnectRequested?.Invoke(AppServices.LocalShells[0]);
+        shell.Click += (_, _) =>
+        {
+            if (AppServices.DefaultShell is { } usual) ConnectRequested?.Invoke(usual);
+        };
+        _shellButton = shell;
 
         // Made anew each time, since the user can have added one. A menu that is opened from here does not say that it opens.
         var menu = new ContextMenu { Placement = PlacementMode.BottomEdgeAlignedLeft };
@@ -443,7 +448,7 @@ public sealed partial class HostListView : UserControl
         return control;
     }
 
-    private static Button HeaderButton(string icon, string tip) => ElioStyle.IconButton(ElioStyle.Icon(icon), tip, 26);
+    private static Button HeaderButton(string icon, string? tip) => ElioStyle.IconButton(ElioStyle.Icon(icon), tip, 26);
 
     /// <summary>Group names indented by depth, led by "no group", for choosing a place in a list.</summary>
     private List<(Guid? Id, string Name)> GroupChoices()
@@ -709,6 +714,14 @@ public sealed partial class HostListView : UserControl
         Rebuild();
         RebuildSnippets();
         ShowLocalShells();
+        NameDefaultShell();
+    }
+
+    /// <summary>Says on the button for the local shell which one it opens.</summary>
+    private void NameDefaultShell()
+    {
+        if (_shellButton is null || AppServices.DefaultShell is not { } shell) return;
+        ToolTip.SetTip(_shellButton, L.T("Open local shell: {0}", shell.Name));
     }
 
     /// <summary>
@@ -724,6 +737,7 @@ public sealed partial class HostListView : UserControl
     {
         base.OnAttachedToVisualTree(e);
         AppServices.LibraryChanged += ShowLibrary;
+        AppServices.SettingsChanged += NameDefaultShell;
         ShowLibrary();
     }
 
@@ -731,6 +745,7 @@ public sealed partial class HostListView : UserControl
     {
         base.OnDetachedFromVisualTree(e);
         AppServices.LibraryChanged -= ShowLibrary;
+        AppServices.SettingsChanged -= NameDefaultShell;
     }
 
     internal static bool Matches(HostEntry host, string filter) =>

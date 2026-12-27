@@ -370,6 +370,7 @@
   "Link": "پیوند",
   "Local": "محلی",
   "Local shell": "شل محلی",
+  "Local shell that opens by default": "شل محلی که به‌طور پیش‌فرض باز می‌شود",
   "Login cancelled.": "ورود لغو شد.",
   "Login script (typed line by line after connecting)": "اسکریپت ورود (پس از اتصال، خط به خط تایپ می‌شود)",
   "Look in subfolders too: on / off. Turning it off stops a search that is still running.": "جست‌وجو در پوشه‌های فرعی هم: روشن / خاموش. خاموش کردن آن، جست‌وجوی در حال اجرا را متوقف می‌کند.",

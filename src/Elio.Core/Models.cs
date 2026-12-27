@@ -684,6 +684,9 @@ public sealed class AppSettings : IVersionedFile
     /// <summary>Whether local shells keep running after the window closes, to be picked up by the next one.</summary>
     public bool KeepShellsRunning { get; set; }
 
+    /// <summary>The shell that opens when no other is asked for: one found on this computer, or one of the user's own. Null opens the first one found.</summary>
+    public Guid? LocalShell { get; set; }
+
     /// <summary>
     /// The server that passes shared terminals along, when it is not the sync server. Null uses the sync server, or the
     /// usual one where sync was never set up.

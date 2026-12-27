@@ -370,6 +370,7 @@
   "Link": "Enlace",
   "Local": "Local",
   "Local shell": "Shell local",
+  "Local shell that opens by default": "Shell local que se abre de forma predeterminada",
   "Login cancelled.": "Inicio de sesión cancelado.",
   "Login script (typed line by line after connecting)": "Script de inicio de sesión (se escribe línea a línea al conectar)",
   "Look in subfolders too: on / off. Turning it off stops a search that is still running.": "Buscar también en las subcarpetas: activado / desactivado. Al desactivarlo se detiene una búsqueda que aún esté en curso.",

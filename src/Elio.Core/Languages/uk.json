@@ -370,6 +370,7 @@
   "Link": "Посилання",
   "Local": "Локальний",
   "Local shell": "Локальна оболонка",
+  "Local shell that opens by default": "Локальна оболонка, що відкривається типово",
   "Login cancelled.": "Вхід скасовано.",
   "Login script (typed line by line after connecting)": "Сценарій входу (вводиться порядково після підключення)",
   "Look in subfolders too: on / off. Turning it off stops a search that is still running.": "Шукати й у підпапках: увімкнути / вимкнути. Якщо вимкнути, пошук, що триває, зупиниться.",

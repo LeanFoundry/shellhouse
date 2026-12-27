@@ -370,6 +370,7 @@
   "Link": "Liên kết",
   "Local": "Cục bộ",
   "Local shell": "Shell cục bộ",
+  "Local shell that opens by default": "Shell cục bộ mở theo mặc định",
   "Login cancelled.": "Đã hủy đăng nhập.",
   "Login script (typed line by line after connecting)": "Tập lệnh đăng nhập (được gõ từng dòng sau khi kết nối)",
   "Look in subfolders too: on / off. Turning it off stops a search that is still running.": "Tìm cả trong thư mục con: bật / tắt. Tắt tùy chọn này sẽ dừng lượt tìm kiếm đang chạy.",

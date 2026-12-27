@@ -370,6 +370,7 @@
   "Link": "リンク",
   "Local": "ローカル",
   "Local shell": "ローカルシェル",
+  "Local shell that opens by default": "既定で開くローカルシェル",
   "Login cancelled.": "ログインがキャンセルされました。",
   "Login script (typed line by line after connecting)": "ログインスクリプト（接続後に1行ずつ入力されます）",
   "Look in subfolders too: on / off. Turning it off stops a search that is still running.": "サブフォルダーも検索: オン / オフ。オフにすると、実行中の検索が停止します。",

@@ -370,6 +370,7 @@
   "Link": "링크",
   "Local": "로컬",
   "Local shell": "로컬 셸",
+  "Local shell that opens by default": "기본으로 여는 로컬 셸",
   "Login cancelled.": "로그인이 취소되었습니다.",
   "Login script (typed line by line after connecting)": "로그인 스크립트(연결 후 한 줄씩 입력됩니다)",
   "Look in subfolders too: on / off. Turning it off stops a search that is still running.": "하위 폴더도 검색: 켜기 / 끄기. 끄면 진행 중인 검색이 중지됩니다.",

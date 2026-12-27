@@ -370,6 +370,7 @@
   "Link": "Link",
   "Local": "Local",
   "Local shell": "Shell local",
+  "Local shell that opens by default": "Shell local aberto por padrão",
   "Login cancelled.": "Login cancelado.",
   "Login script (typed line by line after connecting)": "Script de login (digitado linha por linha após conectar)",
   "Look in subfolders too: on / off. Turning it off stops a search that is still running.": "Pesquisar também nas subpastas: ativado / desativado. Desativar interrompe uma pesquisa que ainda esteja em andamento.",

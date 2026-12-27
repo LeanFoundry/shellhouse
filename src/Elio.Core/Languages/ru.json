@@ -370,6 +370,7 @@
   "Link": "Ссылка",
   "Local": "Локальный",
   "Local shell": "Локальная оболочка",
+  "Local shell that opens by default": "Локальная оболочка, открываемая по умолчанию",
   "Login cancelled.": "Вход отменён.",
   "Login script (typed line by line after connecting)": "Сценарий входа (вводится построчно после подключения)",
   "Look in subfolders too: on / off. Turning it off stops a search that is still running.": "Искать и в подпапках: включить / выключить. Если выключить, текущий поиск остановится.",

@@ -370,6 +370,7 @@
   "Link": "Länk",
   "Local": "Lokal",
   "Local shell": "Lokalt shell",
+  "Local shell that opens by default": "Lokalt shell som öppnas som standard",
   "Login cancelled.": "Inloggningen avbröts.",
   "Login script (typed line by line after connecting)": "Inloggningsskript (skrivs rad för rad efter anslutning)",
   "Look in subfolders too: on / off. Turning it off stops a search that is still running.": "Sök även i undermappar: på / av. Om du slår av det stoppas en sökning som fortfarande pågår.",

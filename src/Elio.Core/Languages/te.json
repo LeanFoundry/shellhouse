@@ -370,6 +370,7 @@
   "Link": "లింక్",
   "Local": "లోకల్",
   "Local shell": "లోకల్ షెల్",
+  "Local shell that opens by default": "డిఫాల్ట్‌గా తెరుచుకునే లోకల్ షెల్",
   "Login cancelled.": "లాగిన్ రద్దు చేయబడింది.",
   "Login script (typed line by line after connecting)": "లాగిన్ స్క్రిప్ట్ (కనెక్ట్ అయిన తర్వాత లైన్ వారీగా టైప్ చేయబడుతుంది)",
   "Look in subfolders too: on / off. Turning it off stops a search that is still running.": "సబ్‌ఫోల్డర్‌లలో కూడా వెతుకు: ఆన్ / ఆఫ్. ఆఫ్ చేస్తే, ఇంకా కొనసాగుతున్న వెతుకులాట ఆగిపోతుంది.",

@@ -370,6 +370,7 @@
   "Link": "Σύνδεσμος",
   "Local": "Τοπικό",
   "Local shell": "Τοπικό shell",
+  "Local shell that opens by default": "Τοπικό shell που ανοίγει από προεπιλογή",
   "Login cancelled.": "Η είσοδος ακυρώθηκε.",
   "Login script (typed line by line after connecting)": "Login script (πληκτρολογείται γραμμή προς γραμμή μετά τη σύνδεση)",
   "Look in subfolders too: on / off. Turning it off stops a search that is still running.": "Αναζήτηση και στους υποφακέλους: ενεργή / ανενεργή. Η απενεργοποίηση διακόπτει μια αναζήτηση που εκτελείται ακόμη.",

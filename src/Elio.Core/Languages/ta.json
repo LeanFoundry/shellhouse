@@ -370,6 +370,7 @@
   "Link": "பகிர்வு இணைப்பு",
   "Local": "உள்ளூர்",
   "Local shell": "உள்ளூர் shell",
+  "Local shell that opens by default": "இயல்பாகத் திறக்கும் உள்ளூர் shell",
   "Login cancelled.": "உள்நுழைவு ரத்துசெய்யப்பட்டது.",
   "Login script (typed line by line after connecting)": "உள்நுழைவு script (இணைந்த பிறகு வரி வரியாகத் தட்டச்சு செய்யப்படும்)",
   "Look in subfolders too: on / off. Turning it off stops a search that is still running.": "துணைக் கோப்புறைகளிலும் பார்: இயக்கம் / அணைப்பு. அணைத்தால், நடந்துகொண்டிருக்கும் தேடல் நிறுத்தப்படும்.",

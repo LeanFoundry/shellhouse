@@ -370,6 +370,7 @@
   "Link": "קישור",
   "Local": "מקומי",
   "Local shell": "shell מקומי",
+  "Local shell that opens by default": "ה-shell המקומי שנפתח כברירת מחדל",
   "Login cancelled.": "הכניסה בוטלה.",
   "Login script (typed line by line after connecting)": "סקריפט כניסה (מוקלד שורה אחר שורה לאחר ההתחברות)",
   "Look in subfolders too: on / off. Turning it off stops a search that is still running.": "חיפוש גם בתיקיות משנה: פועל / כבוי. כיבוי האפשרות עוצר חיפוש שעדיין רץ.",

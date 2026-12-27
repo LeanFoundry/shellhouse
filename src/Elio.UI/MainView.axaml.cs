@@ -407,7 +407,7 @@ public partial class MainView : UserControl
     /// <summary>Opens this computer's usual shell in a new tab.</summary>
     public void OpenLocalShell()
     {
-        if (AppServices.LocalShells.Count > 0) _ = Workspace.OpenAsync(AppServices.LocalShells[0]);
+        if (AppServices.DefaultShell is { } shell) _ = Workspace.OpenAsync(shell);
     }
 
     private IEnumerable<PaletteItem> HostItems() =>

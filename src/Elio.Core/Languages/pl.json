@@ -370,6 +370,7 @@
   "Link": "Link",
   "Local": "Lokalne",
   "Local shell": "Powłoka lokalna",
+  "Local shell that opens by default": "Powłoka lokalna otwierana domyślnie",
   "Login cancelled.": "Logowanie anulowane.",
   "Login script (typed line by line after connecting)": "Skrypt logowania (wpisywany wiersz po wierszu po połączeniu)",
   "Look in subfolders too: on / off. Turning it off stops a search that is still running.": "Szukaj także w podfolderach: włącz / wyłącz. Wyłączenie zatrzymuje trwające wyszukiwanie.",

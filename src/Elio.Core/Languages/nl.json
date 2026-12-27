@@ -370,6 +370,7 @@
   "Link": "Link",
   "Local": "Lokaal",
   "Local shell": "Lokale shell",
+  "Local shell that opens by default": "Lokale shell die standaard wordt geopend",
   "Login cancelled.": "Aanmelden geannuleerd.",
   "Login script (typed line by line after connecting)": "Aanmeldscript (wordt na het verbinden regel voor regel getypt)",
   "Look in subfolders too: on / off. Turning it off stops a search that is still running.": "Ook in submappen zoeken: aan / uit. Uitzetten stopt een zoekopdracht die nog loopt.",

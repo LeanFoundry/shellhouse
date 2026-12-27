@@ -370,6 +370,7 @@
   "Link": "Paylaşım bağlantısı",
   "Local": "Yerel",
   "Local shell": "Yerel shell",
+  "Local shell that opens by default": "Varsayılan olarak açılan yerel shell",
   "Login cancelled.": "Giriş iptal edildi.",
   "Login script (typed line by line after connecting)": "Giriş betiği (bağlanınca satır satır yazılır)",
   "Look in subfolders too: on / off. Turning it off stops a search that is still running.": "Alt klasörlere de bak: açık / kapalı. Kapatmak, süren bir aramayı durdurur.",

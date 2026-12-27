@@ -1012,6 +1012,10 @@ public sealed partial class DialogHost : Panel
         CheckBox groupTabs = Check(L.T("Keep tabs of the same repository together"), settings.GroupTabsByRepository, "group-tabs");
         TextBox shareServer = Input(settings.ShareServer, tag: "share-server");
         shareServer.PlaceholderText = AppServices.Sync.RelayServer?.ToString() ?? "https://";
+        List<HostEntry> shells = [.. AppServices.LocalShells, .. AppServices.OwnShells];
+        var localShell = new ComboBox { ItemsSource = shells.Select(s => s.Name).ToList(), SelectedIndex = AppServices.DefaultShell is { } usual ? shells.IndexOf(usual) : -1, HorizontalAlignment = HorizontalAlignment.Stretch, Tag = "default-shell" };
+        StackPanel localShellField = Field(L.T("Local shell that opens by default"), localShell);
+        localShellField.IsVisible = AppServices.LocalShells.Count > 0;
         CheckBox keepShells = Check(L.T("Keep local shells running when Shellhouse closes, and pick them up again"), settings.KeepShellsRunning, "keep-shells");
         CheckBox suggestions = Check(L.T("Suggest commands typed before while typing (Right arrow accepts, Alt with Up or Down chooses)"), settings.SuggestCommands, "suggestions");
         CheckBox seedSuggestions = Check(L.T("Start suggestions from the shell's own history file"), settings.SeedSuggestionsFromShellHistory, "seed-suggestions");
@@ -1072,6 +1076,7 @@ public sealed partial class DialogHost : Panel
             settings.SummonFromTop = fromTop.IsChecked == true;
             settings.GroupTabsByRepository = groupTabs.IsChecked == true;
             settings.ShareServer = string.IsNullOrWhiteSpace(shareServer.Text) ? null : shareServer.Text.Trim();
+            if (localShell.SelectedIndex >= 0) settings.LocalShell = localShell.SelectedIndex == 0 ? null : shells[localShell.SelectedIndex].Id;
             settings.KeepShellsRunning = keepShells.IsChecked == true;
             settings.SuggestCommands = suggestions.IsChecked == true;
             settings.SeedSuggestionsFromShellHistory = seedSuggestions.IsChecked == true;
@@ -1099,7 +1104,7 @@ public sealed partial class DialogHost : Panel
         });
         data.IsVisible = !AppServices.MobileLayout;
 
-        return Frame(L.T("Settings"), new ScrollViewer { MaxHeight = 520, Margin = ScrollOutset, Content = new StackPanel { Margin = ScrollInset, Spacing = 12, Children = { new TextBlock { Text = L.T("Shellhouse {0}", UpdateCheck.RunningText), FontSize = 12, Foreground = ElioColors.TextMuted, Tag = "version" }, Field(L.T("Language (applies after a restart)"), language), Field(L.T("Theme"), theme), followSystem, Field(L.T("Theme while the system is light"), lightTheme), Field(L.T("Font"), font), Field(L.T("Font size"), size), light, ligatures, look.View, Field(L.T("Lines of output a terminal keeps to scroll back through (for terminals opened from now on)"), scrollback), restore, confirmClose, keepConnections, systemNotifications, updates, copy, paste, programsCopy, groupTabs, keepShells, suggestions, seedSuggestions, highlightCommands, highlightUnknown, data, hello, lockApp, earlierStates, openLinks, Field(L.T("Editor for remote files (empty for the system's)"), editor), Field(L.T("Server that passes shared terminals along (empty uses the sync server)"), shareServer), Field(L.T("Key that shows or hides the window from anywhere (for example Ctrl+Oem3, applies after a restart)"), summon), fromTop, Field(L.T("Text to highlight (one per line: #ff5555 error)"), highlights), Field(L.T("Tell me when the output shows (one word or regular expression per line, for new terminals; \"pattern => text\" types the text and Enter instead)"), triggers) } } }, cancel, save);
+        return Frame(L.T("Settings"), new ScrollViewer { MaxHeight = 520, Margin = ScrollOutset, Content = new StackPanel { Margin = ScrollInset, Spacing = 12, Children = { new TextBlock { Text = L.T("Shellhouse {0}", UpdateCheck.RunningText), FontSize = 12, Foreground = ElioColors.TextMuted, Tag = "version" }, Field(L.T("Language (applies after a restart)"), language), Field(L.T("Theme"), theme), followSystem, Field(L.T("Theme while the system is light"), lightTheme), Field(L.T("Font"), font), Field(L.T("Font size"), size), light, ligatures, look.View, Field(L.T("Lines of output a terminal keeps to scroll back through (for terminals opened from now on)"), scrollback), restore, confirmClose, keepConnections, systemNotifications, updates, copy, paste, programsCopy, groupTabs, localShellField, keepShells, suggestions, seedSuggestions, highlightCommands, highlightUnknown, data, hello, lockApp, earlierStates, openLinks, Field(L.T("Editor for remote files (empty for the system's)"), editor), Field(L.T("Server that passes shared terminals along (empty uses the sync server)"), shareServer), Field(L.T("Key that shows or hides the window from anywhere (for example Ctrl+Oem3, applies after a restart)"), summon), fromTop, Field(L.T("Text to highlight (one per line: #ff5555 error)"), highlights), Field(L.T("Tell me when the output shows (one word or regular expression per line, for new terminals; \"pattern => text\" types the text and Enter instead)"), triggers) } } }, cancel, save);
     });
 
     // Windows shows its own prompt, and waits for it, so this stays off the thread the window lives on.

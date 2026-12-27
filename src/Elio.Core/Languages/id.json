@@ -370,6 +370,7 @@
   "Link": "Tautan",
   "Local": "Lokal",
   "Local shell": "Shell lokal",
+  "Local shell that opens by default": "Shell lokal yang dibuka secara bawaan",
   "Login cancelled.": "Proses masuk dibatalkan.",
   "Login script (typed line by line after connecting)": "Skrip masuk (diketik baris demi baris setelah terhubung)",
   "Look in subfolders too: on / off. Turning it off stops a search that is still running.": "Cari juga di subfolder: aktif / nonaktif. Menonaktifkannya akan menghentikan pencarian yang masih berjalan.",

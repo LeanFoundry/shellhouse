@@ -161,6 +161,13 @@ public static class AppServices
     /// <summary>The shells installed on this computer, the usual one first. Empty where there are none to open, as on a phone.</summary>
     public static IReadOnlyList<HostEntry> LocalShells => DetectedShells.Value;
 
+    /// <summary>The user's own shells, in the order they are offered.</summary>
+    public static IEnumerable<HostEntry> OwnShells => Library.Hosts.Where(h => h.Kind == HostKind.Local).OrderBy(h => h.Name, StringComparer.CurrentCultureIgnoreCase);
+
+    /// <summary>The shell to open when no other is asked for. The first one found, when none was chosen or the chosen one is gone. Null where there are none to open.</summary>
+    public static HostEntry? DefaultShell => LocalShells.Count == 0 ? null
+        : LocalShells.Concat(OwnShells).FirstOrDefault(s => s.Id == Settings.LocalShell) ?? LocalShells[0];
+
     /// <summary>
     /// Whether the app is laid out for a phone: one column, a key row above the keyboard, touch that scrolls.
     /// ELIO_MOBILE_UI=1 turns it on elsewhere, for working on that layout without a phone.

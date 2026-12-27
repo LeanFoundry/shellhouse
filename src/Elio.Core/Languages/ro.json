@@ -370,6 +370,7 @@
   "Link": "Link",
   "Local": "Local",
   "Local shell": "Shell local",
+  "Local shell that opens by default": "Shell local deschis implicit",
   "Login cancelled.": "Autentificare anulată.",
   "Login script (typed line by line after connecting)": "Script de autentificare (tastat linie cu linie după conectare)",
   "Look in subfolders too: on / off. Turning it off stops a search that is still running.": "Căutați și în subdosare: activat / dezactivat. Dezactivarea oprește o căutare aflată încă în desfășurare.",

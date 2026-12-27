@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A tab shows an icon while the program in it works, and another one when it waits for you or has finished. It knows Claude Code, Codex, Gemini CLI, Qwen Code and omp by their titles, and any program that uses the Program Status Protocol (OSC 7501). It works in WSL and over SSH too.
 - A tab takes the title its program sets. A name you gave it stays.
 - Sync can keep its encrypted copy in a folder on one of your SSH servers, or in Google Drive in builds that were made for it.
+- **Settings** has a choice of the local shell that opens by default, your own shells included.
 
 ### Changed
 

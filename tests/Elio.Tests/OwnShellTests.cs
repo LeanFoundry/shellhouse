@@ -89,6 +89,40 @@ public sealed class OwnShellTests(WindowFixture app)
         });
     }
 
+    [Fact]
+    public void TheShellChosenInTheSettings_IsTheOneThatOpens()
+    {
+        if (AppServices.LocalShells.Count == 0) return;
+
+        // Nothing is started: there is no such program.
+        var own = new HostEntry { Name = "chosen " + Unique(), Kind = HostKind.Local, Address = "shellhouse-no-such-program", OnlyInMenu = true };
+        try
+        {
+            With([own], window =>
+            {
+                Assert.Same(AppServices.LocalShells[0], AppServices.DefaultShell);
+                window.Run(L.T("Settings"));
+                ComboBox choice = window.Find<ComboBox>("default-shell", window.Dialogs);
+                Assert.Equal(0, choice.SelectedIndex);
+                choice.SelectedItem = own.Name;
+                Save(window);
+
+                Button button = window.Find<Button>("local-shell");
+                Assert.Equal(L.T("Open local shell: {0}", own.Name), ToolTip.GetTip(button));
+                window.Click(button);
+                window.Until(() => window.View.Workspace.Tabs.Count == 1, "the tab of the shell");
+                Assert.Same(own, Assert.Single(window.View.Workspace.Tabs[0].AllPanes).Host);
+            });
+
+            // The chosen one was deleted.
+            Assert.Same(AppServices.LocalShells[0], AppServices.DefaultShell);
+        }
+        finally
+        {
+            AppServices.Settings.LocalShell = null;
+        }
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

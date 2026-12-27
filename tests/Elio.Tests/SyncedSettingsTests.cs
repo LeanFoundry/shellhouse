@@ -43,6 +43,7 @@ public sealed class SyncedSettingsTests
         // What may run, be typed or be reached. None of these may ever follow: another device could then decide it here.
         nameof(AppSettings.Triggers),
         nameof(AppSettings.EditorCommand),
+        nameof(AppSettings.LocalShell),
         nameof(AppSettings.KeepShellsRunning),
         nameof(AppSettings.SeedSuggestionsFromShellHistory),
         nameof(AppSettings.ProgramsMayCopy),
@@ -123,6 +124,7 @@ public sealed class SyncedSettingsTests
     [InlineData(nameof(AppSettings.LockApp))]
     [InlineData(nameof(AppSettings.KeepEarlierStates))]
     [InlineData(nameof(AppSettings.KeepShellsRunning))]
+    [InlineData(nameof(AppSettings.LocalShell))]
     public void WhatDecidesWhatMayRunOrConnect_CannotBeWrittenFromElsewhere(string name)
     {
         var settings = new AppSettings();

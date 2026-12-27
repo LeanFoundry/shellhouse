@@ -370,6 +370,7 @@
   "Link": "Kiungo",
   "Local": "Ya ndani",
   "Local shell": "Shell ya ndani",
+  "Local shell that opens by default": "Shell ya ndani inayofunguliwa kwa chaguo-msingi",
   "Login cancelled.": "Kuingia kumeghairiwa.",
   "Login script (typed line by line after connecting)": "Skripti ya kuingia (huandikwa mstari kwa mstari baada ya kuunganisha)",
   "Look in subfolders too: on / off. Turning it off stops a search that is still running.": "Tafuta pia kwenye folda ndogo: imewashwa / imezimwa. Kuizima husimamisha utafutaji unaoendelea.",

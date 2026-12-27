@@ -370,6 +370,7 @@
   "Link": "लिंक",
   "Local": "लोकल",
   "Local shell": "लोकल शेल",
+  "Local shell that opens by default": "डीफॉल्टनुसार उघडणारे लोकल शेल",
   "Login cancelled.": "लॉगिन रद्द केले.",
   "Login script (typed line by line after connecting)": "लॉगिन स्क्रिप्ट (कनेक्ट झाल्यावर ओळ-दर-ओळ टाइप केली जाते)",
   "Look in subfolders too: on / off. Turning it off stops a search that is still running.": "सबफोल्डरमध्येही शोधा: चालू / बंद. बंद केल्यास सुरू असलेला शोध थांबतो.",

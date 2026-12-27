@@ -370,6 +370,7 @@
   "Link": "链接",
   "Local": "本地",
   "Local shell": "本地 Shell",
+  "Local shell that opens by default": "默认打开的本地 Shell",
   "Login cancelled.": "登录已取消。",
   "Login script (typed line by line after connecting)": "登录脚本（连接后逐行输入）",
   "Look in subfolders too: on / off. Turning it off stops a search that is still running.": "同时搜索子文件夹：开 / 关。关闭后会停止仍在进行的搜索。",
