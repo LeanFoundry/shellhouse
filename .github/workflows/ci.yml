@@ -1,4 +1,4 @@
-# Builds what a pull request can break: the desktop app, the sync server and the website, on Linux, Windows and macOS,
+# Builds what a pull request can break: the desktop app and the sync server, on Linux, Windows and macOS,
 # and the Android app on Linux. The terminal engine comes from native/out in the repository; a release rebuilds it from
 # source.
 #
@@ -49,7 +49,6 @@ jobs:
 
       - run: dotnet build src/Elio.Desktop -c Release
       - run: dotnet build server/Elio.SyncServer -c Release
-      - run: dotnet build web/Elio.Web -c Release
 
       # What Xmodem and Ymodem are tried against. On the other systems the tests that need it are skipped and say why.
       - name: Install lrzsz

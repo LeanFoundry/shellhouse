@@ -126,7 +126,6 @@ For updates from inside the app, the workflow signs `update.json` with the priva
 | `src/Elio.UI` | The interface, shared by every system |
 | `src/Elio.Desktop`, `src/Elio.Android`, `src/Elio.iOS` | The apps |
 | `vendor/SSH.NET` | A changed copy of SSH.NET |
-| `web`, `play-store` | Elio's website and store pictures, not used by Shellhouse |
 
 [CONTRIBUTING.md](CONTRIBUTING.md) says how to send a change, and [CHANGELOG.md](CHANGELOG.md) what changed.
 
