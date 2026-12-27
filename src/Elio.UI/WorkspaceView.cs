@@ -566,6 +566,9 @@ public sealed class WorkspaceTab
         }
     }
 
+    /// <summary>What the AI tools in this tab are doing. One that waits for the user counts before one that works.</summary>
+    public ToolActivity Activity => Panes.Select(p => p.View.Session is { HasEnded: false } session ? session.Activity : ToolActivity.None).DefaultIfEmpty().Max();
+
     /// <summary>The title with what is going on in the tab in front of it.</summary>
     public string Label
     {
@@ -2360,6 +2363,7 @@ public sealed partial class WorkspaceView : UserControl
             else Dispatcher.UIThread.Post(() => pane.Owner.OnAttention(pane, hit.Line));
         };
         session.ProgressChanged += progress => Dispatcher.UIThread.Post(() => pane.Owner.OnProgress(pane, progress));
+        session.ActivityChanged += _ => Dispatcher.UIThread.Post(() => pane.Owner.RebuildTabStrip());
         session.CommandFinished += command => Dispatcher.UIThread.Post(() => pane.Owner.OnCommandFinished(pane, command));
         if (pane.Host.Kind == HostKind.Local) session.WorkingDirectoryChanged += reported => Dispatcher.UIThread.Post(() => pane.Owner.OnDirectory(pane, reported));
         WatchFolderOf(pane, session);
@@ -2525,6 +2529,7 @@ public sealed partial class WorkspaceView : UserControl
     {
         pane.ShellProcessId = 0;
         pane.Agent = null;
+        RebuildTabStrip();
         WatchServerStatus();
 
         // Typing "exit" is an ending the user chose, so only a broken link comes back by itself.
@@ -3151,6 +3156,7 @@ public sealed partial class WorkspaceView : UserControl
                             DockRight(close),
                             DockRight(TabPin(tab)),
                             TabColorDot(tab),
+                            TabActivityIcon(tab),
                             new TextBlock { Text = tab.Label, Foreground = selected ? ElioColors.Text : tab.NeedsAttention ? ElioColors.Accent : ElioColors.TextMuted, FontSize = 12, FontWeight = selected ? FontWeight.Medium : FontWeight.Normal, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis },
                         },
                     },
@@ -3305,6 +3311,27 @@ public sealed partial class WorkspaceView : UserControl
         };
         DockPanel.SetDock(dot, Dock.Left);
         return dot;
+    }
+
+    /// <summary>Whether the AI tool in a tab is working or waits for the user. The two differ in shape as well as in color.</summary>
+    /// <remarks>It stands still: an icon that turned would have the window drawn again all the time a tool is at work.</remarks>
+    private static Control TabActivityIcon(WorkspaceTab tab)
+    {
+        bool working = tab.Activity == ToolActivity.Working;
+        var icon = new Border
+        {
+            // The drawing itself does not feel the pointer, which the tip needs.
+            Background = ElioColors.Transparent,
+            Margin = new Thickness(0, 0, 6, 0),
+            IsVisible = tab.Activity != ToolActivity.None,
+            Tag = working ? "tab-working" : "tab-waiting",
+            Child = ElioStyle.Icon(working ? ElioStyle.IconRefresh : ElioStyle.IconTerminal, working ? ElioColors.Accent : ElioColors.Online, 12, 1.8),
+        };
+        string says = working ? L.T("Working") : L.T("Waiting for you");
+        ToolTip.SetTip(icon, says);
+        Avalonia.Automation.AutomationProperties.SetName(icon, says);
+        DockPanel.SetDock(icon, Dock.Left);
+        return icon;
     }
 
     private void SetTabColor(WorkspaceTab tab, uint? color)

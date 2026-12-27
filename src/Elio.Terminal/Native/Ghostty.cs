@@ -59,6 +59,7 @@ internal static unsafe partial class Ghostty
     public const int TerminalOptUserdata = 1;
     public const int TerminalOptWritePty = 2;
     public const int TerminalOptBell = 3;
+    public const int TerminalOptTitleChanged = 6;
     public const int TerminalOptPwdChanged = 26;
     public const int TerminalOptClipboardWrite = 27;
     public const int TerminalOptDesktopNotification = 30;
@@ -147,6 +148,7 @@ internal static unsafe partial class Ghostty
 
     public const int TerminalDataActiveScreen = 6;
     public const int TerminalDataScrollbar = 9;
+    public const int TerminalDataTitle = 12;
     public const int TerminalDataPwd = 13;
     public const int TerminalDataMouseTracking = 11;
     public const int TerminalDataSelection = 31;

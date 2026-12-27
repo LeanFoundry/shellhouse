@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- A tab shows an icon before its name while Claude Code works in it, and another one when Claude Code waits for you or has finished. It works in WSL and over SSH too.
+
 ## [0.5.1] - 2026-12-26
 
 ### Added

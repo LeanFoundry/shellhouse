@@ -15,6 +15,7 @@ public sealed partial class TerminalSession : IAsyncDisposable
     // A notification comes from whatever is running on the server, so it does not get to be any length it likes.
     private const int MaxNotificationBytes = 1024;
     private const int MaxDirectoryBytes = 4096;
+    private const int MaxTitleSignBytes = 8;
 
     private const long MaxImagePixels = TerminalImages.MaxPixels;
 
@@ -91,6 +92,12 @@ public sealed partial class TerminalSession : IAsyncDisposable
     /// <summary>What the running program last reported about its progress.</summary>
     public TerminalProgress Progress { get; private set; }
 
+    /// <summary>The AI tool in the terminal began to work, or waits for the user, or is gone. Not raised for each turn of its sign.</summary>
+    public event Action<ToolActivity>? ActivityChanged;
+
+    /// <summary>What the AI tool in the terminal last said it is doing.</summary>
+    public ToolActivity Activity { get; private set; }
+
     /// <summary>The shell moved to another folder, and said so.</summary>
     public event Action<string>? WorkingDirectoryChanged;
 
@@ -98,6 +105,7 @@ public sealed partial class TerminalSession : IAsyncDisposable
     public string? WorkingDirectory { get; private set; }
 
     private bool _directoryPending;
+    private bool _titlePending;
 
     private long _enteredAt;
 
@@ -155,6 +163,7 @@ public sealed partial class TerminalSession : IAsyncDisposable
         Check(Ghostty.TerminalSet(_terminal, Ghostty.TerminalOptUserdata, (void*)GCHandle.ToIntPtr(_self)));
         Check(Ghostty.TerminalSet(_terminal, Ghostty.TerminalOptWritePty, (delegate* unmanaged<nint, nint, byte*, nuint, void>)&OnEngineReply));
         Check(Ghostty.TerminalSet(_terminal, Ghostty.TerminalOptBell, (delegate* unmanaged<nint, nint, void>)&OnEngineBell));
+        Check(Ghostty.TerminalSet(_terminal, Ghostty.TerminalOptTitleChanged, (delegate* unmanaged<nint, nint, void>)&OnEngineTitle));
         Check(Ghostty.TerminalSet(_terminal, Ghostty.TerminalOptPwdChanged, (delegate* unmanaged<nint, nint, void>)&OnEngineDirectory));
         Check(Ghostty.TerminalSet(_terminal, Ghostty.TerminalOptClipboardWrite, (delegate* unmanaged<nint, nint, Ghostty.ClipboardWrite*, void>)&OnEngineClipboard));
         Check(Ghostty.TerminalSet(_terminal, Ghostty.TerminalOptDesktopNotification, (delegate* unmanaged<nint, nint, Ghostty.DesktopNotification*, void>)&OnEngineNotification));
@@ -228,7 +237,7 @@ public sealed partial class TerminalSession : IAsyncDisposable
         session._outgoing.Writer.TryWrite(new ReadOnlySpan<byte>(data, (int)length).ToArray());
     }
 
-    // These three also run inside the engine's write, so they only take note. Feed raises the events afterwards.
+    // These also run inside the engine's write, so they only take note. Feed raises the events afterwards.
     [UnmanagedCallersOnly]
     private static void OnEngineBell(nint terminal, nint userdata) =>
         ((TerminalSession)GCHandle.FromIntPtr(userdata).Target!)._bellPending = true;
@@ -236,6 +245,10 @@ public sealed partial class TerminalSession : IAsyncDisposable
     [UnmanagedCallersOnly]
     private static void OnEngineDirectory(nint terminal, nint userdata) =>
         ((TerminalSession)GCHandle.FromIntPtr(userdata).Target!)._directoryPending = true;
+
+    [UnmanagedCallersOnly]
+    private static void OnEngineTitle(nint terminal, nint userdata) =>
+        ((TerminalSession)GCHandle.FromIntPtr(userdata).Target!)._titlePending = true;
 
     [UnmanagedCallersOnly]
     private static unsafe void OnEngineNotification(nint terminal, nint userdata, Ghostty.DesktopNotification* notification)
@@ -366,6 +379,7 @@ public sealed partial class TerminalSession : IAsyncDisposable
         TerminalProgress? progress;
         string? copied;
         string? directory = null;
+        ToolActivity? activity = null;
         CommandFinished[]? finished = null;
         List<TriggerHit>? matched = null;
 
@@ -393,6 +407,19 @@ public sealed partial class TerminalSession : IAsyncDisposable
             if (again) (bell, note, copied, finished) = (false, null, null, null);
             if (progress is TerminalProgress latest) Progress = latest;
 
+            if (_titlePending)
+            {
+                _titlePending = false;
+                Ghostty.NativeString named = default;
+                if (Ghostty.TerminalGet(_terminal, Ghostty.TerminalDataTitle, &named) == Ghostty.Success)
+                {
+                    // The sign is at the front, so the rest of a long title is left alone.
+                    string start = named.Pointer is null ? string.Empty : Encoding.UTF8.GetString(named.Pointer, (int)Math.Min(named.Length, MaxTitleSignBytes));
+                    ToolActivity now = ToolTitle.Read(start);
+                    if (now != Activity) activity = Activity = now;
+                }
+            }
+
             if (_directoryPending)
             {
                 _directoryPending = false;
@@ -415,6 +442,7 @@ public sealed partial class TerminalSession : IAsyncDisposable
             foreach (TriggerHit hit in matched) Triggered?.Invoke(hit);
         }
         if (progress is TerminalProgress reported) ProgressChanged?.Invoke(reported);
+        if (activity is ToolActivity doing) ActivityChanged?.Invoke(doing);
         if (directory is not null) WorkingDirectoryChanged?.Invoke(directory);
         if (finished is not null)
         {
