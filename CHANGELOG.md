@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-27
+
 ### Added
 
 - A tab shows an icon while the program in it works, and another one when it waits for you or has finished. It knows Claude Code, Codex, Gemini CLI, Qwen Code and omp by their titles, and any program that uses the Program Status Protocol (OSC 7501). It works in WSL and over SSH too.
@@ -24,6 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Removed
 
+- Downloads for Linux, macOS and Android. Only Windows is released for now.
 - Everything for AI tools: the column beside the terminals, the MCP server and its settings.
 - Localtonet: signing in, devices and access keys.
 - The default sync server. Without a server of your own, a terminal can be shared on your own network only.
@@ -427,7 +430,8 @@ The first release: a terminal and SSH client for Windows, macOS, Linux, iOS and 
 - Localtonet devices in the sidebar, reached without opening a port.
 - An MCP server (`elio --mcp`) for AI tools, plugins, 20 languages, keyboard shortcuts that can be changed, and a layout for phones with an app lock.
 
-[Unreleased]: https://github.com/localtonet/elio/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/LeanFoundry/shellhouse/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/LeanFoundry/shellhouse/releases/tag/v1.0.0
 [0.5.1]: https://github.com/localtonet/elio/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/localtonet/elio/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/localtonet/elio/compare/v0.3.0...v0.4.0
