@@ -180,7 +180,7 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: native
           path: native/out
@@ -196,7 +196,7 @@ jobs:
           test -f "$engine" || { echo "::error::libghostty-vt was not built for ${{ matrix.rid }}"; exit 1; }
 
       # Only Windows and Android can show a Mac's screen so far. Without the file the build succeeds and lacks the menu entry.
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: ${{ startsWith(matrix.rid, 'win-') }}
         with:
           name: mac-helper
@@ -342,7 +342,7 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: native
           path: native/out
@@ -354,7 +354,7 @@ jobs:
           done
 
       # The same file as in the Windows builds: a Mac that is reached from both then keeps the one it has.
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: mac-helper
           path: build/mac-host
@@ -535,7 +535,7 @@ jobs:
       # For the scripts in build/ and the keys the programs were built to trust.
       - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: release-*
           path: dist
