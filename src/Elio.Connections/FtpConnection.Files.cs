@@ -346,7 +346,7 @@ public sealed partial class FtpConnection
     private protected override async Task CopyFileAsync(string from, string to, CancellationToken cancellation)
     {
         // Nobody else on this computer can look into such a folder.
-        DirectoryInfo folder = Directory.CreateTempSubdirectory("elio-");
+        DirectoryInfo folder = Directory.CreateTempSubdirectory("shellhouse-");
         try
         {
             string file = Path.Combine(folder.FullName, "copy");

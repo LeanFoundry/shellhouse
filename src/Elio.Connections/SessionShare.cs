@@ -1143,7 +1143,7 @@ public sealed class SharedSessionTransport : ITerminalTransport
 
                 byte[] greeting = new byte[ShareChannel.HostGreetingSize];
                 await stream.ReadExactlyAsync(greeting, timeout.Token).ConfigureAwait(false);
-                if (!ShareChannel.ReadHostGreeting(greeting, out byte[] hostNonce, out byte[] salt)) throw new IOException(L.T("{0}:{1} is not a shared Elio session.", host, port));
+                if (!ShareChannel.ReadHostGreeting(greeting, out byte[] hostNonce, out byte[] salt)) throw new IOException(L.T("{0}:{1} is not a shared Shellhouse session.", host, port));
 
                 greeted = true;
 
@@ -1155,7 +1155,7 @@ public sealed class SharedSessionTransport : ITerminalTransport
 
                 // Only someone with the password can seal this answer, so it also proves the host is the real one.
                 var (type, payload) = await channel.ReceiveAsync(timeout.Token).ConfigureAwait(false);
-                if (type != ShareFrame.Welcome || payload.Length < 5) throw new IOException(L.T("{0}:{1} is not a shared Elio session.", host, port));
+                if (type != ShareFrame.Welcome || payload.Length < 5) throw new IOException(L.T("{0}:{1} is not a shared Shellhouse session.", host, port));
 
                 var (columns, rows) = ShareChannel.ReadSize(payload.Span[1..]);
                 client.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.KeepAlive, true);

@@ -138,7 +138,7 @@ public partial class MainView
             await Task.Run(() => vault.SetPassword(password, elsewhere));
             await Dialogs.ShowMessageAsync(title, changing
                 ? L.T("The vault's password was changed.")
-                : L.T("The vault has a password now. Elio asks for it each time it starts."));
+                : L.T("The vault has a password now. Shellhouse asks for it each time it starts."));
         }
         catch (Exception ex) when (ex is VaultLockedException or IOException or UnauthorizedAccessException)
         {
@@ -155,7 +155,7 @@ public partial class MainView
         string title = L.T("Remove the vault's password");
         CredentialAnswer? answer = await Dialogs.AskCredentialsAsync(
             title,
-            L.T("Without a password of its own the vault's key is kept by the system again, and the vault opens by itself when Elio starts."),
+            L.T("Without a password of its own the vault's key is kept by the system again, and the vault opens by itself when Shellhouse starts."),
             [new CredentialField(L.T("Current vault password"), Secret: true)],
             offerRemember: false,
             remembered: false,
@@ -193,7 +193,7 @@ public partial class MainView
         string title = L.T("Start an empty vault");
         bool agreed = await Dialogs.ConfirmAsync(
             title,
-            L.T("Without its password the vault cannot be opened, and nobody can get the password back. An empty vault takes its place, and every saved password and key has to be entered again. The old vault's files stay in Elio's folder under another name, in case the password comes back to you."),
+            L.T("Without its password the vault cannot be opened, and nobody can get the password back. An empty vault takes its place, and every saved password and key has to be entered again. The old vault's files stay in Shellhouse's folder under another name, in case the password comes back to you."),
             title,
             danger: true);
         if (!agreed) return;

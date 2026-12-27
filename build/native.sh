@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds libghostty-vt for the platforms Elio ships on and leaves the libraries in native/out/<rid>.
+# Builds libghostty-vt for the platforms Shellhouse ships on and leaves the libraries in native/out/<rid>.
 # Run it after cloning, and again when the pinned versions below change.
 #
 # On Linux:             sh build/native.sh [rid...]

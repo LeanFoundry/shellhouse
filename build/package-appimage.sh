@@ -1,10 +1,10 @@
 #!/bin/sh
-# Wraps a published Linux build of Elio in an AppImage: one file that runs on most distributions without being
+# Wraps a published Linux build of Shellhouse in an AppImage: one file that runs on most distributions without being
 # installed, with the menu entry and the icon inside it.
 #
 #   sh build/package-appimage.sh <version> <rid> <publish-dir> <out-dir>
 #
-# <rid> is linux-x64 or linux-arm64, and <publish-dir> holds the single file "elio" that
+# <rid> is linux-x64 or linux-arm64, and <publish-dir> holds the single file "shellhouse" that
 # "dotnet publish src/Elio.Desktop -c Release -r <rid>" leaves. Runs on an x86_64 or aarch64 Linux, for either
 # <rid>: appimagetool for this computer packs the image, and the AppImage runtime for <rid> is put in front of it.
 #
@@ -70,40 +70,40 @@ APPIMAGETOOL=$WORK/squashfs-root/AppRun
 
 APPDIR=$WORK/Elio.AppDir
 mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/share/applications" "$APPDIR/usr/share/icons/hicolor/scalable/apps" \
-    "$APPDIR/usr/share/icons/hicolor/512x512/apps" "$APPDIR/usr/share/doc/elio"
+    "$APPDIR/usr/share/icons/hicolor/512x512/apps" "$APPDIR/usr/share/doc/shellhouse"
 
-install -m 755 "$PUBLISH/elio" "$APPDIR/usr/bin/elio"
-install -m 644 "$ROOT/web/Elio.Web/wwwroot/favicon.svg" "$APPDIR/usr/share/icons/hicolor/scalable/apps/elio.svg"
-install -m 644 "$ROOT/web/Elio.Web/wwwroot/img/icon-512.png" "$APPDIR/usr/share/icons/hicolor/512x512/apps/elio.png"
-install -m 644 "$ROOT/LICENSE" "$APPDIR/usr/share/doc/elio/LICENSE"
-install -m 644 "$ROOT/NOTICE" "$APPDIR/usr/share/doc/elio/NOTICE"
+install -m 755 "$PUBLISH/shellhouse" "$APPDIR/usr/bin/shellhouse"
+install -m 644 "$ROOT/docs/icon.svg" "$APPDIR/usr/share/icons/hicolor/scalable/apps/shellhouse.svg"
+install -m 644 "$ROOT/build/icon-512.png" "$APPDIR/usr/share/icons/hicolor/512x512/apps/shellhouse.png"
+install -m 644 "$ROOT/LICENSE" "$APPDIR/usr/share/doc/shellhouse/LICENSE"
+install -m 644 "$ROOT/NOTICE" "$APPDIR/usr/share/doc/shellhouse/NOTICE"
 
 # The same menu entry as the .deb's.
-cat > "$APPDIR/usr/share/applications/elio.desktop" <<EOF
+cat > "$APPDIR/usr/share/applications/shellhouse.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Elio
+Name=Shellhouse
 GenericName=Terminal and SSH client
 Comment=Terminal and SSH client
-Exec=elio
-Icon=elio
+Exec=shellhouse
+Icon=shellhouse
 Terminal=false
 Categories=System;TerminalEmulator;Network;
 Keywords=ssh;sftp;ftp;terminal;shell;
-StartupWMClass=elio
+StartupWMClass=shellhouse
 EOF
 
 # What an AppImage has at the top: the menu entry, its icon (a PNG, as .DirIcon too, which is the picture file
 # managers show for the file), and AppRun, which the runtime starts.
-cp "$APPDIR/usr/share/applications/elio.desktop" "$APPDIR/elio.desktop"
-cp "$APPDIR/usr/share/icons/hicolor/512x512/apps/elio.png" "$APPDIR/elio.png"
-cp "$APPDIR/elio.png" "$APPDIR/.DirIcon"
-ln -s usr/bin/elio "$APPDIR/AppRun"
+cp "$APPDIR/usr/share/applications/shellhouse.desktop" "$APPDIR/shellhouse.desktop"
+cp "$APPDIR/usr/share/icons/hicolor/512x512/apps/shellhouse.png" "$APPDIR/shellhouse.png"
+cp "$APPDIR/shellhouse.png" "$APPDIR/.DirIcon"
+ln -s usr/bin/shellhouse "$APPDIR/AppRun"
 
 # ARCH names the processor the image is for, which is not this computer's when linux-arm64 is packed on x86_64.
 # VERSION is written into the image's menu entry. No AppStream file is shipped, so none is looked for.
 # The image is made in the work folder and moved out only when it is whole.
-NAME=elio-$VERSION-$RID.AppImage
+NAME=shellhouse-$VERSION-$RID.AppImage
 ARCH=$ARCH VERSION=$VERSION "$APPIMAGETOOL" --no-appstream --runtime-file "$RUNTIME" "$APPDIR" "$WORK/$NAME"
 chmod 755 "$WORK/$NAME"
 mkdir -p "$OUT"

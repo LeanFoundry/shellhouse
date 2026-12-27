@@ -76,7 +76,7 @@ public static partial class OwnerPipe
         // The system makes this one for each user, and for that user alone.
         if (Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR") is { Length: > 0 } runtime && Directory.Exists(runtime)) return runtime;
 
-        string directory = "/tmp/elio-" + geteuid().ToString(CultureInfo.InvariantCulture);
+        string directory = "/tmp/shellhouse-" + geteuid().ToString(CultureInfo.InvariantCulture);
         Directory.CreateDirectory(directory, OwnerOnly);
 
         // Something of that name may have been there already, made by someone else. A link could lead anywhere.

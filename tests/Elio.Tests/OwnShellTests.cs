@@ -64,7 +64,7 @@ public sealed class OwnShellTests(WindowFixture app)
         if (AppServices.LocalShells.Count == 0) return;
 
         // Nothing is started: there is no such program.
-        var own = new HostEntry { Name = "my_shell " + Unique(), Kind = HostKind.Local, Address = "elio-no-such-program" };
+        var own = new HostEntry { Name = "my_shell " + Unique(), Kind = HostKind.Local, Address = "shellhouse-no-such-program" };
         var server = new HostEntry { Name = "not a shell", Kind = HostKind.Ssh, Address = "server-list.example.invalid", User = "nobody" };
         With([own, server], window =>
         {
@@ -127,7 +127,7 @@ public sealed class OwnShellTests(WindowFixture app)
     {
         if (AppServices.LocalShells.Count == 0) return;
 
-        var own = new HostEntry { Name = "tcc " + Unique(), Kind = HostKind.Local, Address = "elio-no-such-program", OnlyInMenu = true };
+        var own = new HostEntry { Name = "tcc " + Unique(), Kind = HostKind.Local, Address = "shellhouse-no-such-program", OnlyInMenu = true };
         With([own], window =>
         {
             // Not even a search finds it among the servers. The palette has everything that can be opened.
@@ -172,7 +172,7 @@ public sealed class OwnShellTests(WindowFixture app)
             Assert.True(window.Find<CheckBox>("shell-in-list", window.Dialogs).IsChecked);
             window.Find<ComboBox>("group", window.Dialogs);
             window.Type(window.Find<TextBox>("name", window.Dialogs), name);
-            window.Type(window.Find<TextBox>("address", window.Dialogs), "elio-no-such-program");
+            window.Type(window.Find<TextBox>("address", window.Dialogs), "shellhouse-no-such-program");
             Save(window);
 
             HostEntry added = AppServices.Library.Hosts.Single(h => h.Name == name);

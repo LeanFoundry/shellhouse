@@ -15,7 +15,7 @@ namespace Elio.Tests;
 [Collection(WindowCollection.Name)]
 public sealed class FtpWindowTests(WindowFixture app) : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("elio-ftp-").FullName;
+    private readonly string _folder = Directory.CreateTempSubdirectory("shellhouse-ftp-").FullName;
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 

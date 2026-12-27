@@ -73,19 +73,19 @@ public static class UpdateInstaller
     /// <exception cref="UpdateException">Nothing was installed, and the message says why.</exception>
     public static async Task InstallAsync(ReleaseInfo release, Version running, IProgress<double>? progress, CancellationToken cancellation)
     {
-        UpdateTarget target = UpdateTarget.Current ?? throw new UpdateException(L.T("Elio cannot update itself on this system."));
+        UpdateTarget target = UpdateTarget.Current ?? throw new UpdateException(L.T("Shellhouse cannot update itself on this system."));
         await InstallAsync(release, running, target, ProgramPath, progress, cancellation);
     }
 
     internal static async Task InstallAsync(ReleaseInfo release, Version running, UpdateTarget target, string? program, IProgress<double>? progress, CancellationToken cancellation)
     {
-        if (release.Tag is not { } tag || program is null) throw new UpdateException(L.T("Elio cannot update itself on this system."));
+        if (release.Tag is not { } tag || program is null) throw new UpdateException(L.T("Shellhouse cannot update itself on this system."));
 
         // What a release says about itself, and who says it. Nothing below is believed before this passes.
         byte[] manifestBytes = await FetchSmallAsync(new Uri($"{DownloadFolder}{tag}/{ManifestName}"), UpdateManifest.LargestManifest, cancellation);
         byte[] signature = await FetchSmallAsync(new Uri($"{DownloadFolder}{tag}/{ManifestName}.sig"), LargestSignature, cancellation);
         if (!UpdateSignature.Verify(manifestBytes, signature, Keys))
-            throw new UpdateException(L.T("The update is not signed by Elio's release key, so it was not installed."));
+            throw new UpdateException(L.T("The update is not signed by Shellhouse's release key, so it was not installed."));
         if (!UpdateManifest.TryParse(manifestBytes, out UpdateManifest? manifest))
             throw new UpdateException(L.T("The update's description is not valid."));
 
@@ -95,7 +95,7 @@ public static class UpdateInstaller
         if (!manifest.Files.TryGetValue(target.AssetName, out UpdateFile? file))
             throw new UpdateException(L.T("This release has no build for this system."));
 
-        string work = Directory.CreateTempSubdirectory("elio-update-").FullName;
+        string work = Directory.CreateTempSubdirectory("shellhouse-update-").FullName;
         try
         {
             string archive = Path.Combine(work, target.AssetName);
@@ -189,11 +189,11 @@ public static class UpdateInstaller
     // The application bundle, which holds the program three folders down: Elio.app/Contents/MacOS/elio.
     private static void PlaceMacApp(string archive, string program)
     {
-        string bundle = BundleOf(program) ?? throw new InvalidDataException(L.T("Elio is not running from an application bundle."));
+        string bundle = BundleOf(program) ?? throw new InvalidDataException(L.T("Shellhouse is not running from an application bundle."));
         string parent = Path.GetDirectoryName(bundle)!;
 
         // Unpacked beside the old one, on the same disk, so that moving it in is a rename.
-        string staging = Path.Combine(parent, ".elio-update-" + Guid.NewGuid().ToString("N")[..8]);
+        string staging = Path.Combine(parent, ".shellhouse-update-" + Guid.NewGuid().ToString("N")[..8]);
         Directory.CreateDirectory(staging);
         try
         {
@@ -298,7 +298,7 @@ public static class UpdateInstaller
 
         using var client = new HttpClient { Timeout = DownloadLimit };
         using var request = new HttpRequestMessage(HttpMethod.Get, address);
-        request.Headers.TryAddWithoutValidation("User-Agent", "Elio");
+        request.Headers.TryAddWithoutValidation("User-Agent", "Shellhouse");
 
         using HttpResponseMessage response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellation);
         response.EnsureSuccessStatusCode();

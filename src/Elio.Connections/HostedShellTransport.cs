@@ -14,7 +14,7 @@ public sealed record HostedShell(string Id, string CommandLine, bool Alive, int 
 public sealed class ShellGoneException() : IOException(L.T("The shell is no longer running."));
 
 /// <summary>The keeper could not be reached.</summary>
-public sealed class ShellHostUnavailableException() : IOException(L.T("Elio's background shell process is not running."));
+public sealed class ShellHostUnavailableException() : IOException(L.T("Shellhouse's background shell process is not running."));
 
 /// <summary>
 /// A local shell that lives in the keeper process (<see cref="ShellHost"/>) rather than in this window.
@@ -246,7 +246,7 @@ public sealed class HostedShellTransport : ITerminalTransport
             ShellError.Gone => new ShellGoneException(),
             ShellError.IdInUse => new IOException(L.T("A shell with this id is already running.")),
             ShellError.StartFailed when message.Length > 0 => new IOException(message),
-            _ => new IOException(L.T("Elio's background shell process refused the request.")),
+            _ => new IOException(L.T("Shellhouse's background shell process refused the request.")),
         };
     }
 
@@ -475,11 +475,11 @@ public sealed class HostedShellTransport : ITerminalTransport
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
-                throw new IOException(L.T("Elio's background shell process is not running."));
+                throw new IOException(L.T("Shellhouse's background shell process is not running."));
             }
             catch (ObjectDisposedException ex)
             {
-                throw new IOException(L.T("Elio's background shell process is not running."), ex);
+                throw new IOException(L.T("Shellhouse's background shell process is not running."), ex);
             }
         }
     }
@@ -587,7 +587,7 @@ internal static unsafe partial class DetachedProcess
                 while (waitpid(pid, out _, 0) < 0 && Marshal.GetLastPInvokeError() == Interrupted)
                 {
                 }
-            }) { IsBackground = true, Name = "Elio shell keeper wait" }.Start();
+            }) { IsBackground = true, Name = "Shellhouse shell keeper wait" }.Start();
             return true;
         }
         finally

@@ -6,7 +6,7 @@ namespace Elio.Tests;
 /// <summary>The commands that exist: read from a list or from the folders of $PATH, and asked about one word at a time.</summary>
 public sealed class CommandIndexTests : IDisposable
 {
-    private readonly string _folder = Path.Combine(Path.GetTempPath(), "elio-tests", "commands-" + Guid.NewGuid().ToString("N"));
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "shellhouse-tests", "commands-" + Guid.NewGuid().ToString("N"));
 
     public CommandIndexTests() => Directory.CreateDirectory(_folder);
 

@@ -230,7 +230,7 @@ public sealed class WindowTests(WindowFixture app)
         Assert.True(font.IsDropDownOpen);
         Assert.Equal(4, whenOpened);
         window.Settle();
-        Assert.Equal([L.T("{0} (comes with Elio)", "JetBrains Mono"), "Cascadia Mono", "Consolas", "Iosevka"], font.GetRealizedContainers().Select(c => ((ComboBoxItem)c).Content));
+        Assert.Equal([L.T("{0} (comes with Shellhouse)", "JetBrains Mono"), "Cascadia Mono", "Consolas", "Iosevka"], font.GetRealizedContainers().Select(c => ((ComboBoxItem)c).Content));
         Assert.Equal("Consolas", font.SelectedItem);
 
         window.Click(font.ContainerFromIndex(3)!);

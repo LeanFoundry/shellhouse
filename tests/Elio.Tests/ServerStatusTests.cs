@@ -1221,7 +1221,7 @@ public sealed class SshdServerStatusTests : TempDataDirectoryTest
 
         // The shell, uname, cat twice, uptime, head, grep and df: all of them, should the command ever be reworded.
         Assert.Equal(8, command.Split("busybox ").Length - 1);
-        string withoutTheFiles = command.Replace("/proc/loadavg", "/proc/elio-no-such-file", StringComparison.Ordinal).Replace("/proc/uptime", "/proc/elio-no-such-file", StringComparison.Ordinal);
+        string withoutTheFiles = command.Replace("/proc/loadavg", "/proc/shellhouse-no-such-file", StringComparison.Ordinal).Replace("/proc/uptime", "/proc/shellhouse-no-such-file", StringComparison.Ordinal);
 
         ServerStatus? asItIs = await Task.Run(() => shell.ReadStatusAsync(CancellationToken.None)).WaitAsync(Patience);
         ServerStatus? busyBox = ServerStatus.Parse(await Task.Run(() => shell.AnswerOfAsync(command, ServerStatus.LongestAnswer, CancellationToken.None)).WaitAsync(Patience));
@@ -1306,7 +1306,7 @@ public sealed class SshdServerStatusTests : TempDataDirectoryTest
         SshdTarget target = SshdTarget.FromEnvironment()!;
         await using SshTransport shell = await SshTransport.ConnectAsync([target.Endpoint()], 80, 24, (_, _) => true, null, CancellationToken.None).WaitAsync(Patience);
 
-        string? answer = await Task.Run(() => shell.AnswerOfAsync("elio-no-such-command --at-all", ServerStatus.LongestAnswer, CancellationToken.None)).WaitAsync(Patience);
+        string? answer = await Task.Run(() => shell.AnswerOfAsync("shellhouse-no-such-command --at-all", ServerStatus.LongestAnswer, CancellationToken.None)).WaitAsync(Patience);
 
         // The shell's complaint went to the error stream, which is not looked at, and what is left reads as nothing.
         Assert.Equal(string.Empty, answer);

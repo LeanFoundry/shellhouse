@@ -39,7 +39,7 @@ public sealed partial class FtpConnection
         }
 
         entries = FtpListing.Read(await ReadOldListAsync(line, cancellation).ConfigureAwait(false), path, DateTime.UtcNow)
-            ?? throw new FtpException(L.T("The server lists the folder in a way that Elio cannot read."));
+            ?? throw new FtpException(L.T("The server lists the folder in a way that Shellhouse cannot read."));
         entries = await SetClockAsync(line, entries, cancellation).ConfigureAwait(false);
         return await FollowLinksAsync(line, entries, cancellation).ConfigureAwait(false);
     }
@@ -83,7 +83,7 @@ public sealed partial class FtpConnection
             int read;
             while ((read = await data.ReadAsync(buffer).ConfigureAwait(false)) > 0)
             {
-                if (all.Length + read > LongestList) throw new FtpException(L.T("The server lists the folder in a way that Elio cannot read."));
+                if (all.Length + read > LongestList) throw new FtpException(L.T("The server lists the folder in a way that Shellhouse cannot read."));
                 all.Write(buffer, 0, read);
             }
         }, cancellation).ConfigureAwait(false);

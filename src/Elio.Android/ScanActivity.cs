@@ -31,7 +31,7 @@ namespace Elio.Android;
 public class ScanActivity : Activity, ISurfaceHolderCallback, Camera.IPreviewCallback
 {
     /// <summary>The name the text that was read is returned under.</summary>
-    public const string ResultText = "sh.elio.app.scan.text";
+    public const string ResultText = "io.github.leanfoundry.shellhouse.scan.text";
 
     private const int PermissionRequest = 1;
 
@@ -50,7 +50,7 @@ public class ScanActivity : Activity, ISurfaceHolderCallback, Camera.IPreviewCal
 
         var hint = new TextView(this)
         {
-            Text = L.T("Point the camera at the QR code Elio shows on your other device."),
+            Text = L.T("Point the camera at the QR code Shellhouse shows on your other device."),
             Gravity = GravityFlags.Center,
         };
         hint.SetTextColor(Color.White);
@@ -78,7 +78,7 @@ public class ScanActivity : Activity, ISurfaceHolderCallback, Camera.IPreviewCal
             return;
         }
 
-        Toast.MakeText(this, L.T("Elio needs the camera to read the code. You can type the code instead."), ToastLength.Long)?.Show();
+        Toast.MakeText(this, L.T("Shellhouse needs the camera to read the code. You can type the code instead."), ToastLength.Long)?.Show();
         SetResult(Result.Canceled);
         Finish();
     }

@@ -274,14 +274,14 @@ public sealed class RemoteEdit : IDisposable
         string name = Guid.NewGuid().ToString("N");
         if (OperatingSystem.IsWindows())
         {
-            string temporary = Path.Combine(Path.GetTempPath(), "Elio", "edit", name);
+            string temporary = Path.Combine(Path.GetTempPath(), "Shellhouse", "edit", name);
             Directory.CreateDirectory(temporary);
             return temporary;
         }
 
         const UnixFileMode OwnerOnly = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
         string app = Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR") is { Length: > 0 } runtime && Directory.Exists(runtime)
-            ? Path.Combine(runtime, "elio")
+            ? Path.Combine(runtime, "shellhouse")
             : ElioPaths.DataDirectory;
         string folder = Path.Combine(app, "edit", name);
         Directory.CreateDirectory(folder, OwnerOnly);

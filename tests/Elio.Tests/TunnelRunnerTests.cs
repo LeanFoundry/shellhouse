@@ -195,7 +195,7 @@ public sealed class TunnelRunnerTests
     private static readonly PortForward Proxy = PortForward.TryParse("D 1080")!;
 
     private static HostEntry Server(string name = "build", bool reconnect = true) =>
-        new() { Name = name, Address = name + ".example", User = "elio", AutoReconnect = reconnect, Forwards = [Web, Database, Proxy] };
+        new() { Name = name, Address = name + ".example", User = "shellhouse", AutoReconnect = reconnect, Forwards = [Web, Database, Proxy] };
 
     private static async Task Until(Func<bool> condition, string what)
     {
@@ -842,7 +842,7 @@ public sealed class TunnelRunnerTests
     {
         var world = new World();
         HostEntry server = Server();
-        var edited = new HostEntry { Id = server.Id, Name = "renamed", Address = "elsewhere.example", User = "elio", Forwards = [Web, Database] };
+        var edited = new HostEntry { Id = server.Id, Name = "renamed", Address = "elsewhere.example", User = "shellhouse", Forwards = [Web, Database] };
         world.Runner.Start(server, [Web]);
         await UntilState(world, server, Web, TunnelState.Listening);
 

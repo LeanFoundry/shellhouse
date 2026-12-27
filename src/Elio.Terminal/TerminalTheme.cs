@@ -6,7 +6,7 @@ namespace Elio.Terminal;
 public sealed record TerminalTheme(string Name, uint Foreground, uint Background, uint Cursor, uint SelectionBackground, uint[] Ansi)
 {
     public static TerminalTheme Default { get; } = new(
-        "Elio",
+        "Shellhouse",
         0xD6DCE5, 0x0F1216, 0x7AA2F7, 0x2B3A55,
         [
             0x1C2128, 0xF7768E, 0x9ECE6A, 0xE0AF68, 0x7AA2F7, 0xBB9AF7, 0x7DCFFF, 0xC0CAD8,
@@ -38,7 +38,7 @@ public sealed record TerminalTheme(string Name, uint Foreground, uint Background
                 0x002B36, 0xCB4B16, 0x586E75, 0x657B83, 0x839496, 0x6C71C4, 0x93A1A1, 0xFDF6E3,
             ]),
         new(
-            "Elio Light",
+            "Shellhouse Light",
             0x24292F, 0xFFFFFF, 0x2F6FEB, 0xCFE0FF,
             [
                 0x24292F, 0xCF222E, 0x116329, 0x9A6700, 0x0969DA, 0x8250DF, 0x1B7C83, 0x6E7781,

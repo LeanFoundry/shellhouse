@@ -515,7 +515,7 @@ internal static class LanguageCheck
             catch (JsonException ex)
             {
                 // The app would start without this language and show English. A release must not go out like that.
-                throw new InvalidDataException($"{name} is damaged, so Elio would show none of its texts: {ex.Message}", ex);
+                throw new InvalidDataException($"{name} is damaged, so Shellhouse would show none of its texts: {ex.Message}", ex);
             }
         }
 

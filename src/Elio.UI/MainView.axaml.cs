@@ -364,7 +364,7 @@ public partial class MainView : UserControl
 
         bool yes = await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => OpenViews.AskAsync(view => view.Dialogs.ConfirmAsync(
             L.T("Run a command to connect?"),
-            L.T("This server connects through a command that runs on this computer, with your rights:\n\n{0}\n\nRun it? Elio remembers the answer for this command.", command),
+            L.T("This server connects through a command that runs on this computer, with your rights:\n\n{0}\n\nRun it? Shellhouse remembers the answer for this command.", command),
             L.T("Run it"))));
         cancellation.ThrowIfCancellationRequested();
         if (yes && vault.IsAvailable) vault.SetLocal(name, DateTime.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
@@ -375,7 +375,7 @@ public partial class MainView : UserControl
     private static async Task<string?> AskBitwardenPasswordAsync(CancellationToken cancellation)
     {
         SecretAnswer? answer = await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => OpenViews.AskAsync(view =>
-            view.Dialogs.AskSecretAsync("Bitwarden", L.T("Bitwarden is locked. Its master password unlocks it for as long as Elio runs; it is given to the bw tool and not kept."), offerRemember: false)));
+            view.Dialogs.AskSecretAsync("Bitwarden", L.T("Bitwarden is locked. Its master password unlocks it for as long as Shellhouse runs; it is given to the bw tool and not kept."), offerRemember: false)));
         return answer?.Secret;
     }
 
@@ -599,7 +599,7 @@ public partial class MainView : UserControl
         {
             items.Add(new(L.T("New window"), L.T("App"), () => Run("new-window")));
             items.Add(new(L.T("Full screen on / off"), L.T("App"), () => Run("fullscreen")));
-            items.Add(new(L.T("Open Elio's data folder"), ElioPaths.DataDirectory, () => _ = DialogHost.OpenDataFolderAsync(this)));
+            items.Add(new(L.T("Open Shellhouse's data folder"), ElioPaths.DataDirectory, () => _ = DialogHost.OpenDataFolderAsync(this)));
         }
 
         if (!AppServices.MobileLayout) items.Add(new(L.T("Check for updates"), L.T("App"), () => _ = UpdateCheck.CheckNowAsync(Workspace)));

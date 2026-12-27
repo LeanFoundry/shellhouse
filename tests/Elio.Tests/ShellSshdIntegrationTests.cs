@@ -43,7 +43,7 @@ public sealed class ShellSshdIntegrationTests : TempDataDirectoryTest
     {
         using ShellConnection login = await ConnectAsync(null);
         string home = (await login.OpenAsync(CancellationToken.None).WaitAsync(Patience)).StartPath;
-        string folder = RemotePath.Combine(home, "elio-shell-" + Guid.NewGuid().ToString("N"));
+        string folder = RemotePath.Combine(home, "shellhouse-shell-" + Guid.NewGuid().ToString("N"));
         await files.CreateDirectoryAsync(folder, CancellationToken.None).WaitAsync(Patience);
         try
         {
@@ -613,7 +613,7 @@ public sealed class ShellSshdIntegrationTests : TempDataDirectoryTest
         await Assert.ThrowsAsync<IOException>(() => files.ListAsync("/root", CancellationToken.None).WaitAsync(Patience));
 
         // This user may not read the folder an upload is first kept in, and does not have to.
-        string path = "/tmp/elio-shell-" + Guid.NewGuid().ToString("N");
+        string path = "/tmp/shellhouse-shell-" + Guid.NewGuid().ToString("N");
         await files.WriteAsync(path, "x"u8.ToArray(), CancellationToken.None).WaitAsync(Patience);
         Assert.Equal("nobody\n", await OutsideAsync($"ls -l {PosixQuote.Single(path)} | awk '{{print $3}}'"));
         await files.DeleteAsync(path, false, CancellationToken.None).WaitAsync(Patience);

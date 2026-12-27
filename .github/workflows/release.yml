@@ -1,4 +1,4 @@
-# Builds Elio for Windows, Linux, macOS and Android, publishes a GitHub release, and sends the iOS app to TestFlight.
+# Builds Shellhouse for Windows, Linux, macOS and Android, publishes a GitHub release, and sends the iOS app to TestFlight.
 #
 # Push a tag such as v1.2.3 to release. A tag with a hyphen (v1.2.3-beta.1) is published as a pre-release.
 # Running the workflow by hand builds everything and keeps the files as workflow artifacts, without a release.
@@ -12,7 +12,7 @@
 # The Windows and Android builds carry a helper that shows a Mac's screen. It is built on a Mac first (the "mac-helper" job) and
 # signed with the macOS certificate below. What a user allows it on their Mac stays allowed from one release to the
 # next only with that certificate; signed ad hoc, macOS asks again after every update. So without the certificate
-# the release of localtonet/elio stops.
+# the release of LeanFoundry/shellhouse stops.
 #
 # The Android package is signed with the release key when these repository secrets exist, and with a
 # throwaway debug key otherwise (such a package installs, but cannot be updated by a later build):
@@ -21,12 +21,12 @@
 # The iOS app is built, signed and uploaded to TestFlight only when all of these repository secrets exist. Without
 # them the "ios" job is skipped with a warning, and the rest of the release goes out as before:
 #   IOS_CERTIFICATE_BASE64 (an "Apple Distribution" certificate with its private key, as .p12), IOS_CERTIFICATE_PASSWORD,
-#   IOS_PROVISIONING_PROFILE_BASE64 (an App Store provisioning profile for sh.elio.app, the .mobileprovision file),
+#   IOS_PROVISIONING_PROFILE_BASE64 (an App Store provisioning profile for io.github.leanfoundry.shellhouse, the .mobileprovision file),
 #   APP_STORE_CONNECT_KEY_ID, APP_STORE_CONNECT_ISSUER_ID, and APP_STORE_CONNECT_KEY (the contents of the
 #   AuthKey_<key id>.p8 file of an App Store Connect API key, with the App Manager role)
 # A tag sends the build to TestFlight; a run by hand only builds and signs it and keeps the .ipa as a workflow artifact.
 #
-# What lets copies of Elio update themselves is a signed manifest (update.json) of the release. It is signed with the
+# What lets copies of Shellhouse update themselves is a signed manifest (update.json) of the release. It is signed with the
 # private key in the repository secret UPDATE_SIGNING_KEY, whose public half is in src/Elio.Core/update-keys.txt and so
 # in every build. Without the secret the release has no manifest, and copies only announce it. To make the key, run
 # build/update-key.sh.
@@ -51,7 +51,7 @@ env:
   RAW_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || inputs.version }}
 
 jobs:
-  # Every text Elio shows is written in the code in English, and src/Elio.Core/Languages has it in each of the other
+  # Every text Shellhouse shows is written in the code in English, and src/Elio.Core/Languages has it in each of the other
   # languages. A pull request may add a text without translating it, so until here nothing has looked whether a
   # language file lacks one, and such a text would go out in English. The check is a test that runs only when
   # ELIO_CHECK_LANGUAGES is set (tests/Elio.Tests/LanguageFilesTests.cs). The jobs that start the builds wait for this
@@ -104,7 +104,7 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
-  # Elio's screen helper for a Mac, which the Windows builds carry and send to the Mac over SSH. It is not installed
+  # Shellhouse's screen helper for a Mac, which the Windows builds carry and send to the Mac over SSH. It is not installed
   # from a download, so it needs a signature but no notarization.
   #
   # This job and the "macos" one below run on a Mac with an Intel processor, because GitHub is short of Macs with
@@ -127,24 +127,24 @@ jobs:
         run: |
           if [ -z "$CERTIFICATE_BASE64" ] || [ -z "$SIGN_IDENTITY" ]; then
             # An ad hoc signature changes with every build, and users would have to allow the helper again after
-            # every update. Elio's own releases must not go out like that; a fork without a certificate still builds.
-            if [ "$GITHUB_REPOSITORY" = "localtonet/elio" ]; then
+            # every update. Shellhouse's own releases must not go out like that; a fork without a certificate still builds.
+            if [ "$GITHUB_REPOSITORY" = "LeanFoundry/shellhouse" ]; then
               echo "::error::MACOS_CERTIFICATE_BASE64 and MACOS_SIGN_IDENTITY are needed to sign the helper for a Mac."
               exit 1
             fi
             echo "::warning::No Developer ID certificate is configured, so the helper is signed ad hoc."
             exit 0
           fi
-          keychain=$RUNNER_TEMP/elio.keychain-db
+          keychain=$RUNNER_TEMP/shellhouse.keychain-db
           password=$(uuidgen)
-          echo "$CERTIFICATE_BASE64" | base64 -d > "$RUNNER_TEMP/elio.p12"
+          echo "$CERTIFICATE_BASE64" | base64 -d > "$RUNNER_TEMP/shellhouse.p12"
           security create-keychain -p "$password" "$keychain"
           security set-keychain-settings -lut 3600 "$keychain"
           security unlock-keychain -p "$password" "$keychain"
-          security import "$RUNNER_TEMP/elio.p12" -P "$CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
+          security import "$RUNNER_TEMP/shellhouse.p12" -P "$CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
           security set-key-partition-list -S apple-tool:,apple: -k "$password" "$keychain" > /dev/null
           security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
-          rm "$RUNNER_TEMP/elio.p12"
+          rm "$RUNNER_TEMP/shellhouse.p12"
 
       - name: Build
         env:
@@ -154,7 +154,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: mac-helper
-          path: mac-host/elio-desktop-host.zip
+          path: mac-host/shellhouse-desktop-host.zip
           if-no-files-found: error
           retention-days: 3
 
@@ -211,26 +211,26 @@ jobs:
 
       - name: Check the helper for a Mac is there
         if: ${{ startsWith(matrix.rid, 'win-') }}
-        run: test -f build/mac-host/elio-desktop-host.zip || { echo "::error::the helper for a Mac is missing"; exit 1; }
+        run: test -f build/mac-host/shellhouse-desktop-host.zip || { echo "::error::the helper for a Mac is missing"; exit 1; }
 
       - name: Publish
         run: dotnet publish src/Elio.Desktop -c Release -r ${{ matrix.rid }} -p:Version="${RAW_VERSION#v}" -o publish
 
-      # The Windows zips hold elio-<version>-<rid>/elio.exe, which the in-app updater and the package managers look for.
+      # The Windows zips hold shellhouse-<version>-<rid>/shellhouse.exe, which the in-app updater and the package managers look for.
       - name: Package
         run: |
           version=${RAW_VERSION#v}
-          name=elio-$version-${{ matrix.rid }}
+          name=shellhouse-$version-${{ matrix.rid }}
           mkdir "$name" dist
           cp LICENSE NOTICE "$name/"
           case "${{ matrix.rid }}" in
             win-*)
-              cp publish/elio.exe "$name/"
+              cp publish/shellhouse.exe "$name/"
               7z a -tzip "dist/$name.zip" "$name" > /dev/null
               ;;
             *)
-              cp publish/elio "$name/"
-              chmod +x "$name/elio"
+              cp publish/shellhouse "$name/"
+              chmod +x "$name/shellhouse"
               tar -czf "dist/$name.tar.gz" "$name"
               sh build/package-deb.sh "$version" ${{ matrix.rid }} publish dist
               ;;
@@ -238,7 +238,7 @@ jobs:
           ls -l dist
 
       # Kept apart so that trouble with appimagetool costs the AppImage, not the tar.gz and the .deb. An AppImage does
-      # not update itself: like the .deb, it is not in update.json, and Elio started from one only announces a release.
+      # not update itself: like the .deb, it is not in update.json, and Shellhouse started from one only announces a release.
       - name: AppImage
         if: ${{ startsWith(matrix.rid, 'linux-') }}
         continue-on-error: true
@@ -288,16 +288,16 @@ jobs:
             echo "::warning::No Developer ID certificate is configured, so the app is signed ad hoc."
             exit 0
           fi
-          keychain=$RUNNER_TEMP/elio.keychain-db
+          keychain=$RUNNER_TEMP/shellhouse.keychain-db
           password=$(uuidgen)
-          echo "$CERTIFICATE_BASE64" | base64 -d > "$RUNNER_TEMP/elio.p12"
+          echo "$CERTIFICATE_BASE64" | base64 -d > "$RUNNER_TEMP/shellhouse.p12"
           security create-keychain -p "$password" "$keychain"
           security set-keychain-settings -lut 3600 "$keychain"
           security unlock-keychain -p "$password" "$keychain"
-          security import "$RUNNER_TEMP/elio.p12" -P "$CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
+          security import "$RUNNER_TEMP/shellhouse.p12" -P "$CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
           security set-key-partition-list -S apple-tool:,apple: -k "$password" "$keychain" > /dev/null
           security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
-          rm "$RUNNER_TEMP/elio.p12"
+          rm "$RUNNER_TEMP/shellhouse.p12"
 
       - name: Package
         env:
@@ -355,7 +355,7 @@ jobs:
           path: build/mac-host
 
       - name: Check the helper for a Mac is there
-        run: test -f build/mac-host/elio-desktop-host.zip || { echo "::error::the helper for a Mac is missing"; exit 1; }
+        run: test -f build/mac-host/shellhouse-desktop-host.zip || { echo "::error::the helper for a Mac is missing"; exit 1; }
 
       - run: dotnet workload install android
 
@@ -369,8 +369,8 @@ jobs:
           version=${RAW_VERSION#v}
           signing=()
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/elio.keystore"
-            signing=(-p:AndroidKeyStore=true "-p:AndroidSigningKeyStore=$RUNNER_TEMP/elio.keystore"
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/shellhouse.keystore"
+            signing=(-p:AndroidKeyStore=true "-p:AndroidSigningKeyStore=$RUNNER_TEMP/shellhouse.keystore"
                      "-p:AndroidSigningKeyAlias=$KEY_ALIAS" -p:AndroidSigningStorePass=env:KEYSTORE_PASSWORD
                      -p:AndroidSigningKeyPass=env:KEY_PASSWORD)
           else
@@ -379,7 +379,7 @@ jobs:
           dotnet publish src/Elio.Android -c Release -p:Version="$version" -p:ApplicationDisplayVersion="$version" \
             -p:ApplicationVersion="$GITHUB_RUN_NUMBER" "${signing[@]}" -o publish
           mkdir dist
-          cp publish/*-Signed.apk "dist/elio-$version-android.apk"
+          cp publish/*-Signed.apk "dist/shellhouse-$version-android.apk"
           ls -l dist
 
       - uses: actions/upload-artifact@v4
@@ -457,28 +457,28 @@ jobs:
           CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
           PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
         run: |
-          keychain=$RUNNER_TEMP/elio-ios.keychain-db
+          keychain=$RUNNER_TEMP/shellhouse-ios.keychain-db
           password=$(uuidgen)
-          echo "$CERTIFICATE_BASE64" | base64 -d > "$RUNNER_TEMP/elio-ios.p12"
+          echo "$CERTIFICATE_BASE64" | base64 -d > "$RUNNER_TEMP/shellhouse-ios.p12"
           security create-keychain -p "$password" "$keychain"
           security set-keychain-settings -lut 3600 "$keychain"
           security unlock-keychain -p "$password" "$keychain"
-          security import "$RUNNER_TEMP/elio-ios.p12" -P "$CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
+          security import "$RUNNER_TEMP/shellhouse-ios.p12" -P "$CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
           security set-key-partition-list -S apple-tool:,apple: -k "$password" "$keychain" > /dev/null
           security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
-          rm "$RUNNER_TEMP/elio-ios.p12"
+          rm "$RUNNER_TEMP/shellhouse-ios.p12"
 
           identity=$(security find-identity -v -p codesigning "$keychain" | grep -o -E '"(Apple|iPhone) Distribution: [^"]+"' | head -1 | tr -d '"')
           [ -n "$identity" ] || { echo "::error::IOS_CERTIFICATE_BASE64 holds no Apple Distribution certificate with its private key."; exit 1; }
           echo "SIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
 
           # The build finds the profile by its UUID, in the folders Xcode keeps profiles in.
-          echo "$PROFILE_BASE64" | base64 -d > "$RUNNER_TEMP/elio.mobileprovision"
-          security cms -D -i "$RUNNER_TEMP/elio.mobileprovision" > "$RUNNER_TEMP/elio-profile.plist"
-          uuid=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/elio-profile.plist")
+          echo "$PROFILE_BASE64" | base64 -d > "$RUNNER_TEMP/shellhouse.mobileprovision"
+          security cms -D -i "$RUNNER_TEMP/shellhouse.mobileprovision" > "$RUNNER_TEMP/shellhouse-profile.plist"
+          uuid=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/shellhouse-profile.plist")
           for folder in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
             mkdir -p "$folder"
-            cp "$RUNNER_TEMP/elio.mobileprovision" "$folder/$uuid.mobileprovision"
+            cp "$RUNNER_TEMP/shellhouse.mobileprovision" "$folder/$uuid.mobileprovision"
           done
           echo "PROFILE_UUID=$uuid" >> "$GITHUB_ENV"
 
@@ -494,7 +494,7 @@ jobs:
           ipa=$(find publish src/Elio.iOS/bin -name '*.ipa' 2> /dev/null | head -1 || true)
           [ -n "$ipa" ] || { echo "::error::The build left no .ipa."; exit 1; }
           mkdir dist
-          cp "$ipa" "dist/elio-$version-ios.ipa"
+          cp "$ipa" "dist/shellhouse-$version-ios.ipa"
           ls -l dist
 
       # altool finds the API key by its id, in a file named the way App Store Connect named it, in this folder.
@@ -542,21 +542,21 @@ jobs:
         working-directory: dist
         run: |
           version=${GITHUB_REF_NAME#v}
-          for file in elio-"$version"-*; do
-            mv "$file" "elio-${file#elio-"$version"-}"
+          for file in shellhouse-"$version"-*; do
+            mv "$file" "shellhouse-${file#shellhouse-"$version"-}"
           done
           ls -l
 
-      # What a copy of Elio installs itself from: update.json lists the version and the SHA-256 of each file, and
+      # What a copy of Shellhouse installs itself from: update.json lists the version and the SHA-256 of each file, and
       # update.json.sig signs it with the key in UPDATE_SIGNING_KEY. Without the secret the release is still
-      # published, and copies of Elio only announce it. A pre-release is never offered for installing.
+      # published, and copies of Shellhouse only announce it. A pre-release is never offered for installing.
       - name: Signed update manifest
         if: ${{ !contains(github.ref_name, '-') }}
         env:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
         run: |
           if [ -z "$UPDATE_SIGNING_KEY" ]; then
-            echo "::warning::No UPDATE_SIGNING_KEY is configured, so this release has no signed manifest and copies of Elio will only announce it."
+            echo "::warning::No UPDATE_SIGNING_KEY is configured, so this release has no signed manifest and copies of Shellhouse will only announce it."
             exit 0
           fi
           key=$RUNNER_TEMP/update.key
@@ -577,7 +577,7 @@ jobs:
           flags=()
           case "$GITHUB_REF_NAME" in *-*) flags+=(--prerelease) ;; esac
           gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "Elio ${GITHUB_REF_NAME#v}" --generate-notes "${flags[@]}"
+            --title "Shellhouse ${GITHUB_REF_NAME#v}" --generate-notes "${flags[@]}"
 
   # Puts the release into the package managers: a Homebrew tap (localtonet/homebrew-tap) and a Scoop bucket
   # (localtonet/scoop-bucket). Each is skipped with a warning while its secret is missing, and a pre-release is
@@ -598,7 +598,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir dist
-          for name in elio-win-x64.zip elio-win-arm64.zip elio-osx-arm64.zip elio-osx-x64.zip; do
+          for name in shellhouse-win-x64.zip shellhouse-win-arm64.zip shellhouse-osx-arm64.zip shellhouse-osx-x64.zip; do
             gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern "$name" --dir dist || true
           done
           ls -l dist
@@ -630,7 +630,7 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A
-            git diff --cached --quiet || { git commit -m "elio ${GITHUB_REF_NAME#v}"; git push; }
+            git diff --cached --quiet || { git commit -m "shellhouse ${GITHUB_REF_NAME#v}"; git push; }
             cd "$GITHUB_WORKSPACE"
           }
           push localtonet/homebrew-tap manifests/homebrew homebrew-tap

@@ -32,7 +32,7 @@ internal sealed class SshdForwardingFactAttribute : FactAttribute
 /// </summary>
 public sealed class SshdTunnelTests : TempDataDirectoryTest
 {
-    private const string Greeting = "elio tunnel test";
+    private const string Greeting = "shellhouse tunnel test";
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(60);
     private static readonly HostKeyPolicy AnyKey = (_, _) => true;
 

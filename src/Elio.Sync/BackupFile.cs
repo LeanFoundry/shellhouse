@@ -17,7 +17,10 @@ namespace Elio.Sync;
 /// </remarks>
 public static class BackupFile
 {
-    public const string Extension = ".elio-backup";
+    public const string Extension = ".shellhouse-backup";
+
+    /// <summary>The ending the same files have when Elio wrote them. They are read just as well.</summary>
+    public const string ElioExtension = ".elio-backup";
 
     /// <summary>The same as a sync password has to be, for the same reason: the file may end up anywhere.</summary>
     public const int MinPasswordLength = 10;
@@ -56,7 +59,7 @@ public static class BackupFile
         }
 
         if (envelope is not { Format: FormatName, Keyring: not null, Data: not null }) throw NotABackup();
-        if (envelope.Version > Version) throw new InvalidDataException(L.T("This backup was made by a newer version of Elio. Update Elio to restore it."));
+        if (envelope.Version > Version) throw new InvalidDataException(L.T("This backup was made by a newer version of Shellhouse. Update Shellhouse to restore it."));
 
         try
         {
@@ -71,7 +74,7 @@ public static class BackupFile
         }
     }
 
-    private static InvalidDataException NotABackup() => new(L.T("That file is not a backup made by Elio, or it is damaged."));
+    private static InvalidDataException NotABackup() => new(L.T("That file is not a backup made by Shellhouse, or it is damaged."));
 
     /// <summary>
     /// What a device holds once a backup has been put back: everything it has now, and everything the backup has.

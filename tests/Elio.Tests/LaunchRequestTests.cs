@@ -146,8 +146,8 @@ public sealed class LaunchRequestTests
     }
 
     [Theory]
-    [InlineData("elio://connect/web%20server%201", LaunchKind.Connect, "web server 1")]
-    [InlineData("elio://workspace/Morning%20checks", LaunchKind.Workspace, "Morning checks")]
+    [InlineData("shellhouse://connect/web%20server%201", LaunchKind.Connect, "web server 1")]
+    [InlineData("shellhouse://workspace/Morning%20checks", LaunchKind.Workspace, "Morning checks")]
     public void ElioLinks_NameAServerOrAWorkspace(string link, LaunchKind kind, string name)
     {
         LaunchRequest request = Parse(link);
@@ -160,15 +160,15 @@ public sealed class LaunchRequestTests
     [Fact]
     public void OtherElioLinks_GoOnAsTheyCame()
     {
-        LaunchRequest request = LaunchRequest.FromLinkText("elio://sync/ABCDE-FGHIJ?s=https%3A%2F%2Fsync.example.com");
+        LaunchRequest request = LaunchRequest.FromLinkText("shellhouse://sync/ABCDE-FGHIJ?s=https%3A%2F%2Fsync.example.com");
 
         Assert.Equal(LaunchKind.Link, request.Kind);
-        Assert.Equal("elio://sync/ABCDE-FGHIJ?s=https%3A%2F%2Fsync.example.com", request.Link);
+        Assert.Equal("shellhouse://sync/ABCDE-FGHIJ?s=https%3A%2F%2Fsync.example.com", request.Link);
     }
 
     [Fact]
     public void ElioLink_WithAControlCharacterInTheName_IsInvalid() =>
-        Assert.Equal(LaunchKind.Invalid, Parse("elio://connect/web%0Aserver").Kind);
+        Assert.Equal(LaunchKind.Invalid, Parse("shellhouse://connect/web%0Aserver").Kind);
 
     [Theory]
     [InlineData("ssh", "deploy@web-1:2222")]
@@ -176,9 +176,9 @@ public sealed class LaunchRequestTests
     [InlineData("ssh://deploy@web-1:2222")]
     [InlineData("connect", "web server 1")]
     [InlineData("workspace", "Morning checks")]
-    [InlineData("elio://connect/web%20server")]
-    [InlineData("elio://workspace/Morning")]
-    [InlineData("elio://sync/ABCDE-FGHIJ")]
+    [InlineData("shellhouse://connect/web%20server")]
+    [InlineData("shellhouse://workspace/Morning")]
+    [InlineData("shellhouse://sync/ABCDE-FGHIJ")]
     public void ToArguments_IsReadBackAsTheSameRequest(params string[] args)
     {
         LaunchRequest request = Parse(args);

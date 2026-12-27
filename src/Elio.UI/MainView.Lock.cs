@@ -51,7 +51,7 @@ public partial class MainView
             Spacing = 16,
             Children =
             {
-                new TextBlock { Text = L.T("Elio is locked"), Foreground = ElioColors.Text, FontSize = 16, HorizontalAlignment = HorizontalAlignment.Center },
+                new TextBlock { Text = L.T("Shellhouse is locked"), Foreground = ElioColors.Text, FontSize = 16, HorizontalAlignment = HorizontalAlignment.Center },
                 _unlock,
             },
         };

@@ -28,10 +28,10 @@ internal static partial class Program
                 Print(LaunchRequest.Usage);
                 return;
             case LaunchKind.Version:
-                Print("Elio " + (UpdateCheck.Running is { } version ? version.ToString(3) : "?") + "\n");
+                Print("Shellhouse " + (UpdateCheck.Running is { } version ? version.ToString(3) : "?") + "\n");
                 return;
             case LaunchKind.Invalid:
-                Print("elio: " + request.Error + "\n\n" + LaunchRequest.Usage, error: true);
+                Print("shellhouse: " + request.Error + "\n\n" + LaunchRequest.Usage, error: true);
                 Environment.ExitCode = 2;
                 return;
         }
@@ -107,12 +107,12 @@ internal static partial class Program
     {
         if (Application.Current is not Application app) return;
 
-        var show = new NativeMenuItem(L.T("Show or hide Elio"));
+        var show = new NativeMenuItem(L.T("Show or hide Shellhouse"));
         show.Click += (_, _) => OpenViews.ShowOrHide();
         var quit = new NativeMenuItem(L.T("Quit"));
         quit.Click += (_, _) => App.Quit();
 
-        var tray = new TrayIcon { Icon = AppIcon.Create(), ToolTipText = "Elio", Menu = new NativeMenu { Items = { show, quit } } };
+        var tray = new TrayIcon { Icon = AppIcon.Create(), ToolTipText = "Shellhouse", Menu = new NativeMenu { Items = { show, quit } } };
         tray.Clicked += (_, _) => OpenViews.BringBack();
         TrayIcon.SetIcons(app, [tray]);
     }

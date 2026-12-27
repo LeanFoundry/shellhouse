@@ -9,7 +9,7 @@ namespace Elio.Tests;
 /// <summary>What the file panel can do on this computer, in folders made for each test.</summary>
 public sealed class FileOperationsTests : IDisposable
 {
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "elio-tests", Guid.NewGuid().ToString("N"));
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "shellhouse-tests", Guid.NewGuid().ToString("N"));
     private readonly LocalFileSource _source = new();
 
     public FileOperationsTests() => Directory.CreateDirectory(_root);

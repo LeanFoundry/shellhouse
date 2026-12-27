@@ -5,13 +5,14 @@ using Avalonia.Platform;
 
 namespace Elio.Desktop;
 
-/// <summary>The app's icon, drawn rather than shipped: a prompt and a rising sun on a rounded square.</summary>
+/// <summary>The app's icon, drawn rather than shipped: a house with a prompt in it on a rounded square.</summary>
 internal static class AppIcon
 {
     private const int Size = 64;
     private const int Corner = 14;
-    private const uint Background = 0xFFFFB020;
-    private const uint Mark = 0xFF0E1116;
+    private const uint Background = 0xFF0F6B5C;
+    private const uint House = 0xFFFFF4DC;
+    private const uint Prompt = 0xFFFFC247;
 
     public static WindowIcon Create()
     {
@@ -21,7 +22,7 @@ internal static class AppIcon
             for (int x = 0; x < Size; x++)
             {
                 if (!InsideRoundedSquare(x, y)) continue;
-                pixels[(y * Size) + x] = OnMark(x, y) ? Mark : Background;
+                pixels[(y * Size) + x] = OnHouse(x, y) ? House : OnPrompt(x, y) ? Prompt : Background;
             }
         }
 
@@ -45,12 +46,13 @@ internal static class AppIcon
         return (dx * dx) + (dy * dy) <= Corner * Corner;
     }
 
-    // The same shapes as build/make-icons.py: the ">", the three rays, the half sun and the line under it.
-    private static bool OnMark(int x, int y) =>
-        Near(x, y, 17, 22, 27, 32, 2.6) || Near(x, y, 27, 32, 17, 42, 2.6)
-        || Near(x, y, 43, 19, 43, 23, 1.5) || Near(x, y, 34.5, 22.5, 37, 25, 1.5) || Near(x, y, 51.5, 22.5, 49, 25, 1.5)
-        || (y <= 37 && ((x - 43) * (x - 43)) + ((y - 37) * (y - 37)) <= 81)
-        || (x is >= 33 and <= 53 && y is >= 40 and <= 44);
+    // The same shapes as build/make-icons.py: the roof and the walls, then the ">" and the "_".
+    private static bool OnHouse(int x, int y) =>
+        Near(x, y, 12, 31, 32, 13, 2.75) || Near(x, y, 32, 13, 52, 31, 2.75)
+        || Near(x, y, 17, 32, 17, 50, 2.75) || Near(x, y, 17, 50, 47, 50, 2.75) || Near(x, y, 47, 50, 47, 32, 2.75);
+
+    private static bool OnPrompt(int x, int y) =>
+        Near(x, y, 26, 31, 32, 36.5, 2.25) || Near(x, y, 32, 36.5, 26, 42, 2.25) || Near(x, y, 35, 42, 39, 42, 2.25);
 
     private static bool Near(double x, double y, double ax, double ay, double bx, double by, double reach)
     {

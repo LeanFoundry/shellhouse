@@ -238,7 +238,7 @@ public partial class WorkspaceView
         if (pane.Transfers is not { } queue || session.Home.Length == 0) return false;
 
         HostEntry host = pane.Host;
-        string folder = $"{session.Home.TrimEnd('/')}/Library/Application Support/Elio/desktop-host/clip/{Guid.NewGuid():N}";
+        string folder = $"{session.Home.TrimEnd('/')}/Library/Application Support/Shellhouse/desktop-host/clip/{Guid.NewGuid():N}";
         try
         {
             CommandResult made = await RunFilesCommandAsync(host, static (_, _) => { }, MacPasteboard.MakeFolder(folder), CancellationToken.None);
@@ -286,14 +286,14 @@ public partial class WorkspaceView
             if (access is { Screen: false })
             {
                 pane.ShowStatus(
-                    L.T("On the Mac, open System Settings, Privacy & Security, and turn on Elio Desktop Host under Screen & System Audio Recording and under Accessibility. Then try again."),
+                    L.T("On the Mac, open System Settings, Privacy & Security, and turn on Shellhouse Desktop Host under Screen & System Audio Recording and under Accessibility. Then try again."),
                     L.T("Try again"),
                     () => _ = pane.Owner.ConnectMacScreenAsync(pane, interactive: true));
             }
             else if (access is { Input: false } && !watching)
             {
                 pane.ShowStatus(
-                    L.T("The Mac does not let its mouse and keyboard be used yet. On the Mac, turn on Elio Desktop Host in System Settings, Privacy & Security, Accessibility."),
+                    L.T("The Mac does not let its mouse and keyboard be used yet. On the Mac, turn on Shellhouse Desktop Host in System Settings, Privacy & Security, Accessibility."),
                     L.T("Only watch"),
                     () =>
                     {

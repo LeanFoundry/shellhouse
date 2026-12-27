@@ -345,7 +345,7 @@ public sealed partial class DialogHost
             // each start, which looks like a fault to somebody who was not told.
             if (!AppServices.Vault.IsAvailable)
             {
-                TextBlock note = Paragraph(AppServices.Vault.WithHelp(L.T("There is nowhere safe to keep the key to your synced data on this device, so sync is off again when Elio closes.")));
+                TextBlock note = Paragraph(AppServices.Vault.WithHelp(L.T("There is nowhere safe to keep the key to your synced data on this device, so sync is off again when Shellhouse closes.")));
                 note.Tag = "sync-not-kept";
                 body.Children.Insert(0, note);
             }
@@ -652,7 +652,7 @@ public sealed partial class DialogHost
 
             void NotACode()
             {
-                error.Text = L.T("That QR code is not one of Elio's.");
+                error.Text = L.T("That QR code is not one of Shellhouse's.");
                 error.IsVisible = true;
             }
 
@@ -689,7 +689,7 @@ public sealed partial class DialogHost
 
                     // Without a sync code there is no telling which store on the server is meant.
                     if (link.AccountKey is null)
-                        throw new SyncStepException(L.T("That is not a code Elio knows. Type the code another device shows under \"Add another device\"."));
+                        throw new SyncStepException(L.T("That is not a code Shellhouse knows. Type the code another device shows under \"Add another device\"."));
 
                     sync.SetAccountKey(link.AccountKey);
                     SyncEngine linked = Begin();
@@ -706,7 +706,7 @@ public sealed partial class DialogHost
                 // The short code an older version shows fetches the long sync code from the server.
                 if (SyncPairing.Normalize(typed) is not null) typed = await SyncPairing.FetchAsync(address, typed);
                 if (!SyncCoordinator.IsAccountKey(typed))
-                    throw new SyncStepException(L.T("That is not a code Elio knows. Type the code another device shows under \"Add another device\"."));
+                    throw new SyncStepException(L.T("That is not a code Shellhouse knows. Type the code another device shows under \"Add another device\"."));
 
                 sync.SetAccountKey(typed);
                 SyncEngine engine = Begin();
@@ -752,7 +752,7 @@ public sealed partial class DialogHost
                 AppServices.SaveSettings();
             };
 
-            CheckBox looks = Check(L.T("Also sync how Elio looks"), AppServices.Settings.SyncSettings, "sync-settings");
+            CheckBox looks = Check(L.T("Also sync how Shellhouse looks"), AppServices.Settings.SyncSettings, "sync-settings");
             looks.IsCheckedChanged += (_, _) =>
             {
                 if (looks.IsChecked == true) AppServices.Settings.SyncSettings = true;
@@ -803,7 +803,7 @@ public sealed partial class DialogHost
                     shown.Children.Clear();
                     shown.Children.Add(Chip(linkCode, "sync-link-code"));
                     shown.Children.Add(new QrView(SyncLink.Format(ownServer, linkCode)) { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 6, 0, 2), Tag = "sync-link-qr" });
-                    shown.Children.Add(Hint(L.T("On a phone there is nothing to type: open Sync in Elio there and choose Scan QR code, or point the phone's own camera at this.")));
+                    shown.Children.Add(Hint(L.T("On a phone there is nothing to type: open Sync in Shellhouse there and choose Scan QR code, or point the phone's own camera at this.")));
                     shown.Children.Add(Hint(L.T("It works once, for ten minutes. Whoever has it can read your synced data, so show it only to your own device.")));
                     shown.IsVisible = true;
                     pair.IsVisible = false;

@@ -195,7 +195,7 @@ public sealed class ClosingWindowTests(WindowFixture app)
         Assert.True(App.AsksBeforeQuitting(Quit));
         UntilItAsks(window);
         Answer(window, yes: true);
-        window.Until(() => quits > 0, "Elio to end");
+        window.Until(() => quits > 0, "Shellhouse to end");
         Assert.Equal(1, quits);
 
         // Agreed to once, it is not asked about again as the windows go.

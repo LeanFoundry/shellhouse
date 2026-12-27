@@ -14,7 +14,7 @@ public sealed class ProgramNotificationsTests
     private const string MacShows = "display notification (text 2 thru -1 of (item 2 of argv)) with title (text 2 thru -1 of (item 1 of argv))";
 
     // A file the first of the texts below would leave behind if any of it were ever run.
-    private const string Canary = "/tmp/elio-owned";
+    private const string Canary = "/tmp/shellhouse-owned";
 
     /// <summary>Titles and texts written to be taken for something else by a shell, by either program, or by a desktop.</summary>
     private static readonly (string Title, string Text)[] Hostile =
@@ -97,7 +97,7 @@ public sealed class ProgramNotificationsTests
     [Fact]
     public void OnLinux_TheTextsComeAfterTheEndOfTheOptions()
     {
-        string[] expected = ["--app-name=Elio", "--icon=elio", "--hint=string:desktop-entry:elio", "--", "web-1", "Build finished"];
+        string[] expected = ["--app-name=Shellhouse", "--icon=shellhouse", "--hint=string:desktop-entry:shellhouse", "--", "web-1", "Build finished"];
 
         Assert.Equal(expected, ProgramNotifications.LinuxArguments(new SystemNotification("web-1", "Build finished")));
     }
@@ -108,7 +108,7 @@ public sealed class ProgramNotificationsTests
         var notification = new SystemNotification("--icon=/etc/passwd", "-u critical <b>R&D</b> <a href=\"https://example.com\">click</a> C:\\new\\033[2J");
         string[] expected =
         [
-            "--app-name=Elio", "--icon=elio", "--hint=string:desktop-entry:elio",
+            "--app-name=Shellhouse", "--icon=shellhouse", "--hint=string:desktop-entry:shellhouse",
             "--",
             "--icon=/etc/passwd",
             "-u critical &lt;b&gt;R&amp;D&lt;/b&gt; &lt;a href=\"https://example.com\"&gt;click&lt;/a&gt; C:\\\\new\\\\033[2J",
@@ -124,7 +124,7 @@ public sealed class ProgramNotificationsTests
         var notification = new SystemNotification(title, text);
         IReadOnlyList<string> arguments = ProgramNotifications.LinuxArguments(notification);
 
-        string[] options = ["--app-name=Elio", "--icon=elio", "--hint=string:desktop-entry:elio", "--"];
+        string[] options = ["--app-name=Shellhouse", "--icon=shellhouse", "--hint=string:desktop-entry:shellhouse", "--"];
         Assert.Equal(options, arguments.Take(4));
         Assert.Equal(6, arguments.Count);
         Assert.Equal(notification.Title, arguments[4]);
@@ -241,7 +241,7 @@ public sealed class ProgramNotificationsTests
     [Fact]
     public void FindOnPath_LooksOnlyInFoldersNamedInFull()
     {
-        DirectoryInfo folder = Directory.CreateTempSubdirectory("elio-notify-");
+        DirectoryInfo folder = Directory.CreateTempSubdirectory("shellhouse-notify-");
         try
         {
             string program = Path.Combine(folder.FullName, "notify-send");
@@ -255,7 +255,7 @@ public sealed class ProgramNotificationsTests
             Assert.Null(ProgramNotifications.FindOnPath("notify-send", null));
             Assert.Null(ProgramNotifications.FindOnPath("notify-send", string.Empty));
             Assert.Null(ProgramNotifications.FindOnPath("notify-send", missing));
-            Assert.Null(ProgramNotifications.FindOnPath("no-such-program-elio", folder.FullName));
+            Assert.Null(ProgramNotifications.FindOnPath("no-such-program-shellhouse", folder.FullName));
 
             // A folder of that name is not the program.
             Directory.CreateDirectory(Path.Combine(missing, "notify-send"));
@@ -314,7 +314,7 @@ public sealed class ProgramNotificationsTests
     [Fact]
     public async Task Run_AProgramThatIsNotThere_OrIsNoProgram_IsQuiet()
     {
-        DirectoryInfo folder = Directory.CreateTempSubdirectory("elio-notify-");
+        DirectoryInfo folder = Directory.CreateTempSubdirectory("shellhouse-notify-");
         try
         {
             string noProgram = Path.Combine(folder.FullName, "notify-send");
@@ -370,7 +370,7 @@ public sealed class ProgramNotificationsTests
         if (OperatingSystem.IsWindows()) return;
 
         File.Delete(Canary);
-        DirectoryInfo folder = Directory.CreateTempSubdirectory("elio-notify-");
+        DirectoryInfo folder = Directory.CreateTempSubdirectory("shellhouse-notify-");
         try
         {
             string program = Recorder(folder.FullName);

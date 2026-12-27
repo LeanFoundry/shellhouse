@@ -175,7 +175,7 @@ public sealed partial class DialogHost
                 await using Stream stream = await files[0].OpenReadAsync();
                 var buffer = new byte[MaxKeyFile + 1];
                 int read = await stream.ReadAtLeastAsync(buffer, buffer.Length, throwOnEndOfStream: false);
-                if (read > MaxKeyFile) Fail(L.T("This is not a private key Elio can read."));
+                if (read > MaxKeyFile) Fail(L.T("This is not a private key Shellhouse can read."));
                 else key.Text = System.Text.Encoding.UTF8.GetString(buffer, 0, read);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -256,7 +256,7 @@ public sealed partial class DialogHost
                 }
                 catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
-                    Fail(string.IsNullOrEmpty(stored.Passphrase) ? L.T("This is not a private key Elio can read.") : L.T("The key could not be read. Check the passphrase."));
+                    Fail(string.IsNullOrEmpty(stored.Passphrase) ? L.T("This is not a private key Shellhouse can read.") : L.T("The key could not be read. Check the passphrase."));
                     return;
                 }
             }
@@ -381,7 +381,7 @@ public sealed partial class DialogHost
             Spacing = 12,
             Children =
             {
-                Paragraph(L.T("This is the public key. A server lets this identity in once the line is in ~/.ssh/authorized_keys there. Elio can put it there for you.")),
+                Paragraph(L.T("This is the public key. A server lets this identity in once the line is in ~/.ssh/authorized_keys there. Shellhouse can put it there for you.")),
                 new Border
                 {
                     Background = ElioColors.Surface,
@@ -507,7 +507,7 @@ public sealed partial class DialogHost
             result.TrySetResult(true);
         };
 
-        TextBlock intro = Paragraph(L.T("Elio logs in to each server the way it does today and adds the public key to ~/.ssh/authorized_keys. A server whose host key is not known yet is left alone: connect to it once first."));
+        TextBlock intro = Paragraph(L.T("Shellhouse logs in to each server the way it does today and adds the public key to ~/.ssh/authorized_keys. A server whose host key is not known yet is left alone: connect to it once first."));
         intro.Foreground = ElioColors.TextMuted;
 
         return Card(
@@ -568,7 +568,7 @@ public sealed partial class DialogHost
                     Field(L.T("Command (%h is the address, %p the port, %r the user)"), _command),
                     new TextBlock
                     {
-                        Text = L.T("It runs on this computer, and its input and output carry the connection. Elio asks before it runs a command for the first time."),
+                        Text = L.T("It runs on this computer, and its input and output carry the connection. Shellhouse asks before it runs a command for the first time."),
                         FontSize = 12,
                         Foreground = ElioColors.TextMuted,
                         TextWrapping = TextWrapping.Wrap,

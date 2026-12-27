@@ -5,7 +5,7 @@ namespace Elio.Tests;
 /// <summary>Commands in a folder that can be run from but not listed, as /system/bin is on Android.</summary>
 public sealed class CommandIndexProbeTests : IDisposable
 {
-    private readonly string _folder = Path.Combine(Path.GetTempPath(), "elio-tests", Guid.NewGuid().ToString("N"));
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "shellhouse-tests", Guid.NewGuid().ToString("N"));
 
     public CommandIndexProbeTests() => Directory.CreateDirectory(_folder);
 

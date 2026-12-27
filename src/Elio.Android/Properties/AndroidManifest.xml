@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="auto">
   <uses-permission android:name="android.permission.INTERNET" />
-  <!-- Only while connections are open: the service that keeps Elio running and the notification it shows. -->
+  <!-- Only while connections are open: the service that keeps Shellhouse running and the notification it shows. -->
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -11,5 +11,5 @@
   <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
   <!-- The screen that reads the QR code is held upright. Google Play takes that for a need of screens that can be, and would leave out the tablets and desktops that cannot. -->
   <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
-  <application android:allowBackup="false" android:label="Elio" android:icon="@mipmap/icon" />
+  <application android:allowBackup="false" android:label="Shellhouse" android:icon="@mipmap/icon" />
 </manifest>

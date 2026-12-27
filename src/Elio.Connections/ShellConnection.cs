@@ -554,7 +554,7 @@ public sealed class ShellConnection : IDisposable
 
     private static IOException Changed() => new(L.T("The file changed while it was being sent."));
 
-    private static IOException Unreadable() => new(L.T("The list of files this server prints cannot be read by Elio."));
+    private static IOException Unreadable() => new(L.T("The list of files this server prints cannot be read by Shellhouse."));
 
     // The size of a block and how many of them are asked for in one command. That is about two seconds' worth under a speed
     // limit, so that a held-back transfer moves steadily, and never less than one of the usual blocks.

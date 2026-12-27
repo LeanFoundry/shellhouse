@@ -277,7 +277,7 @@ public sealed partial class WorkspaceView
             Elio.UI.Terminal.SeeThrough.Solid(() => picture.Render(pane.View));
 
             string pictures = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
-            string folder = Path.Combine(pictures.Length > 0 ? pictures : ElioPaths.DownloadDirectory, "Elio");
+            string folder = Path.Combine(pictures.Length > 0 ? pictures : ElioPaths.DownloadDirectory, "Shellhouse");
             Directory.CreateDirectory(folder);
 
             string name = string.Concat(pane.Host.Name.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '-' : c));

@@ -233,6 +233,6 @@ public static class VncConnector
         : L.T("The server refused the connection."));
 
     private static VncException CannotLogIn(IReadOnlyList<uint> offered) => new(L.T(
-        "Elio cannot log in to this server, which offers only: {0}. Turn on the login with a VNC password in its settings.",
+        "Shellhouse cannot log in to this server, which offers only: {0}. Turn on the login with a VNC password in its settings.",
         string.Join(", ", offered.Select(VncSecurity.Name).Distinct().Take(10))));
 }

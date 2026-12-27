@@ -52,7 +52,7 @@ public sealed class PastedFilesTests
 
     [Fact]
     public void APathOnWindows_IsWrittenAsItsProgramsWriteIt() =>
-        Assert.Equal(@"C:\Users\me\AppData\Local\Temp\elio-1\a.png", PastedFiles.WindowsPath("/C:/Users/me/AppData/Local/Temp/elio-1/a.png"));
+        Assert.Equal(@"C:\Users\me\AppData\Local\Temp\shellhouse-1\a.png", PastedFiles.WindowsPath("/C:/Users/me/AppData/Local/Temp/shellhouse-1/a.png"));
 
     [Theory]
     [InlineData(@"C:\Users\me\a.png", "/mnt/c/Users/me/a.png")]

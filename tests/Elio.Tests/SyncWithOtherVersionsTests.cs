@@ -168,7 +168,7 @@ public sealed class SyncWithOtherVersionsTests
             foreach (PropertyInfo property in added) property.SetValue(full, Sample(property));
 
             T merged = completed(new T(), full);
-            foreach (PropertyInfo property in added) Assert.True(Equals(property.GetValue(full), property.GetValue(merged)), $"{typeof(T).Name}.{property.Name} is lost when an Elio 0.3.0 passes the item on.");
+            foreach (PropertyInfo property in added) Assert.True(Equals(property.GetValue(full), property.GetValue(merged)), $"{typeof(T).Name}.{property.Name} is lost when an Shellhouse 0.3.0 passes the item on.");
         }
 
         static object Sample(PropertyInfo property)

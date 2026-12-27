@@ -122,7 +122,7 @@ public sealed class AppLock
     public async Task<bool> UnlockAsync()
     {
         if (!IsLocked) return true;
-        if (_authenticating || !await AuthenticateAsync(L.T("Unlock Elio"))) return false;
+        if (_authenticating || !await AuthenticateAsync(L.T("Unlock Shellhouse"))) return false;
 
         IsLocked = false;
         Changed?.Invoke();

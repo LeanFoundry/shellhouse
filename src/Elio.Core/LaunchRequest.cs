@@ -41,7 +41,7 @@ public sealed record SshTarget(string Host, int Port, string User, string? KeyPa
 public sealed record LaunchRequest(LaunchKind Kind, string? Name = null, SshTarget? Target = null, string? Link = null, bool FromLink = false, string? Error = null)
 {
     public const string SshScheme = "ssh";
-    public const string ElioScheme = "elio";
+    public const string ElioScheme = "shellhouse";
 
     private const string ConnectPath = "connect";
     private const string WorkspacePath = "workspace";
@@ -56,13 +56,13 @@ public sealed record LaunchRequest(LaunchKind Kind, string? Name = null, SshTarg
     /// <summary>What <c>elio --help</c> prints.</summary>
     public static string Usage =>
         "Usage:\n" +
-        "  elio                              Open Elio, or a new tab in the Elio that is running\n" +
-        "  elio ssh [-p port] [-l user] [-i key] [user@]host[:port]\n" +
-        "                                    Connect over SSH; a saved server with that address is used if there is one\n" +
-        "  elio ssh://user@host:port         The same, as a link\n" +
-        "  elio connect <server name>        Connect to a saved server\n" +
-        "  elio workspace <workspace name>   Open a saved workspace\n" +
-        "  elio --version                    Print the version\n";
+        "  shellhouse                              Open Shellhouse, or a new tab in the Shellhouse that is running\n" +
+        "  shellhouse ssh [-p port] [-l user] [-i key] [user@]host[:port]\n" +
+        "                                          Connect over SSH; a saved server with that address is used if there is one\n" +
+        "  shellhouse ssh://user@host:port         The same, as a link\n" +
+        "  shellhouse connect <server name>        Connect to a saved server\n" +
+        "  shellhouse workspace <workspace name>   Open a saved workspace\n" +
+        "  shellhouse --version                    Print the version\n";
 
     /// <summary>Reads the arguments Elio was started with, the program's own name not included.</summary>
     public static LaunchRequest Parse(IReadOnlyList<string> args)
@@ -89,28 +89,28 @@ public sealed record LaunchRequest(LaunchKind Kind, string? Name = null, SshTarg
         // A link is how the operating system hands one over: the only argument, as it was clicked.
         if (words.Count == 1 && first.Contains("://", StringComparison.Ordinal)) return FromLinkText(first);
 
-        return Invalid(L.T("Unknown command \"{0}\". Run elio --help to see what Elio understands.", first));
+        return Invalid(L.T("Unknown command \"{0}\". Run shellhouse --help to see what Shellhouse understands.", first));
     }
 
     /// <summary>Reads a link opened from outside: ssh://, elio://connect/…, elio://workspace/…, or another elio:// link.</summary>
     public static LaunchRequest FromLinkText(string link)
     {
-        if (!Uri.TryCreate(link.Trim(), UriKind.Absolute, out Uri? uri)) return Invalid("That is not a link Elio can open.");
+        if (!Uri.TryCreate(link.Trim(), UriKind.Absolute, out Uri? uri)) return Invalid("That is not a link Shellhouse can open.");
 
         if (uri.Scheme.Equals(SshScheme, StringComparison.OrdinalIgnoreCase))
         {
             return ParseSshUri(uri) is { } target
                 ? new(LaunchKind.Ssh, Target: target, FromLink: true)
-                : Invalid(L.T("The ssh:// link does not name a server Elio can connect to."));
+                : Invalid(L.T("The ssh:// link does not name a server Shellhouse can connect to."));
         }
 
-        if (!uri.Scheme.Equals(ElioScheme, StringComparison.OrdinalIgnoreCase)) return Invalid("That is not a link Elio can open.");
+        if (!uri.Scheme.Equals(ElioScheme, StringComparison.OrdinalIgnoreCase)) return Invalid("That is not a link Shellhouse can open.");
 
         // elio://connect/<name>: the host part of the link is the word, and the path the name.
         string what = uri.Host;
         string name = Uri.UnescapeDataString(uri.AbsolutePath.TrimStart('/'));
-        if (what.Equals(ConnectPath, StringComparison.OrdinalIgnoreCase)) return NamedRequest(LaunchKind.Connect, [name], "elio://connect/", fromLink: true);
-        if (what.Equals(WorkspacePath, StringComparison.OrdinalIgnoreCase)) return NamedRequest(LaunchKind.Workspace, [name], "elio://workspace/", fromLink: true);
+        if (what.Equals(ConnectPath, StringComparison.OrdinalIgnoreCase)) return NamedRequest(LaunchKind.Connect, [name], "shellhouse://connect/", fromLink: true);
+        if (what.Equals(WorkspacePath, StringComparison.OrdinalIgnoreCase)) return NamedRequest(LaunchKind.Workspace, [name], "shellhouse://workspace/", fromLink: true);
 
         // Any other elio:// link, such as a sync link, goes on as it came.
         return new(LaunchKind.Link, Link: link.Trim(), FromLink: true);
@@ -153,7 +153,7 @@ public sealed record LaunchRequest(LaunchKind Kind, string? Name = null, SshTarg
         // A name with spaces may come as one quoted argument or as several; either way it is the same name.
         string name = string.Join(' ', words).Trim();
         if (name.Length == 0) return Invalid(L.T("{0} needs a name.", command));
-        if (name.Length > LongestName || name.Any(char.IsControl)) return Invalid(L.T("That name cannot be a name in Elio."));
+        if (name.Length > LongestName || name.Any(char.IsControl)) return Invalid(L.T("That name cannot be a name in Shellhouse."));
         return new(kind, Name: name, FromLink: fromLink);
     }
 
@@ -187,7 +187,7 @@ public sealed record LaunchRequest(LaunchKind Kind, string? Name = null, SshTarg
             }
             else if (word.StartsWith('-'))
             {
-                return Invalid(string.Format(CultureInfo.InvariantCulture, "elio ssh does not know the option {0}. It understands -p, -l and -i.", word));
+                return Invalid(string.Format(CultureInfo.InvariantCulture, "shellhouse ssh does not know the option {0}. It understands -p, -l and -i.", word));
             }
             else if (destination is null)
             {
@@ -196,16 +196,16 @@ public sealed record LaunchRequest(LaunchKind Kind, string? Name = null, SshTarg
             else
             {
                 // A command after the address is what ssh would run there instead of a shell. Elio opens a terminal.
-                return Invalid("elio ssh opens a terminal on the server; it does not take a command to run there.");
+                return Invalid("shellhouse ssh opens a terminal on the server; it does not take a command to run there.");
             }
         }
 
-        if (destination is null) return Invalid("elio ssh needs the server to connect to, such as user@example.com.");
+        if (destination is null) return Invalid("shellhouse ssh needs the server to connect to, such as user@example.com.");
 
         SshTarget? target = destination.Contains("://", StringComparison.Ordinal)
             ? Uri.TryCreate(destination, UriKind.Absolute, out Uri? uri) && uri.Scheme.Equals(SshScheme, StringComparison.OrdinalIgnoreCase) ? ParseSshUri(uri) : null
             : ParseDestination(destination);
-        if (target is null) return Invalid(string.Format(CultureInfo.InvariantCulture, "\"{0}\" is not a server Elio can connect to.", destination));
+        if (target is null) return Invalid(string.Format(CultureInfo.InvariantCulture, "\"{0}\" is not a server Shellhouse can connect to.", destination));
 
         // Options given apart win over what the destination says, as they do for ssh.
         if (port is int givenPort) target = target with { Port = givenPort };

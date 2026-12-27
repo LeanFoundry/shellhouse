@@ -75,7 +75,7 @@ public partial class MainView
             notes.Add(L.T("Themes added: {0}. Choose one of them in Settings.", string.Join(", ", added)));
         }
 
-        if (refused.Count > 0) notes.Add(L.T("Not read as a color theme: {0}. Elio reads the theme files of Ghostty, Kitty, iTerm2, Windows Terminal and Alacritty.", string.Join(", ", refused)));
+        if (refused.Count > 0) notes.Add(L.T("Not read as a color theme: {0}. Shellhouse reads the theme files of Ghostty, Kitty, iTerm2, Windows Terminal and Alacritty.", string.Join(", ", refused)));
         if (failure is not null) notes.Add(failure);
         await Dialogs.ShowMessageAsync(title, string.Join("\n\n", notes));
     }

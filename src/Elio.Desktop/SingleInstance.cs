@@ -25,7 +25,7 @@ internal static class SingleInstance
     private static string PipeName()
     {
         string identity = Environment.UserName + "|" + Path.GetFullPath(ElioPaths.DataDirectory).ToLowerInvariant();
-        return "elio-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(identity)))[..24];
+        return "shellhouse-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(identity)))[..24];
     }
 
     /// <summary>Hands this launch to a copy that is already running.</summary>
@@ -87,7 +87,7 @@ internal static class SingleInstance
         })
         {
             IsBackground = true,
-            Name = "Elio single instance",
+            Name = "Shellhouse single instance",
         };
         thread.Start();
     }

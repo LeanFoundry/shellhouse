@@ -10,7 +10,7 @@ public interface IVersionedFile
 }
 
 /// <summary>The file was written by a newer version of the app, so saving over it would lose data.</summary>
-public sealed class NewerFileException(string path) : Exception(L.T("{0} was saved by a newer version of Elio.", path));
+public sealed class NewerFileException(string path) : Exception(L.T("{0} was saved by a newer version of Shellhouse.", path));
 
 internal static class AtomicFile
 {
@@ -157,7 +157,7 @@ public static class ElioPaths
     internal static string PortableDirectory => Path.Combine(AppContext.BaseDirectory, "data");
 
     /// <summary>Where settings live unless something says otherwise.</summary>
-    internal static string UsualDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Elio");
+    internal static string UsualDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Shellhouse");
 
     /// <summary>
     /// A folder that replaces every usual location, or null to use those. ELIO_DATA_DIR names one, and so does
@@ -168,7 +168,7 @@ public static class ElioPaths
     {
         get
         {
-            if (Environment.GetEnvironmentVariable("ELIO_DATA_DIR") is { Length: > 0 } custom) return custom;
+            if (Environment.GetEnvironmentVariable("SHELLHOUSE_DATA_DIR") is { Length: > 0 } custom) return custom;
 
             string portable = PortableDirectory;
             return Directory.Exists(portable) ? portable : null;
@@ -177,7 +177,7 @@ public static class ElioPaths
 
     /// <summary>Whether everything is being kept beside the program.</summary>
     public static bool IsPortable =>
-        Environment.GetEnvironmentVariable("ELIO_DATA_DIR") is not { Length: > 0 } && CustomDirectory is not null;
+        Environment.GetEnvironmentVariable("SHELLHOUSE_DATA_DIR") is not { Length: > 0 } && CustomDirectory is not null;
 
     /// <summary>Where settings live.</summary>
     public static string DataDirectory => CustomDirectory ?? UsualDirectory;
@@ -192,7 +192,7 @@ public static class ElioPaths
     public static string LogDirectory =>
         CustomDirectory is string custom
             ? Path.Combine(custom, "logs")
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Elio", "logs");
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Shellhouse", "logs");
 }
 
 public static class Stores

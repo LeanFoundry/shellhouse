@@ -67,7 +67,7 @@ internal static class LinkRegistration
     /// <summary>A desktop entry that is not shown in menus, named as the default for the two schemes, as freedesktop.org describes.</summary>
     private sealed class LinuxLinks : ILinkRegistration
     {
-        private const string EntryName = "sh.elio.links.desktop";
+        private const string EntryName = "io.github.leanfoundry.shellhouse.links.desktop";
 
         private static string Applications =>
             Path.Combine(Environment.GetEnvironmentVariable("XDG_DATA_HOME") is { Length: > 0 } data ? data : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "share"), "applications");
@@ -83,8 +83,8 @@ internal static class LinkRegistration
             var entry = new StringBuilder()
                 .Append("[Desktop Entry]\n")
                 .Append("Type=Application\n")
-                .Append("Name=Elio\n")
-                .Append("Comment=Opens ssh:// and elio:// links in Elio\n")
+                .Append("Name=Shellhouse\n")
+                .Append("Comment=Opens ssh:// and shellhouse:// links in Shellhouse\n")
                 .Append("Exec=").Append(Quote(Program()!)).Append(" %u\n")
                 .Append("Terminal=false\n")
                 .Append("NoDisplay=true\n")
@@ -92,7 +92,7 @@ internal static class LinkRegistration
             File.WriteAllText(EntryPath, entry.ToString());
 
             foreach (string scheme in Schemes)
-                if (XdgMime("default", EntryName, "x-scheme-handler/" + scheme) is null) throw new IOException(L.T("xdg-mime could not be run, so links could not be set to open in Elio."));
+                if (XdgMime("default", EntryName, "x-scheme-handler/" + scheme) is null) throw new IOException(L.T("xdg-mime could not be run, so links could not be set to open in Shellhouse."));
         }
 
         public void Unregister()

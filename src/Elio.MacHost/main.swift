@@ -1,12 +1,12 @@
-// Elio's helper on a Mac: sends the screen as H.264 and plays back the mouse and keyboard it is told of.
+// Shellhouse's helper on a Mac: sends the screen as H.264 and plays back the mouse and keyboard it is told of.
 //
 // It listens on this Mac alone (127.0.0.1), so the only way in from outside is a tunnel through SSH, and it asks
-// for the token Elio wrote into a file only this account can read. It quits when that one client leaves.
+// for the token Shellhouse wrote into a file only this account can read. It quits when that one client leaves.
 //
 // Every message, both ways: a length (4 bytes, big-endian, counting what follows), a type (1 byte), the body.
-//   to Elio:   1 size (width u16, height u16) · 2 frame (time µs u64, key u8, Annex B) · 3 allowed (screen u8,
+//   to Shellhouse:   1 size (width u16, height u16) · 2 frame (time µs u64, key u8, Annex B) · 3 allowed (screen u8,
 //              input u8) · 4 pong (u64) · 5 error (text) · 10 copied on the Mac (text)
-//   from Elio: 1 token · 2 move (x u16, y u16) · 3 button (which u8, down u8, x u16, y u16) · 4 wheel (dx i16,
+//   from Shellhouse: 1 token · 2 move (x u16, y u16) · 3 button (which u8, down u8, x u16, y u16) · 4 wheel (dx i16,
 //              dy i16) · 5 key (code u16, down u8) · 6 text · 7 ping (u64) · 8 send a key frame · 9 a frame came
 //              · 10 copied there (text)
 
@@ -69,7 +69,7 @@ final class Link {
         connection.receive(minimumIncompleteLength: 4, maximumLength: 4) { header, _, _, _ in
             guard let header, header.count == 4 else { quit("the client left") }
             let length = Int(header.number(UInt32.self, at: 0))
-            // Nothing Elio says is long, and a stranger gets to say very little.
+            // Nothing Shellhouse says is long, and a stranger gets to say very little.
             guard length >= 1, length <= (self.authorised ? 1 << 20 : 256) else { quit("a message of a strange length") }
             self.connection.receive(minimumIncompleteLength: length, maximumLength: length) { body, _, _, _ in
                 guard let body, body.count == length else { quit("the client left") }
@@ -113,7 +113,7 @@ final class Screen: NSObject, SCStreamOutput, SCStreamDelegate {
     private var owed = false
     private var keyWanted = true
 
-    // Frames on their way, by when they set off. What Elio has not said it got counts, so that nothing piles up
+    // Frames on their way, by when they set off. What Shellhouse has not said it got counts, so that nothing piles up
     // in SSH's buffers or the network's: an old picture is of no use to anybody.
     private var onTheWay: [DispatchTime] = []
     private let mostOnTheWay = 4
@@ -137,7 +137,7 @@ final class Screen: NSObject, SCStreamOutput, SCStreamDelegate {
     func start(maxWidth: Int, fps: Int, bitrate: Int) async throws {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
         guard let display = content.displays.first(where: { $0.displayID == CGMainDisplayID() }) ?? content.displays.first else {
-            throw NSError(domain: "Elio", code: 1, userInfo: [NSLocalizedDescriptionKey: "This Mac has no display."])
+            throw NSError(domain: "Shellhouse", code: 1, userInfo: [NSLocalizedDescriptionKey: "This Mac has no display."])
         }
 
         let mode = CGDisplayCopyDisplayMode(display.displayID)
@@ -151,7 +151,7 @@ final class Screen: NSObject, SCStreamOutput, SCStreamDelegate {
         let status = VTCompressionSessionCreate(allocator: nil, width: Int32(size.0), height: Int32(size.1), codecType: kCMVideoCodecType_H264,
             encoderSpecification: wish, imageBufferAttributes: nil, compressedDataAllocator: nil, outputCallback: nil, refcon: nil, compressionSessionOut: &made)
         guard status == noErr, let session = made else {
-            throw NSError(domain: "Elio", code: Int(status), userInfo: [NSLocalizedDescriptionKey: "The video encoder did not start (\(status))."])
+            throw NSError(domain: "Shellhouse", code: Int(status), userInfo: [NSLocalizedDescriptionKey: "The video encoder did not start (\(status))."])
         }
 
         let settings: [CFString: Any] = [
@@ -438,7 +438,7 @@ guard let tokenFile = option("--token-file"), let portFile = option("--port-file
 // Used once: whoever starts the helper writes a new one.
 try? FileManager.default.removeItem(atPath: tokenFile)
 
-let queue = DispatchQueue(label: "sh.elio.desktop-host", qos: .userInteractive)
+let queue = DispatchQueue(label: "io.github.leanfoundry.shellhouse.desktop-host", qos: .userInteractive)
 let input = Input()
 let clipboard = Clipboard()
 var link: Link?
@@ -454,7 +454,7 @@ func begin(_ client: Link) {
         clipboard.watch { text in queue.async { client.send(10, Data(text.utf8)) } }
     }
 
-    // Looked at every second, so that Elio learns of a permission as soon as it is given.
+    // Looked at every second, so that Shellhouse learns of a permission as soon as it is given.
     let look = DispatchSource.makeTimerSource(queue: queue)
     look.schedule(deadline: .now(), repeating: 1)
     look.setEventHandler {

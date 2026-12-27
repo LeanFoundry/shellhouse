@@ -27,9 +27,9 @@ namespace Elio.Android;
     Value = "Keeps the SSH, Telnet and remote desktop connections the user has opened from being cut when the user switches to another app. Runs only while such a connection is open, and ends when the last one is closed, or when the user turns it off in Settings or in the notification.")]
 public sealed class ConnectionsService : Service
 {
-    private const string LogTag = "Elio";
+    private const string LogTag = "Shellhouse";
     private const string Channel = "connections";
-    private const string TurnOff = "sh.elio.app.CONNECTIONS_OFF";
+    private const string TurnOff = "io.github.leanfoundry.shellhouse.CONNECTIONS_OFF";
     private const int NotificationId = 4714;
 
     // The one that runs and shows its notification, and whether one was asked for that has not come so far. Android
@@ -157,8 +157,8 @@ public sealed class ConnectionsService : Service
 #pragma warning restore CA1422
         _shown = AppServices.OpenConnections;
         builder.SetSmallIcon(Resource.Drawable.ic_notification);
-        builder.SetContentTitle(L.T("Connections open in Elio: {0}", _shown));
-        builder.SetContentText(L.T("Elio keeps running for them. Tap to open it."));
+        builder.SetContentTitle(L.T("Connections open in Shellhouse: {0}", _shown));
+        builder.SetContentText(L.T("Shellhouse keeps running for them. Tap to open it."));
         builder.SetContentIntent(opened);
         builder.SetOngoing(true);
 

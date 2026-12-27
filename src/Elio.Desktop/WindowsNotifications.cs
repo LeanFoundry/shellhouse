@@ -110,7 +110,7 @@ internal static unsafe partial class WindowsNotifications
             added.Flags = HasMessage | HasIcon | HasTip;
             added.CallbackMessage = IconMessage;
             added.Icon = IconOf(handle, SmallIcon);
-            NotificationText.Fill(new Span<char>(added.Tip, TipLength), "Elio");
+            NotificationText.Fill(new Span<char>(added.Tip, TipLength), "Shellhouse");
 
             // An icon that could not be taken away earlier, because the shell did not answer then, is still there
             // and cannot be added twice. It is taken up again as it is.

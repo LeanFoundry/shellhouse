@@ -350,7 +350,7 @@ public sealed class SyncedSettingsTests
         Assert.Null(other.Follower.Capture());
         Assert.Equal(0, other.Sync(ref server, Now.AddMinutes(1)));
 
-        Assert.Equal("Elio", other.Settings.Theme);
+        Assert.Equal("Shellhouse", other.Settings.Theme);
         Assert.Null(other.Settings.SyncedSettingTimes);
         Assert.Equal("Solarized Dark", server.Settings![nameof(AppSettings.Theme)].Value);
     }
@@ -568,7 +568,7 @@ public sealed class SyncedSettingsTests
         Assert.Null(laptop.Settings.SyncedSettingTimes);
         Assert.Equal(0, laptop.Sync(ref server, Now.AddHours(1)));
         Assert.Equal("Dracula", laptop.Settings.Theme);
-        Assert.Equal("Elio", server.Settings![nameof(AppSettings.Theme)].Value);
+        Assert.Equal("Shellhouse", server.Settings![nameof(AppSettings.Theme)].Value);
 
         desk.Change(s => s.Theme = "Paper", Now.AddHours(2));
         desk.Sync(ref server, Now.AddHours(2));

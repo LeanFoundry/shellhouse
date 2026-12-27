@@ -9,7 +9,7 @@ namespace Elio.Core;
 /// </summary>
 public static class LibraryFile
 {
-    public const string Extension = ".elio.json";
+    public const string Extension = ".shellhouse.json";
 
     // Written list by list, so that nothing added to the library later ends up in a file without anyone deciding it should.
     public static string Write(HostLibrary library)

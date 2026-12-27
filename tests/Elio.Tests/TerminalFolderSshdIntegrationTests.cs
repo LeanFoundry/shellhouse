@@ -100,7 +100,7 @@ public sealed class TerminalFolderSshdIntegrationTests
         // Not every server these run against has it.
         if ((await OutsideAsync("command -v tmux || true")).Length == 0) return;
 
-        string session = "elio-test-" + Guid.NewGuid().ToString("N")[..8];
+        string session = "shellhouse-test-" + Guid.NewGuid().ToString("N")[..8];
         await using SshTransport terminal = await TerminalAsync();
         await DoAsync(terminal, $"mkdir {folder}/a \"{folder}/b é\"");
         await terminal.WriteAsync(Encoding.UTF8.GetBytes($"tmux new -s {session} -c {folder}/a\r"), CancellationToken.None);

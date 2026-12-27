@@ -203,7 +203,7 @@ public static class SyncPairing
 /// </summary>
 public static class SyncLink
 {
-    private const string Prefix = "elio://sync/";
+    private const string Prefix = "shellhouse://sync/";
 
     /// <summary>The link for a code on a server.</summary>
     public static string Format(Uri server, string code)

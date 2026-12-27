@@ -433,7 +433,7 @@ public sealed class CloudImportCliTests
     public async Task CliRun_WithAnArgumentThatIsNotPlain_RunsNothing()
     {
         var error = await Assert.ThrowsAsync<CloudImportException>(() =>
-            CloudCli.RunAsync("definitely-not-a-tool-elio", "Test", ["list", "x&calc"], TimeSpan.FromSeconds(5), new Dictionary<string, string>(), CancellationToken.None));
+            CloudCli.RunAsync("definitely-not-a-tool-shellhouse", "Test", ["list", "x&calc"], TimeSpan.FromSeconds(5), new Dictionary<string, string>(), CancellationToken.None));
 
         Assert.DoesNotContain("calc", error.Message);
     }
@@ -441,12 +441,12 @@ public sealed class CloudImportCliTests
     [Fact]
     public async Task CliRun_AToolThatIsNotThere_SaysSo()
     {
-        Assert.Null(CloudCli.Locate("definitely-not-a-tool-elio"));
+        Assert.Null(CloudCli.Locate("definitely-not-a-tool-shellhouse"));
 
         var error = await Assert.ThrowsAsync<CloudImportException>(() =>
-            CloudCli.RunAsync("definitely-not-a-tool-elio", "Test", ["list"], TimeSpan.FromSeconds(5), new Dictionary<string, string>(), CancellationToken.None));
+            CloudCli.RunAsync("definitely-not-a-tool-shellhouse", "Test", ["list"], TimeSpan.FromSeconds(5), new Dictionary<string, string>(), CancellationToken.None));
 
-        Assert.Contains("definitely-not-a-tool-elio", error.Message);
+        Assert.Contains("definitely-not-a-tool-shellhouse", error.Message);
     }
 
     [Fact]
@@ -474,7 +474,7 @@ public sealed class CloudImportCliTests
     [Fact]
     public async Task CliRun_AToolThatIsABatchFile_GetsItsArgumentsAsTheyWere()
     {
-        DirectoryInfo folder = Directory.CreateTempSubdirectory("elio-cli-");
+        DirectoryInfo folder = Directory.CreateTempSubdirectory("shellhouse-cli-");
         try
         {
             string tool = Script(folder.FullName, "echo %*", "echo \"$@\"");
@@ -492,7 +492,7 @@ public sealed class CloudImportCliTests
     [Fact]
     public async Task CliRun_AToolThatRefuses_SaysWhatItSaid()
     {
-        DirectoryInfo folder = Directory.CreateTempSubdirectory("elio-cli-");
+        DirectoryInfo folder = Directory.CreateTempSubdirectory("shellhouse-cli-");
         try
         {
             string tool = Script(folder.FullName, "echo ERROR: Please run 'az login' to setup account. 1>&2\r\nexit /b 1", "echo \"ERROR: Please run 'az login' to setup account.\" >&2\nexit 1");

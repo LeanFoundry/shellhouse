@@ -91,7 +91,7 @@ public sealed class IronRdpConnector : IRdpConnector
 
             ClientConnectorState state = connector.ConsumeAndCastToClientConnectorState();
             if (state.EnumType != ClientConnectorStateType.Connected)
-                throw new IOException(L.T("The server sent the connection elsewhere, which Elio cannot follow yet."));
+                throw new IOException(L.T("The server sent the connection elsewhere, which Shellhouse cannot follow yet."));
 
             return new IronRdpSession(client, secure, framed, state.GetConnectedResult(), clipboard, audio, display, shared is not null, scaled?.Scale, step);
         }
@@ -175,7 +175,7 @@ public sealed class IronRdpConnector : IRdpConnector
         // A server that may turn out to be xrdp is asked for a size it can show from the start.
         (int width, int height) = RdpSizes.Fit(target.Width, target.Height, target.AllowWithoutNla ? RdpSizes.XrdpStep : 1);
         builder.SetDesktopSize((ushort)height, (ushort)width);
-        builder.ClientName = "Elio";
+        builder.ClientName = "Shellhouse";
         builder.ClientDir = "C:\\";
         builder.KeyboardType = KeyboardType.IbmEnhanced;
         builder.KeyboardFunctionalKeysCount = 12;
@@ -189,7 +189,7 @@ public sealed class IronRdpConnector : IRdpConnector
         if (shared is not null)
         {
             string name = Path.GetFileName(Path.TrimEndingDirectorySeparator(shared));
-            builder.AddRedirectedDrive(name.Length == 0 ? "Elio" : name, shared, false);
+            builder.AddRedirectedDrive(name.Length == 0 ? "Shellhouse" : name, shared, false);
         }
 
         return builder.Build();
@@ -239,7 +239,7 @@ public sealed class IronRdpConnector : IRdpConnector
             using (CredsspProcessGenerator generator = sequence.ProcessTsRequest(request))
             {
                 GeneratorState step = generator.Start();
-                if (!step.IsCompleted()) throw new IOException(L.T("The server asks for a kind of login Elio cannot do yet."));
+                if (!step.IsCompleted()) throw new IOException(L.T("The server asks for a kind of login Shellhouse cannot do yet."));
                 state = step.ClientStateIfCompleted;
             }
 

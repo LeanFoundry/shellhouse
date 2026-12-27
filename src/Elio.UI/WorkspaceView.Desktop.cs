@@ -140,11 +140,11 @@ public partial class WorkspaceView
         HostEntry host = pane.Host;
         if (!MacScreenAvailable)
         {
-            pane.ShowStatus(L.T("{0} is a Mac, and Macs do not use Remote Desktop. Elio can show a Mac's screen only on Windows and Android, so far.", host.Name));
+            pane.ShowStatus(L.T("{0} is a Mac, and Macs do not use Remote Desktop. Shellhouse can show a Mac's screen only on Windows and Android, so far.", host.Name));
             return;
         }
 
-        pane.ShowStatus(L.T("{0} is a Mac, and Macs do not use Remote Desktop. Elio shows a Mac's screen in another way.", host.Name), L.T("Open Mac screen"), () => _ = InsteadAsync());
+        pane.ShowStatus(L.T("{0} is a Mac, and Macs do not use Remote Desktop. Shellhouse shows a Mac's screen in another way.", host.Name), L.T("Open Mac screen"), () => _ = InsteadAsync());
 
         async Task InsteadAsync()
         {

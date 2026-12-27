@@ -55,7 +55,7 @@ public sealed partial class DialogHost
         FocusWhenShown(rows[0]);
 
         var list = new StackPanel { Spacing = 8 };
-        list.Children.Add(Paragraph(L.T("Elio kept these states on this device when your servers, groups, snippets, identities, workspaces or saved passwords and keys changed. Under each one is what going back to it would do now.")));
+        list.Children.Add(Paragraph(L.T("Shellhouse kept these states on this device when your servers, groups, snippets, identities, workspaces or saved passwords and keys changed. Under each one is what going back to it would do now.")));
         list.Children.AddRange(rows);
         Control frame = Frame(title, new ScrollViewer { MaxHeight = 420, Content = list, Padding = ScrollInset, Margin = ScrollOutset }, cancel, back);
         if (frame is Border card) card.Width = 520;

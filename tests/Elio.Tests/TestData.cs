@@ -12,7 +12,7 @@ namespace Elio.Tests;
 /// </summary>
 internal static class TestData
 {
-    public static string Root { get; } = Path.Combine(Path.GetTempPath(), "elio-tests-" + Guid.NewGuid().ToString("N"));
+    public static string Root { get; } = Path.Combine(Path.GetTempPath(), "shellhouse-tests-" + Guid.NewGuid().ToString("N"));
 
     [ModuleInitializer]
     internal static void Redirect()
@@ -21,7 +21,7 @@ internal static class TestData
         if (Environment.GetCommandLineArgs().Contains("fake-plugin")) return;
 
         Directory.CreateDirectory(Root);
-        Environment.SetEnvironmentVariable("ELIO_DATA_DIR", Root);
+        Environment.SetEnvironmentVariable("SHELLHOUSE_DATA_DIR", Root);
         AppDomain.CurrentDomain.ProcessExit += (_, _) => Delete(Root);
 
         // The app has one vault, made by whichever test asks for anything of the app first, and on a Mac its key would go
@@ -54,12 +54,12 @@ public abstract class TempDataDirectoryTest : IDisposable
     protected TempDataDirectoryTest()
     {
         Directory.CreateDirectory(DataDirectory);
-        Environment.SetEnvironmentVariable("ELIO_DATA_DIR", DataDirectory);
+        Environment.SetEnvironmentVariable("SHELLHOUSE_DATA_DIR", DataDirectory);
     }
 
     public void Dispose()
     {
-        Environment.SetEnvironmentVariable("ELIO_DATA_DIR", TestData.Root);
+        Environment.SetEnvironmentVariable("SHELLHOUSE_DATA_DIR", TestData.Root);
         TestData.Delete(DataDirectory);
         GC.SuppressFinalize(this);
     }

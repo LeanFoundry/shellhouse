@@ -216,7 +216,7 @@ public sealed class ShellScriptsTests : IDisposable
         if (!HasShell) return;
 
         // One that is there already, whoever made it, is not used: the next place is.
-        string name = "elio-test-" + Guid.NewGuid().ToString("N")[..8];
+        string name = "shellhouse-test-" + Guid.NewGuid().ToString("N")[..8];
         string temporary = Path.Combine(_folder, "with a space"), home = Path.Combine(_folder, "home");
         Directory.CreateDirectory(temporary);
         Directory.CreateDirectory(home);
@@ -246,7 +246,7 @@ public sealed class ShellScriptsTests : IDisposable
     {
         if (!HasShell) return;
 
-        string name = "elio-test-" + Guid.NewGuid().ToString("N")[..8];
+        string name = "shellhouse-test-" + Guid.NewGuid().ToString("N")[..8];
         string elsewhere = Path.Combine(_folder, "elsewhere"), home = Path.Combine(_folder, "home");
         Directory.CreateDirectory(home);
         File.CreateSymbolicLink("/tmp/" + name, elsewhere);

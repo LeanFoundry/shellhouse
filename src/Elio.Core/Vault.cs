@@ -56,8 +56,8 @@ public sealed class Vault
     /// </remarks>
     public string? KeyStoreHelp =>
         _available || _protector is not null || !OperatingSystem.IsLinux() ? null
-        : (SystemKeyStore.Supported ? L.T("Saved passwords are kept with the system's keyring, and none answered. Start one, such as GNOME Keyring, KWallet or KeePassXC, and start Elio again.")
-            : L.T("Saved passwords are kept with the system's keyring, and the secret-tool command that reaches it is not installed. Install the libsecret-tools package (libsecret on Fedora and Arch Linux) and start Elio again."))
+        : (SystemKeyStore.Supported ? L.T("Saved passwords are kept with the system's keyring, and none answered. Start one, such as GNOME Keyring, KWallet or KeePassXC, and start Shellhouse again.")
+            : L.T("Saved passwords are kept with the system's keyring, and the secret-tool command that reaches it is not installed. Install the libsecret-tools package (libsecret on Fedora and Arch Linux) and start Shellhouse again."))
           + " " + L.T("Or give the vault a password of your own, with \"Set a password for the vault\" in the command palette.");
 
     /// <summary>A note that something is not kept on this device, and after it what would change that, where something would.</summary>

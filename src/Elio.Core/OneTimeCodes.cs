@@ -173,7 +173,7 @@ public sealed class OneTimeKey
         int slash = head.IndexOf('/');
         string kind = slash < 0 ? head : head[..slash];
         if (kind.Equals("hotp", StringComparison.OrdinalIgnoreCase))
-            return Refuse(L.T("This address is for counter-based codes (HOTP), which are not supported. Elio works out time-based codes (TOTP) only."), out problem);
+            return Refuse(L.T("This address is for counter-based codes (HOTP), which are not supported. Shellhouse works out time-based codes (TOTP) only."), out problem);
         if (!kind.Equals("totp", StringComparison.OrdinalIgnoreCase)) return Refuse(NotAKey(), out problem);
 
         string? secret = null, algorithm = null, digitsText = null, periodText = null;

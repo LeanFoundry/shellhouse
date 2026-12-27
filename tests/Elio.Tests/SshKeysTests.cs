@@ -88,8 +88,8 @@ public sealed class SshKeysTests
     [InlineData("my key; rm -rf ~", "my-key-rm--rf")]
     [InlineData("$(reboot)", "reboot")]
     [InlineData("a\"b'c`d\\e\nf", "a-b-c-d-e-f")]
-    [InlineData("", "elio")]
-    [InlineData("'''", "elio")]
+    [InlineData("", "shellhouse")]
+    [InlineData("'''", "shellhouse")]
     public void SafeComment_LeavesNothingAShellWouldRead(string given, string expected) =>
         Assert.Equal(expected, SshKeys.SafeComment(given));
 

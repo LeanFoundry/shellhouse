@@ -1,25 +1,26 @@
 #!/usr/bin/env python3
-"""Draws Elio's icon, a prompt and a rising sun on a rounded square, and writes it in the sizes each platform wants.
+"""Draws Shellhouse's icon, a house with a prompt in it on a rounded square, and writes it in the sizes each platform wants.
 
 Run from the repository root:  python build/make-icons.py
 It needs nothing beyond Python itself. The same shape is drawn at runtime by src/Elio.Desktop/AppIcon.cs,
-so change both together.
+and docs/icon.svg is the same again, so change all three together.
 """
 import os
 import struct
 import zlib
 
-BACKGROUND = (0xFF, 0xB0, 0x20)
-MARK = (0x0E, 0x11, 0x16)
+BACKGROUND = (0x0F, 0x6B, 0x5C)
+HOUSE = (0xFF, 0xF4, 0xDC)
+PROMPT = (0xFF, 0xC2, 0x47)
 SAMPLES = 4  # each pixel is the average of this many points a side, which smooths the edges
 
-# The mark on a 64 by 64 grid: a prompt, and beside it the sun coming up over a line.
+# The mark on a 64 by 64 grid, as strokes with round ends: where each starts and ends, half its width, its color.
 STROKES = (
-    ((17, 22), (27, 32), 2.6), ((27, 32), (17, 42), 2.6),  # the ">"
-    ((43, 19), (43, 23), 1.5), ((34.5, 22.5), (37, 25), 1.5), ((51.5, 22.5), (49, 25), 1.5),  # the rays
+    ((12, 31), (32, 13), 2.75, HOUSE), ((32, 13), (52, 31), 2.75, HOUSE),  # the roof
+    ((17, 32), (17, 50), 2.75, HOUSE), ((17, 50), (47, 50), 2.75, HOUSE), ((47, 50), (47, 32), 2.75, HOUSE),  # the walls
+    ((26, 31), (32, 36.5), 2.25, PROMPT), ((32, 36.5), (26, 42), 2.25, PROMPT),  # the ">"
+    ((35, 42), (39, 42), 2.25, PROMPT),  # the "_"
 )
-SUN = (43, 37, 9)  # center and radius; only the half above the center is drawn
-LINE = (32.5, 40, 53.5, 44)
 
 
 def near(x, y, start, end, reach):
@@ -30,24 +31,17 @@ def near(x, y, start, end, reach):
     return (x - ax - along * dx) ** 2 + (y - ay - along * dy) ** 2 <= reach * reach
 
 
-def covered(x, y):
+def covered(x, y, corner):
     """What is at a point of the 64 by 64 design: None outside the square, else the color there."""
-    corner = 14
     cx = min(max(x, corner), 64 - corner)
     cy = min(max(y, corner), 64 - corner)
     if (x - cx) ** 2 + (y - cy) ** 2 > corner ** 2:
         return None
 
-    if any(near(x, y, start, end, reach) for start, end, reach in STROKES):
-        return MARK
-    if y <= SUN[1] and (x - SUN[0]) ** 2 + (y - SUN[1]) ** 2 <= SUN[2] ** 2:
-        return MARK
-    if LINE[0] <= x <= LINE[2] and LINE[1] <= y <= LINE[3]:
-        return MARK
-    return BACKGROUND
+    return next((color for start, end, reach, color in STROKES if near(x, y, start, end, reach)), BACKGROUND)
 
 
-def draw(size):
+def draw(size, corner):
     """The icon as rows of RGBA bytes."""
     rows = []
     for py in range(size):
@@ -56,7 +50,7 @@ def draw(size):
             red = green = blue = alpha = 0
             for sy in range(SAMPLES):
                 for sx in range(SAMPLES):
-                    color = covered((px + (sx + 0.5) / SAMPLES) * 64 / size, (py + (sy + 0.5) / SAMPLES) * 64 / size)
+                    color = covered((px + (sx + 0.5) / SAMPLES) * 64 / size, (py + (sy + 0.5) / SAMPLES) * 64 / size, corner)
                     if color is not None:
                         red += color[0]
                         green += color[1]
@@ -68,12 +62,12 @@ def draw(size):
     return rows
 
 
-def png(size):
+def png(size, corner=14):
     def chunk(kind, data):
         body = kind + data
         return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
 
-    pixels = b"".join(b"\x00" + row for row in draw(size))
+    pixels = b"".join(b"\x00" + row for row in draw(size, corner))
     header = struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(pixels, 9)) + chunk(b"IEND", b"")
 
@@ -97,6 +91,10 @@ def write(path, data):
 
 
 if __name__ == "__main__":
-    write("src/Elio.Desktop/elio.ico", ico([16, 24, 32, 48, 64, 256]))
+    write("src/Elio.Desktop/shellhouse.ico", ico([16, 24, 32, 48, 64, 256]))
     for density, size in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)):
         write(f"src/Elio.Android/Resources/mipmap-{density}/icon.png", png(size))
+    write("build/icon-512.png", png(512))
+    write("build/icon-1024.png", png(1024))
+    # iOS rounds the corners itself.
+    write("src/Elio.iOS/Assets.xcassets/AppIcon.appiconset/icon-1024.png", png(1024, 0))

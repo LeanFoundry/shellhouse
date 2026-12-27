@@ -37,7 +37,7 @@ public partial class MainView
                 await OpenSyncLinkAsync(link);
                 break;
             case LaunchKind.Invalid:
-                await Dialogs.ShowMessageAsync("Elio", request.Error ?? L.T("That is not a link Elio can open."));
+                await Dialogs.ShowMessageAsync("Shellhouse", request.Error ?? L.T("That is not a link Shellhouse can open."));
                 break;
         }
     }
@@ -71,8 +71,8 @@ public partial class MainView
         if (fromLink)
         {
             string question = saved is null
-                ? L.T("A link asks Elio to connect to {0}. Connect?", shown)
-                : L.T("A link asks Elio to connect to {0}, saved as \"{1}\". Connect?", shown, saved.Name);
+                ? L.T("A link asks Shellhouse to connect to {0}. Connect?", shown)
+                : L.T("A link asks Shellhouse to connect to {0}, saved as \"{1}\". Connect?", shown, saved.Name);
             if (!await Dialogs.ConfirmAsync(L.T("Open link"), question, L.T("Connect"))) return;
         }
 
@@ -111,11 +111,11 @@ public partial class MainView
     {
         if (FindByName(name) is not HostEntry host)
         {
-            await Dialogs.ShowMessageAsync("Elio", L.T("There is no server called \"{0}\".", name));
+            await Dialogs.ShowMessageAsync("Shellhouse", L.T("There is no server called \"{0}\".", name));
             return;
         }
 
-        if (fromLink && !await Dialogs.ConfirmAsync(L.T("Open link"), L.T("A link asks Elio to connect to \"{0}\". Connect?", host.Name), L.T("Connect"))) return;
+        if (fromLink && !await Dialogs.ConfirmAsync(L.T("Open link"), L.T("A link asks Shellhouse to connect to \"{0}\". Connect?", host.Name), L.T("Connect"))) return;
         await Workspace.OpenAsync(host);
     }
 
@@ -128,7 +128,7 @@ public partial class MainView
             return;
         }
 
-        if (fromLink && !await Dialogs.ConfirmAsync(L.T("Open link"), L.T("A link asks Elio to open the workspace \"{0}\". Open it?", workspace.Name), L.T("Open"))) return;
+        if (fromLink && !await Dialogs.ConfirmAsync(L.T("Open link"), L.T("A link asks Shellhouse to open the workspace \"{0}\". Open it?", workspace.Name), L.T("Open"))) return;
         await OpenWorkspaceAsync(workspace);
     }
 }

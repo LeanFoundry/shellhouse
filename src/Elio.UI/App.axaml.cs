@@ -104,7 +104,7 @@ public partial class App : Application
                 _ = window.View.OpenVaultThenRestoreAsync();
                 UpdateCheck.Start();
                 if (CrashLog.TakeUnseen() is string report)
-                    window.View.Workspace.ShowNotice(Elio.Core.L.T("Elio closed unexpectedly last time. A report was saved on this computer, and nothing was sent anywhere: {0}", report));
+                    window.View.Workspace.ShowNotice(Elio.Core.L.T("Shellhouse closed unexpectedly last time. A report was saved on this computer, and nothing was sent anywhere: {0}", report));
                 break;
             case IActivityApplicationLifetime activity:
                 // Android takes the app's screen down and makes a new one as it sees fit: when the app was swiped away and

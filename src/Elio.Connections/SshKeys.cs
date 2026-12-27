@@ -164,7 +164,7 @@ public static partial class SshKeys
     {
         string safe = UnsafeInComment().Replace(text.Trim(), "-").Trim('-');
         if (safe.Length > MaxCommentLength) safe = safe[..MaxCommentLength];
-        return safe.Length == 0 ? "elio" : safe;
+        return safe.Length == 0 ? "shellhouse" : safe;
     }
 
     /// <summary>What <see cref="InstallCommand"/> prints when it added the key.</summary>

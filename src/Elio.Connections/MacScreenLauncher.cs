@@ -26,8 +26,8 @@ public sealed class MacScreenLink(Stream stream, string token, IDisposable carri
 /// </summary>
 public static class MacScreenLauncher
 {
-    private const string Folder = "Library/Application Support/Elio/desktop-host";
-    private const string App = "Elio Desktop Host.app";
+    private const string Folder = "Library/Application Support/Shellhouse/desktop-host";
+    private const string App = "Shellhouse Desktop Host.app";
 
     private static readonly Lazy<byte[]?> Embedded = new(() =>
     {
@@ -43,7 +43,7 @@ public static class MacScreenLauncher
 
     public static async Task<MacScreenLink> StartAsync(IReadOnlyList<SshEndpoint> path, HostKeyPolicy policy, MacScreenWish wish, CancellationToken cancellation)
     {
-        byte[] helper = Helper ?? throw new InvalidOperationException(L.T("This build of Elio does not carry the helper for a Mac."));
+        byte[] helper = Helper ?? throw new InvalidOperationException(L.T("This build of Shellhouse does not carry the helper for a Mac."));
         string version = Convert.ToHexString(SHA256.HashData(helper))[..16];
         string id = RandomNumberGenerator.GetHexString(12, lowercase: true);
         string token = RandomNumberGenerator.GetHexString(48, lowercase: true);

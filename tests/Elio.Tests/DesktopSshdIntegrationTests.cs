@@ -44,7 +44,7 @@ public sealed class DesktopSshdIntegrationTests
     [SshdFact]
     public async Task ASocketOnTheServer_IsSpokenTo()
     {
-        string socket = "/tmp/elio-socket-" + Guid.NewGuid().ToString("N");
+        string socket = "/tmp/shellhouse-socket-" + Guid.NewGuid().ToString("N");
         using SshClient server = await ConnectAsync();
         await WithAgentAsync(socket, async () =>
         {
@@ -75,7 +75,7 @@ public sealed class DesktopSshdIntegrationTests
     {
         // The cookies are in a file that only programs that already run there know of.
         const int Display = 4711;
-        string cookies = "/tmp/elio cookies " + Guid.NewGuid().ToString("N");
+        string cookies = "/tmp/shellhouse cookies " + Guid.NewGuid().ToString("N");
         using SshClient server = await ConnectAsync();
         string sleeps = await ShellSshdIntegrationTests.OutsideAsync(
             $"mkdir -p /tmp/.X11-unix; rm -f /tmp/.X11-unix/X{Display}; printf '\\001\\000\\000\\002pc\\000\\0044711\\000\\022MIT-MAGIC-COOKIE-1\\000\\020abcdefghijklmnop' > '{cookies}'; XAUTHORITY='{cookies}' nohup sleep 60 > /dev/null 2>&1 & echo $!");
@@ -130,8 +130,8 @@ public sealed class DesktopSshdIntegrationTests
     public async Task PastedFilesOfEarlierDays_AreTakenAwayWhereverTheyAre(string place)
     {
         // One of an earlier day, one of today, and one that has only a similar name.
-        string old = $"{place}/elio-paste-{Guid.NewGuid().ToString("N")[..8]}";
-        string today = $"{place}/elio-paste-{Guid.NewGuid().ToString("N")[..8]}";
+        string old = $"{place}/shellhouse-paste-{Guid.NewGuid().ToString("N")[..8]}";
+        string today = $"{place}/shellhouse-paste-{Guid.NewGuid().ToString("N")[..8]}";
         string all = $"\"{old}\" \"{today}\" \"{old}-mine\"";
         using SshTunnel tunnel = await SshTunnel.OpenAsync([Target.Endpoint()], (_, _) => true, 5900, CancellationToken.None).WaitAsync(Patience);
         string? made = null;

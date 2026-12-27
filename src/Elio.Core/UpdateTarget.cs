@@ -46,12 +46,12 @@ public sealed record UpdateTarget(string AssetName, string ProgramName, UpdateAr
     {
         if (system == OSPlatform.Linux && !string.IsNullOrEmpty(appImage)) return null;
 
-        if (system == OSPlatform.Windows && processor == Architecture.X64) return new("elio-win-x64.zip", "elio.exe", UpdateArchive.Zip);
-        if (system == OSPlatform.Windows && processor == Architecture.Arm64) return new("elio-win-arm64.zip", "elio.exe", UpdateArchive.Zip);
-        if (system == OSPlatform.OSX && processor == Architecture.Arm64) return new("elio-osx-arm64.zip", "elio", UpdateArchive.MacApp);
-        if (system == OSPlatform.OSX && processor == Architecture.X64) return new("elio-osx-x64.zip", "elio", UpdateArchive.MacApp);
-        if (system == OSPlatform.Linux && processor == Architecture.X64) return new("elio-linux-x64.tar.gz", "elio", UpdateArchive.TarGz);
-        if (system == OSPlatform.Linux && processor == Architecture.Arm64) return new("elio-linux-arm64.tar.gz", "elio", UpdateArchive.TarGz);
+        if (system == OSPlatform.Windows && processor == Architecture.X64) return new("shellhouse-win-x64.zip", "shellhouse.exe", UpdateArchive.Zip);
+        if (system == OSPlatform.Windows && processor == Architecture.Arm64) return new("shellhouse-win-arm64.zip", "shellhouse.exe", UpdateArchive.Zip);
+        if (system == OSPlatform.OSX && processor == Architecture.Arm64) return new("shellhouse-osx-arm64.zip", "shellhouse", UpdateArchive.MacApp);
+        if (system == OSPlatform.OSX && processor == Architecture.X64) return new("shellhouse-osx-x64.zip", "shellhouse", UpdateArchive.MacApp);
+        if (system == OSPlatform.Linux && processor == Architecture.X64) return new("shellhouse-linux-x64.tar.gz", "shellhouse", UpdateArchive.TarGz);
+        if (system == OSPlatform.Linux && processor == Architecture.Arm64) return new("shellhouse-linux-arm64.tar.gz", "shellhouse", UpdateArchive.TarGz);
         return null;
     }
 }

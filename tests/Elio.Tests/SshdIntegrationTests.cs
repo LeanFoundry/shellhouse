@@ -73,7 +73,7 @@ public sealed class SshdIntegrationTests : TempDataDirectoryTest
     // A folder of its own on the server for one test, removed afterwards.
     private static async Task<string> RemoteFolderAsync(SftpConnection connection)
     {
-        string folder = RemotePath.Combine(connection.HomeDirectory, "elio-test-" + Guid.NewGuid().ToString("N"));
+        string folder = RemotePath.Combine(connection.HomeDirectory, "shellhouse-test-" + Guid.NewGuid().ToString("N"));
         await connection.CreateDirectoryAsync(folder, CancellationToken.None);
         return folder;
     }

@@ -280,7 +280,7 @@ public sealed class HostAuthorityTests
     [InlineData("made-up")]
     public void KeyType_ElioCannotVerify_IsRefusedByName(string type) =>
         Assert.Equal(
-            L.T("Elio cannot verify certificates signed with a key of type {0}.", type),
+            L.T("Shellhouse cannot verify certificates signed with a key of type {0}.", type),
             MessageOf($"@cert-authority * {type} {Convert.ToBase64String(new WireWriter().Text(type).Bytes(new byte[32]).ToArray())}"));
 
     [Fact]
@@ -288,7 +288,7 @@ public sealed class HostAuthorityTests
     {
         string message = MessageOf($"@cert-authority * {new string('x', 300)}\u200B\u202E AAAA");
 
-        Assert.Equal(L.T("Elio cannot verify certificates signed with a key of type {0}.", new string('x', 40)), message);
+        Assert.Equal(L.T("Shellhouse cannot verify certificates signed with a key of type {0}.", new string('x', 40)), message);
     }
 
     [Theory]

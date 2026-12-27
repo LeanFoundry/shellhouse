@@ -8,7 +8,7 @@ namespace Elio.UI;
 /// <content>Saving the server list to a file and reading one back, for carrying it somewhere sync does not reach.</content>
 public partial class MainView
 {
-    private static readonly FilePickerFileType LibraryFiles = new("Elio") { Patterns = ["*" + LibraryFile.Extension, "*.json"] };
+    private static readonly FilePickerFileType LibraryFiles = new("Shellhouse") { Patterns = ["*" + LibraryFile.Extension, "*.json"] };
 
     /// <summary>Asks where to, and writes the servers, groups and commands there. Passwords stay behind.</summary>
     public async Task ExportServersAsync()
@@ -46,7 +46,7 @@ public partial class MainView
         IStorageFile? file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = title,
-            SuggestedFileName = "elio.ssh-config",
+            SuggestedFileName = "shellhouse.ssh-config",
             FileTypeChoices = [new FilePickerFileType("OpenSSH config") { Patterns = ["*"] }],
         });
         if (file is null) return;
@@ -98,7 +98,7 @@ public partial class MainView
 
             string note = library is not null
                 ? L.T("{0} new servers added.", HostList.Merge(library))
-                : L.T("That file does not hold a list of servers from Elio.");
+                : L.T("That file does not hold a list of servers from Shellhouse.");
             await Dialogs.ShowMessageAsync(L.T("Import servers from a file"), note);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

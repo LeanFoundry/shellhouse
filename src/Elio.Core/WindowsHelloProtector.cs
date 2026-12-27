@@ -175,7 +175,7 @@ public sealed class WindowsHelloProtector : IKeyProtector
         if (blob.Length <= HeaderSize + NonceSize + TagSize)
             throw new VaultLockedException(VaultLockReason.Failed, L.T("The vault's key file is damaged."));
         if (blob[Magic.Length] != Version)
-            throw new VaultLockedException(VaultLockReason.Failed, L.T("The vault was locked by a newer version of Elio."));
+            throw new VaultLockedException(VaultLockReason.Failed, L.T("The vault was locked by a newer version of Shellhouse."));
 
         if (Recall(blob) is byte[] remembered) return remembered;
         if (!prompt) return null;

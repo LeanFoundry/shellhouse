@@ -7,7 +7,7 @@ public sealed class OwnerPipeTests
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(20);
 
-    private static string NewAddress() => OwnerPipe.AddressFor("elio-test-" + Guid.NewGuid().ToString("N")[..12]);
+    private static string NewAddress() => OwnerPipe.AddressFor("shellhouse-test-" + Guid.NewGuid().ToString("N")[..12]);
 
     private static async Task<Stream> ConnectAsync(string address) => await OwnerPipe.ConnectAsync(address, Patience, CancellationToken.None) ?? throw new IOException("Nobody answered.");
 

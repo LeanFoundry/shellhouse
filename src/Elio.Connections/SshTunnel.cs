@@ -130,8 +130,8 @@ public sealed class SshTunnel : IDisposable
         // any login shell. What is taken away has exactly the names that mktemp gives, so a folder of the user's own stays,
         // and the slashes at the end have find look into a place that is only a link.
         const string Make =
-            "umask 077; find /var/tmp/ \"$HOME/.cache/\" \"$HOME/\" -maxdepth 1 -type d -name \"elio-paste-????????\" -user \"$(id -u)\" -mtime +0 -exec rm -rf {} + 2>/dev/null; " +
-            "for d in /var/tmp \"$HOME/.cache\" \"$HOME\"; do f=$(mktemp -d \"$d/elio-paste-XXXXXXXX\" 2>/dev/null) && echo \"folder $f\" && break; done";
+            "umask 077; find /var/tmp/ \"$HOME/.cache/\" \"$HOME/\" -maxdepth 1 -type d -name \"shellhouse-paste-????????\" -user \"$(id -u)\" -mtime +0 -exec rm -rf {} + 2>/dev/null; " +
+            "for d in /var/tmp \"$HOME/.cache\" \"$HOME\"; do f=$(mktemp -d \"$d/shellhouse-paste-XXXXXXXX\" 2>/dev/null) && echo \"folder $f\" && break; done";
         using SshCommand command = _chain.Last.CreateCommand("sh -c '" + Make + "'");
         await command.ExecuteAsync(cancellation).ConfigureAwait(false);
         return command.Result.Split('\n').LastOrDefault(line => line.StartsWith("folder /", StringComparison.Ordinal))?["folder ".Length..].TrimEnd();
@@ -145,7 +145,7 @@ public sealed class SshTunnel : IDisposable
             if (from.OriginatorHost == "127.0.0.1" && _own.Remove(from.OriginatorPort)) return;
         }
 
-        throw new SshException("Only Elio itself may connect to this port.");
+        throw new SshException("Only Shellhouse itself may connect to this port.");
     }
 
     public void Dispose() => _chain.Dispose();

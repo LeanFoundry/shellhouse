@@ -33,8 +33,8 @@ public sealed class QrCodeTests
     [Theory]
     [InlineData("a")]
     [InlineData("HELLO WORLD")]
-    [InlineData("elio://sync/N5P43-CTFNS-CFHJP-4Y659?s=sync.elio.sh")]
-    [InlineData("elio://sync/N5P43-CTFNS-CFHJP-4Y659?s=http%3A%2F%2F127.0.0.1%3A58231%2F")]
+    [InlineData("shellhouse://sync/N5P43-CTFNS-CFHJP-4Y659?s=sync.elio.sh")]
+    [InlineData("shellhouse://sync/N5P43-CTFNS-CFHJP-4Y659?s=http%3A%2F%2F127.0.0.1%3A58231%2F")]
     [InlineData("Türkçe ve 日本語 de okunur")]
     public void WhatIsDrawn_IsReadBackTheSame(string text)
     {
@@ -91,9 +91,9 @@ public sealed class QrCodeTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("https://example.com/")]
-    [InlineData("elio://sync/TOO-SHORT")]
-    [InlineData("elio://sync/N5P43-CTFNS-CFHJP-4Y659?s=javascript%3Aalert(1)")]
-    [InlineData("elio://other/N5P43-CTFNS-CFHJP-4Y659")]
+    [InlineData("shellhouse://sync/TOO-SHORT")]
+    [InlineData("shellhouse://sync/N5P43-CTFNS-CFHJP-4Y659?s=javascript%3Aalert(1)")]
+    [InlineData("shellhouse://other/N5P43-CTFNS-CFHJP-4Y659")]
     public void SyncLink_RefusesWhatIsNotOne(string? text)
     {
         Assert.False(SyncLink.TryParse(text, out _, out _));

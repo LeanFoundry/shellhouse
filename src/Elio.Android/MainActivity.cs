@@ -12,7 +12,7 @@ namespace Elio.Android;
 
 // One window for the whole app, so that a link opened while Elio is running comes to it and does not start a second one.
 [Activity(
-    Label = "Elio",
+    Label = "Shellhouse",
     Icon = "@mipmap/icon",
     Theme = "@style/Theme.AppCompat.NoActionBar",
     MainLauncher = true,
@@ -23,14 +23,14 @@ namespace Elio.Android;
 [IntentFilter(
     [Intent.ActionView],
     Categories = [Intent.CategoryDefault, Intent.CategoryBrowsable],
-    DataScheme = "elio",
+    DataScheme = "shellhouse",
     DataHost = "sync")]
 
 // elio://connect/<server> and elio://workspace/<name>, and ssh:// links clicked in a browser or a chat. Elio asks before it follows one.
 [IntentFilter(
     [Intent.ActionView],
     Categories = [Intent.CategoryDefault, Intent.CategoryBrowsable],
-    DataSchemes = ["elio"],
+    DataSchemes = ["shellhouse"],
     DataHosts = ["connect", "workspace"])]
 [IntentFilter(
     [Intent.ActionView],

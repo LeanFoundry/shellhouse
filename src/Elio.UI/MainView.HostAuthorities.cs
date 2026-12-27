@@ -63,7 +63,7 @@ public partial class MainView
 
     private async Task RemoveHostAuthorityAsync(HostAuthority authority)
     {
-        string message = L.T("The authority {0} will no longer be trusted for {1}. Servers it vouched for are asked about again, like any server Elio does not know yet.", authority.Fingerprint, authority.Patterns);
+        string message = L.T("The authority {0} will no longer be trusted for {1}. Servers it vouched for are asked about again, like any server Shellhouse does not know yet.", authority.Fingerprint, authority.Patterns);
         if (!await Dialogs.ConfirmAsync(L.T("Remove certificate authority"), message, L.T("Remove"), danger: true)) return;
 
         try

@@ -50,7 +50,7 @@ public sealed class LocalShellTransport : ITerminalTransport
     {
         _pty = pty;
         Description = description;
-        new Thread(ReadLoop) { IsBackground = true, Name = "Elio local shell" }.Start();
+        new Thread(ReadLoop) { IsBackground = true, Name = "Shellhouse local shell" }.Start();
     }
 
     /// <inheritdoc />
@@ -537,7 +537,7 @@ internal sealed unsafe partial class UnixPty : IPty
             while (waitpid(pid, out _, 0) < 0 && Marshal.GetLastPInvokeError() == Interrupted)
             {
             }
-        }) { IsBackground = true, Name = "Elio shell wait" }.Start();
+        }) { IsBackground = true, Name = "Shellhouse shell wait" }.Start();
     }
 
     public int ProcessId => _pid;

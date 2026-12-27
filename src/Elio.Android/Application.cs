@@ -10,7 +10,7 @@ namespace Elio.Android;
 [Application]
 public class Application(nint javaReference, JniHandleOwnership transfer) : AvaloniaAndroidApplication<App>(javaReference, transfer)
 {
-    private const string LogTag = "Elio";
+    private const string LogTag = "Shellhouse";
 
     // Before anything asks for the vault, so its key is kept by the device from the first run. Here and not in
     // OnCreate: the runtime may set up AppServices, and the vault with it, on the way into a method that

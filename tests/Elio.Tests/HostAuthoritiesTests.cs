@@ -150,7 +150,7 @@ public sealed class HostAuthoritiesTests : TempDataDirectoryTest
         Assert.DoesNotContain(Directory.GetFiles(DataDirectory), file => Holds(File.ReadAllText(file), Convert.ToBase64String(removed.Key)));
         Assert.DoesNotContain(Directory.GetFiles(DataDirectory), file => Holds(File.ReadAllText(file), "removed.example.com"));
 
-        File.WriteAllText(FilePath, "{ this is not what Elio wrote");
+        File.WriteAllText(FilePath, "{ this is not what Shellhouse wrote");
 
         Assert.Empty(HostAuthorities.Load());
     }

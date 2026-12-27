@@ -100,9 +100,9 @@ public static class ProgramNotifications
     /// </summary>
     internal static IReadOnlyList<string> LinuxArguments(SystemNotification notification) =>
     [
-        "--app-name=Elio",
-        "--icon=elio",
-        "--hint=string:desktop-entry:elio",
+        "--app-name=Shellhouse",
+        "--icon=shellhouse",
+        "--hint=string:desktop-entry:shellhouse",
         "--",
         notification.Title,
         LinuxBody(notification.Text),

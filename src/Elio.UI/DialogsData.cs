@@ -25,7 +25,7 @@ public sealed partial class DialogHost
             Children =
             {
                 everywhere,
-                Label(L.T("This is for an Elio that is taken along, or for a copy of its folder. Whoever gets hold of the files can then try passwords on them, so choose a long one. Without it, the vault opens only for your Windows account on this computer.")),
+                Label(L.T("This is for an Shellhouse that is taken along, or for a copy of its folder. Whoever gets hold of the files can then try passwords on them, so choose a long one. Without it, the vault opens only for your Windows account on this computer.")),
             },
         };
 
@@ -54,8 +54,8 @@ public sealed partial class DialogHost
 
         // Beside the program means inside of it on a Mac, where an update would take the folder away.
         if (ElioPaths.IsPortable) Say(L.T("Portable mode: this folder is beside the program. Take the two of them to another computer, and everything is there."));
-        else if (ElioPaths.CustomDirectory is not null) Say(L.T("It was chosen with the variable {0}.", "ELIO_DATA_DIR"));
-        else if (!OperatingSystem.IsMacOS()) Say(L.T("To take Elio along, for example on a USB drive, copy the program there and this folder beside it, under the name \"{0}\".", "data"));
+        else if (ElioPaths.CustomDirectory is not null) Say(L.T("It was chosen with the variable {0}.", "SHELLHOUSE_DATA_DIR"));
+        else if (!OperatingSystem.IsMacOS()) Say(L.T("To take Shellhouse along, for example on a USB drive, copy the program there and this folder beside it, under the name \"{0}\".", "data"));
 
         var buttons = new WrapPanel { ItemSpacing = 8, LineSpacing = 8, Children = { open } };
         if (vault.IsAvailable)

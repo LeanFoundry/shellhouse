@@ -15,8 +15,8 @@ public static class SshConfigExport
     public static string Write(HostLibrary library, Func<Identity, string?>? keyFileOf = null)
     {
         var text = new StringBuilder();
-        text.Append("# Written by Elio on ").Append(DateTime.UtcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)).Append(".\n");
-        text.Append("# Passwords and keys kept in Elio's vault are not in this file.\n");
+        text.Append("# Written by Shellhouse on ").Append(DateTime.UtcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)).Append(".\n");
+        text.Append("# Passwords and keys kept in Shellhouse's vault are not in this file.\n");
 
         List<HostEntry> servers = library.Hosts
             .Where(h => h.Kind == HostKind.Ssh && h.Address.Length > 0)
@@ -48,7 +48,7 @@ public static class SshConfigExport
                 }
                 else
                 {
-                    text.Append("    # Logs in with the key of the identity \"").Append(OneLine(identity.Name)).Append("\", which is kept in Elio's vault.\n");
+                    text.Append("    # Logs in with the key of the identity \"").Append(OneLine(identity.Name)).Append("\", which is kept in Shellhouse's vault.\n");
                 }
             }
 

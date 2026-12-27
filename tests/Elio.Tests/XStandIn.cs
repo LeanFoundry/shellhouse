@@ -109,7 +109,7 @@ internal sealed class XStandIn : IDisposable
         var answered = new TaskCompletionSource<uint>(TaskCreationOptions.RunContinuationsAsynchronously);
         lock (_gate)
         {
-            Assert.True(IsElios(selection), $"Elio does not have {selection}.");
+            Assert.True(IsElios(selection), $"Shellhouse does not have {selection}.");
             _answered = answered;
             Tell(30, 0, _time, _elio, Pasting, AtomOf(selection), AtomOf(form), into is null ? 0 : AtomOf(into));
         }
@@ -130,7 +130,7 @@ internal sealed class XStandIn : IDisposable
     /// <summary>The forms in which Elio says that it has something.</summary>
     public async Task<string[]> FormsAsync(string selection = "CLIPBOARD")
     {
-        (string type, byte format, byte[] data) = await PasteAsync("TARGETS", selection) ?? throw new InvalidOperationException("Elio says nothing of what it has.");
+        (string type, byte format, byte[] data) = await PasteAsync("TARGETS", selection) ?? throw new InvalidOperationException("Shellhouse says nothing of what it has.");
         Assert.Equal(("ATOM", (byte)32), (type, format));
         lock (_gate) return [.. Enumerable.Range(0, data.Length / 4).Select(i => _atoms[(int)Word(data, i * 4)])];
     }
@@ -384,7 +384,7 @@ internal sealed class XStandIn : IDisposable
     {
         if (window != _elio || type != 0 || from != 0)
         {
-            Refuse(3, 20, "A property that is not Elio's.");
+            Refuse(3, 20, "A property that is not Shellhouse's.");
             return;
         }
 

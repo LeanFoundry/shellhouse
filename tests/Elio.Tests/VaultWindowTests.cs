@@ -61,7 +61,7 @@ public sealed class VaultWindowTests : IDisposable
     {
         window.Run(L.T("Set a password for the vault"));
         Answer(window, password, password);
-        ReadMessage(window, L.T("The vault has a password now. Elio asks for it each time it starts."));
+        ReadMessage(window, L.T("The vault has a password now. Shellhouse asks for it each time it starts."));
         Assert.True(AppServices.Vault.PasswordEnabled);
     }
 
@@ -255,7 +255,7 @@ public sealed class VaultWindowTests : IDisposable
         Assert.False(elsewhere.IsChecked);
         window.Click(elsewhere);
         Answer(window, First, First);
-        ReadMessage(window, L.T("The vault has a password now. Elio asks for it each time it starts."));
+        ReadMessage(window, L.T("The vault has a password now. Shellhouse asks for it each time it starts."));
         Assert.True(vault.OpensElsewhere);
         Assert.Equal("the server's own password", vault.Get(_server));
 
@@ -274,7 +274,7 @@ public sealed class VaultWindowTests : IDisposable
         ReadMessage(window, L.T("The vault's password was changed."));
         Assert.False(vault.OpensElsewhere);
         Assert.True(vault.IsPassword(Second));
-        Assert.True(window.Offers(L.T("Open Elio's data folder")));
+        Assert.True(window.Offers(L.T("Open Shellhouse's data folder")));
     });
 
     [Fact]

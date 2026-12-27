@@ -1,12 +1,12 @@
 #!/bin/sh
-# Makes the key that releases of Elio are signed with, so that copies of Elio can install updates from them.
+# Makes the key that releases of Shellhouse are signed with, so that copies of Shellhouse can install updates from them.
 #
 #   sh build/update-key.sh <file to write the private key to>
 #
 # The private half is written to the file you name, and nowhere else. The public half is added to
-# src/Elio.Core/update-keys.txt, which is built into every copy of Elio. Needs openssl.
+# src/Elio.Core/update-keys.txt, which is built into every copy of Shellhouse. Needs openssl.
 #
-# What to do with the private key: it is the one thing that stands between the people who use Elio and a
+# What to do with the private key: it is the one thing that stands between the people who use Shellhouse and a
 # false update, so it goes into the repository secret UPDATE_SIGNING_KEY and into a password manager, and the
 # file is deleted. It is never committed, and it is not needed anywhere else.
 set -eu

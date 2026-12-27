@@ -258,7 +258,7 @@ public sealed partial class WorkspaceView
 
         // Said where the switch was turned: what the readout costs, and that it is on, since with no SSH server in
         // front, or one that cannot answer, there is nothing else to see.
-        ShowNotice(L.T("While this is on, Elio runs a short command on the SSH server in front every {0} seconds. A server that records commands records it too.", (int)ServerWatch.Interval.TotalSeconds));
+        ShowNotice(L.T("While this is on, Shellhouse runs a short command on the SSH server in front every {0} seconds. A server that records commands records it too.", (int)ServerWatch.Interval.TotalSeconds));
         _statusNotice = _updateBar.Child;
     }
 

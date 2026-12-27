@@ -912,7 +912,7 @@ public sealed partial class WorkspaceView : UserControl
             buttons.Add(install);
         }
 
-        ShowBar(L.T("Elio {0} is available.", release.Version), buttons);
+        ShowBar(L.T("Shellhouse {0} is available.", release.Version), buttons);
     }
 
     /// <summary>
@@ -922,7 +922,7 @@ public sealed partial class WorkspaceView : UserControl
     /// </summary>
     private async Task InstallUpdateAsync(ReleaseInfo release)
     {
-        ShowBar(L.T("Downloading Elio {0}…", release.Version), []);
+        ShowBar(L.T("Downloading Shellhouse {0}…", release.Version), []);
         int shown = -1;
         var progress = new Progress<double>(fraction =>
         {
@@ -931,7 +931,7 @@ public sealed partial class WorkspaceView : UserControl
             if (percent == shown) return;
 
             shown = percent;
-            ShowBar(L.T("Downloading Elio {0}… {1}%", release.Version, percent), []);
+            ShowBar(L.T("Downloading Shellhouse {0}… {1}%", release.Version, percent), []);
         });
         try
         {
@@ -939,18 +939,18 @@ public sealed partial class WorkspaceView : UserControl
         }
         catch (Exception ex) when (ex is UpdateException or IOException or UnauthorizedAccessException)
         {
-            ShowNotice(L.T("Could not update Elio: {0}", ErrorText.Of(ex)), L.T("Open the download page"), () => _ = AppServices.OpenUrlAsync(this, release.Page));
+            ShowNotice(L.T("Could not update Shellhouse: {0}", ErrorText.Of(ex)), L.T("Open the download page"), () => _ = AppServices.OpenUrlAsync(this, release.Page));
             return;
         }
 
         // The new version is in place. If it cannot be started from here, it is there for the next time Elio is opened.
         if (!UpdateInstaller.Relaunch())
         {
-            ShowNotice(L.T("Elio {0} is installed. Close Elio and open it again to use it.", release.Version));
+            ShowNotice(L.T("Shellhouse {0} is installed. Close Shellhouse and open it again to use it.", release.Version));
             return;
         }
 
-        ShowBar(L.T("Restarting Elio…"), []);
+        ShowBar(L.T("Restarting Shellhouse…"), []);
         (Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.Shutdown();
     }
 
@@ -1060,7 +1060,7 @@ public sealed partial class WorkspaceView : UserControl
             Children =
             {
                 mark,
-                new TextBlock { Text = "elio", FontSize = 26, FontWeight = FontWeight.Bold, FontFamily = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace"), Foreground = ElioColors.Text, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 14, 0, 0) },
+                new TextBlock { Text = "shellhouse", FontSize = 26, FontWeight = FontWeight.Bold, FontFamily = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace"), Foreground = ElioColors.Text, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 14, 0, 0) },
                 _empty,
                 Choice(ElioStyle.IconTerminal, L.T("Local shell"), "local-shell", first: true),
                 Choice(ElioStyle.IconPlus, L.T("Add server"), "add-server", first: false),
@@ -2564,7 +2564,7 @@ public sealed partial class WorkspaceView : UserControl
                 HostKind.Telnet => await TelnetTransport.ConnectAsync(host.Address, host.Port, columns, rows, host.TerminalType, cancellation),
                 HostKind.Serial => await SerialTransport.OpenAsync(host.Address, host.Serial ?? new SerialSettings(), cancellation),
                 HostKind.Local => await OpenLocalShellAsync(pane, columns, rows, cancellation),
-                _ => throw new NotSupportedException(L.T("This version of Elio cannot open this kind of connection.")),
+                _ => throw new NotSupportedException(L.T("This version of Shellhouse cannot open this kind of connection.")),
             };
             pane.ForwardProblems = [];
             pane.ShellProcessId = (opened as LocalShellTransport)?.ProcessId ?? pane.Hosted?.ProcessId ?? 0;

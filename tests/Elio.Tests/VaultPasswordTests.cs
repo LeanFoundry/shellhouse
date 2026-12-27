@@ -804,14 +804,14 @@ public sealed class VaultPasswordTests : TempDataDirectoryTest, IDisposable
         Guid id = Guid.NewGuid();
         var vault = new Vault();
         vault.Set(id, "server-password");
-        Environment.SetEnvironmentVariable("ELIO_DATA_DIR", TestData.Root);
+        Environment.SetEnvironmentVariable("SHELLHOUSE_DATA_DIR", TestData.Root);
 
         vault.SetPassword(Password);
         Assert.Equal(0, keychain.Count);
         vault.RemovePassword();
         Assert.Equal(1, keychain.Count);
 
-        Environment.SetEnvironmentVariable("ELIO_DATA_DIR", DataDirectory);
+        Environment.SetEnvironmentVariable("SHELLHOUSE_DATA_DIR", DataDirectory);
         Assert.Equal("server-password", new Vault().Get(id));
     }
 

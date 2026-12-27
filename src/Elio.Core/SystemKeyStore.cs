@@ -16,7 +16,7 @@ namespace Elio.Core;
 /// </remarks>
 internal static class SystemKeyStore
 {
-    private const string Service = "Elio vault";
+    private const string Service = "Shellhouse vault";
     private static readonly TimeSpan ToolTimeout = TimeSpan.FromSeconds(15);
 
     // The tools are started from where the system keeps them and never looked up by name: a program of the same
@@ -32,7 +32,7 @@ internal static class SystemKeyStore
 
     // One key per data folder, so a portable copy and the installed one do not share or overwrite a key.
     private static string Account(string dataDirectory) =>
-        "elio-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Path.GetFullPath(dataDirectory))))[..16].ToLowerInvariant();
+        "shellhouse-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Path.GetFullPath(dataDirectory))))[..16].ToLowerInvariant();
 
     /// <summary>The stored key, or null if there is none or the store cannot be reached.</summary>
     public static byte[]? Read(string dataDirectory)
@@ -42,7 +42,7 @@ internal static class SystemKeyStore
         string account = Account(dataDirectory);
         string? text = OperatingSystem.IsMacOS()
             ? Run(Security, ["find-generic-password", "-a", account, "-s", Service, "-w"], null)
-            : Run(SecretTool, ["lookup", "application", "elio", "account", account], null);
+            : Run(SecretTool, ["lookup", "application", "shellhouse", "account", account], null);
         if (string.IsNullOrWhiteSpace(text)) return null;
 
         try
@@ -68,7 +68,7 @@ internal static class SystemKeyStore
         // every macOS still in use (without a value, -w asks on the terminal, not on the input), so that stays.
         string? result = OperatingSystem.IsMacOS()
             ? Run(Security, ["add-generic-password", "-U", "-a", account, "-s", Service, "-w", encoded], null)
-            : Run(SecretTool, ["store", "--label=" + Service, "application", "elio", "account", account], encoded);
+            : Run(SecretTool, ["store", "--label=" + Service, "application", "shellhouse", "account", account], encoded);
         return result is not null;
     }
 
@@ -80,7 +80,7 @@ internal static class SystemKeyStore
         string account = Account(dataDirectory);
         _ = OperatingSystem.IsMacOS()
             ? Run(Security, ["delete-generic-password", "-a", account, "-s", Service], null)
-            : Run(SecretTool, ["clear", "application", "elio", "account", account], null);
+            : Run(SecretTool, ["clear", "application", "shellhouse", "account", account], null);
 
         // The two tools answer differently when there was nothing to remove, so what counts is looked at instead:
         // whether the key can still be read.

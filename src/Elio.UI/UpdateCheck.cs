@@ -119,8 +119,8 @@ public static class UpdateCheck
         if (AppServices.MobileLayout) return;
 
         (bool asked, ReleaseInfo? release) = await CheckWithOutcomeAsync();
-        if (!asked) workspace.ShowNotice(Elio.Core.L.T("Elio could not find out if there is a newer version."));
-        else if (release is null) workspace.ShowNotice(Elio.Core.L.T("Elio is up to date."));
+        if (!asked) workspace.ShowNotice(Elio.Core.L.T("Shellhouse could not find out if there is a newer version."));
+        else if (release is null) workspace.ShowNotice(Elio.Core.L.T("Shellhouse is up to date."));
         else workspace.ShowUpdateNotice(release);
     }
 
@@ -228,7 +228,7 @@ public static class UpdateCheck
         using var request = new HttpRequestMessage(HttpMethod.Get, LatestRelease);
 
         // GitHub turns away requests that do not say who is asking.
-        request.Headers.TryAddWithoutValidation("User-Agent", "Elio");
+        request.Headers.TryAddWithoutValidation("User-Agent", "Shellhouse");
         request.Headers.TryAddWithoutValidation("Accept", "application/vnd.github+json");
 
         using HttpResponseMessage response = await client.SendAsync(request, cancellation);

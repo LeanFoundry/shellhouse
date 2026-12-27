@@ -416,7 +416,7 @@ public sealed partial class HostListView : UserControl
             ElioStyle.Mark(24, ElioColors.Text, ElioColors.Accent),
             new TextBlock
             {
-                Text = "elio",
+                Text = "shellhouse",
                 FontFamily = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace"),
                 FontSize = 15,
                 FontWeight = FontWeight.Bold,

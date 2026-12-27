@@ -11,7 +11,8 @@ namespace Elio.UI;
 /// </content>
 public partial class MainView
 {
-    private static readonly FilePickerFileType BackupFiles = new("Elio") { Patterns = ["*" + BackupFile.Extension] };
+    private static readonly FilePickerFileType BackupFiles = new("Shellhouse") { Patterns = ["*" + BackupFile.Extension] };
+    private static readonly FilePickerFileType BackupFilesToRead = new("Shellhouse") { Patterns = ["*" + BackupFile.Extension, "*" + BackupFile.ElioExtension] };
 
     // Thousands of servers with their keys come to a few megabytes. Something far larger was picked by mistake.
     private const long LargestBackupFile = 64 * 1024 * 1024;
@@ -43,7 +44,7 @@ public partial class MainView
         IStorageFile? file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = title,
-            SuggestedFileName = $"elio-{DateTime.Now:yyyy-MM-dd}{BackupFile.Extension}",
+            SuggestedFileName = $"shellhouse-{DateTime.Now:yyyy-MM-dd}{BackupFile.Extension}",
             FileTypeChoices = [BackupFiles],
         });
         if (file is null) return;
@@ -73,7 +74,7 @@ public partial class MainView
         {
             Title = title,
             AllowMultiple = false,
-            FileTypeFilter = [BackupFiles, FilePickerFileTypes.All],
+            FileTypeFilter = [BackupFilesToRead, FilePickerFileTypes.All],
         });
         if (files.Count == 0) return;
 
@@ -81,7 +82,7 @@ public partial class MainView
         try
         {
             await using Stream stream = await files[0].OpenReadAsync();
-            if (stream.CanSeek && stream.Length > LargestBackupFile) throw new IOException(L.T("That file is too large to be a backup made by Elio."));
+            if (stream.CanSeek && stream.Length > LargestBackupFile) throw new IOException(L.T("That file is too large to be a backup made by Shellhouse."));
 
             using var read = new MemoryStream();
             await stream.CopyToAsync(read);

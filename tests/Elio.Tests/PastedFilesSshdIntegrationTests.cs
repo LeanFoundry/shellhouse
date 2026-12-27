@@ -30,7 +30,7 @@ public sealed class PastedFilesSshdIntegrationTests : TempDataDirectoryTest
     // As a user at the server sees it: the owner's folder, with these files in it.
     private static async Task CheckAsync(PastedOnServer sent, params (string Name, byte[] Content)[] files)
     {
-        Assert.StartsWith("elio-", RemotePath.NameOf(sent.Folder), StringComparison.Ordinal);
+        Assert.StartsWith("shellhouse-", RemotePath.NameOf(sent.Folder), StringComparison.Ordinal);
         Assert.Equal(string.Join(' ', files.Select(f => $"{sent.Folder}/{f.Name}")), sent.Typed);
 
         string listing = await ShellSshdIntegrationTests.OutsideAsync($"ls -ld '{sent.Folder}' | cut -c1-10; ls -A '{sent.Folder}'; ls -l '{sent.Folder}' | grep -v ^total | cut -c1-10");
@@ -45,7 +45,7 @@ public sealed class PastedFilesSshdIntegrationTests : TempDataDirectoryTest
     private static Task RemoveAsync(string folder) => ShellSshdIntegrationTests.OutsideAsync($"rm -rf -- '{folder}'");
 
     // How many folders of pasted files there are on the server, to see that none is left behind.
-    private static async Task<string> FoldersAsync() => await ShellSshdIntegrationTests.OutsideAsync("ls -d /tmp/elio-???????? 2>/dev/null | sort || true");
+    private static async Task<string> FoldersAsync() => await ShellSshdIntegrationTests.OutsideAsync("ls -d /tmp/shellhouse-???????? 2>/dev/null | sort || true");
 
     [SshdTheory]
     [InlineData(true)]

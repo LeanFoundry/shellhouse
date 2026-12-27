@@ -30,7 +30,7 @@ public sealed record PastedOnServer(string Typed, string Folder);
 /// </remarks>
 public static class PastedFiles
 {
-    private const string FolderPrefix = "elio-";
+    private const string FolderPrefix = "shellhouse-";
     private const int LongestName = 80;
     private const int LongestExtension = 12;
     private const int OwnerOnlyFolder = 0b111_000_000;

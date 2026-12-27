@@ -8,7 +8,7 @@ namespace Elio.Tests;
 /// <summary>The folder a shell says it is in, and the lines that make a shell say it.</summary>
 public sealed class ReportedDirectoryTests : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("elio-reported-").FullName;
+    private readonly string _folder = Directory.CreateTempSubdirectory("shellhouse-reported-").FullName;
 
     public void Dispose()
     {

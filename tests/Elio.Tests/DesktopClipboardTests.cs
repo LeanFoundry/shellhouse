@@ -19,7 +19,7 @@ public sealed class DesktopClipboardTests(WindowFixture app) : IDisposable
     private const string FilesStay = "VNC itself carries only text. Files can be pasted into a Linux desktop with X11 that is opened through SSH with the login of its user.";
     private const string AreThere = "The files are on the other computer now and can be pasted there.", Meanwhile = "Something else was copied meanwhile.";
 
-    private readonly string _folder = Directory.CreateTempSubdirectory("elio-copied-").FullName;
+    private readonly string _folder = Directory.CreateTempSubdirectory("shellhouse-copied-").FullName;
 
     public void Dispose()
     {

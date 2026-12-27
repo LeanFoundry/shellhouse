@@ -13,7 +13,7 @@ internal static class MacAppMenu
 {
     public static NativeMenu Create()
     {
-        NativeMenuItem about = Item(L.T("About Elio"), ShowAbout);
+        NativeMenuItem about = Item(L.T("About Shellhouse"), ShowAbout);
         NativeMenuItem update = Item(L.T("Check for updates"), () => InFront(view => _ = UpdateCheck.CheckNowAsync(view.Workspace)));
         NativeMenuItem settings = Item(L.T("Settings"), () => InFront(view => _ = view.ShowSettingsAsync()));
 

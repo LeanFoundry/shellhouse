@@ -1,5 +1,5 @@
 #!/bin/sh
-# Turns a published macOS build of Elio into Elio.app and zips it. Run it on a Mac:
+# Turns a published macOS build of Shellhouse into Shellhouse.app and zips it. Run it on a Mac:
 #
 #   sh build/package-macos.sh <version> <rid> <publish-dir> <out-dir>
 #
@@ -20,23 +20,21 @@ OUT=$4
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
-APP=$WORK/Elio.app
+APP=$WORK/Shellhouse.app
 
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$PUBLISH/elio" "$PUBLISH"/*.dylib "$APP/Contents/MacOS/"
-chmod 755 "$APP/Contents/MacOS/elio"
+cp "$PUBLISH/shellhouse" "$PUBLISH"/*.dylib "$APP/Contents/MacOS/"
+chmod 755 "$APP/Contents/MacOS/shellhouse"
 
-# The icon, in every size macOS asks for. build/icon-1024.png is the website's favicon.svg as a Mac drew it once, with
-# "qlmanage -t -s 1024". It is not drawn here any more, because GitHub's Intel Macs with macOS 26 can wait for good for
-# the service that draws icons (https://github.com/actions/runner-images/issues/14751).
-ICONSET=$WORK/Elio.iconset
+# The icon, in every size macOS asks for, from the one build/make-icons.py draws.
+ICONSET=$WORK/Shellhouse.iconset
 mkdir "$ICONSET"
 for size in 16 32 128 256 512; do
     double=$((size * 2))
     sips -z $size $size "$ROOT/build/icon-1024.png" --out "$ICONSET/icon_${size}x${size}.png" > /dev/null
     sips -z $double $double "$ROOT/build/icon-1024.png" --out "$ICONSET/icon_${size}x${size}@2x.png" > /dev/null
 done
-iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/Elio.icns"
+iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/Shellhouse.icns"
 
 # CFBundleVersion takes digits and dots only, so a pre-release's "-beta.1" is left to the short version string.
 BUILD_VERSION=$(echo "$VERSION" | sed 's/[-+].*//')
@@ -47,15 +45,15 @@ cat > "$APP/Contents/Info.plist" <<EOF
 <plist version="1.0">
 <dict>
   <key>CFBundleName</key>
-  <string>Elio</string>
+  <string>Shellhouse</string>
   <key>CFBundleDisplayName</key>
-  <string>Elio</string>
+  <string>Shellhouse</string>
   <key>CFBundleIdentifier</key>
-  <string>sh.elio.app</string>
+  <string>io.github.leanfoundry.shellhouse</string>
   <key>CFBundleExecutable</key>
-  <string>elio</string>
+  <string>shellhouse</string>
   <key>CFBundleIconFile</key>
-  <string>Elio</string>
+  <string>Shellhouse</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
@@ -69,20 +67,20 @@ cat > "$APP/Contents/Info.plist" <<EOF
   <key>NSHighResolutionCapable</key>
   <true/>
   <key>NSLocalNetworkUsageDescription</key>
-  <string>Elio connects to the servers and devices you add, which may be on your own network.</string>
+  <string>Shellhouse connects to the servers and devices you add, which may be on your own network.</string>
   <key>CFBundleURLTypes</key>
   <array>
     <dict>
       <key>CFBundleURLName</key>
-      <string>sh.elio.app.links</string>
+      <string>io.github.leanfoundry.shellhouse.links</string>
       <key>CFBundleURLSchemes</key>
       <array>
-        <string>elio</string>
+        <string>shellhouse</string>
       </array>
     </dict>
     <dict>
       <key>CFBundleURLName</key>
-      <string>sh.elio.app.ssh</string>
+      <string>io.github.leanfoundry.shellhouse.ssh</string>
       <key>CFBundleTypeRole</key>
       <string>Viewer</string>
       <key>CFBundleURLSchemes</key>
@@ -124,5 +122,5 @@ codesign --verify --deep --strict "$APP"
 
 # ditto keeps what a plain zip loses: the signature's extended attributes and the links inside a bundle.
 mkdir -p "$OUT"
-ditto -c -k --keepParent "$APP" "$OUT/elio-$VERSION-$RID.zip"
-ls -l "$OUT/elio-$VERSION-$RID.zip"
+ditto -c -k --keepParent "$APP" "$OUT/shellhouse-$VERSION-$RID.zip"
+ls -l "$OUT/shellhouse-$VERSION-$RID.zip"

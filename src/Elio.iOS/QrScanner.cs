@@ -17,14 +17,14 @@ internal static class QrScanner
     public static Task<string?> ScanAsync()
     {
         var done = new TaskCompletionSource<string?>();
-        Console.Error.WriteLine("Elio scan: asked for.");
+        Console.Error.WriteLine("Shellhouse scan: asked for.");
         UIApplication.SharedApplication.InvokeOnMainThread(() =>
         {
             UIViewController? top = KeyWindow()?.RootViewController;
             while (top?.PresentedViewController is { } above) top = above;
             if (top is null)
             {
-                Console.Error.WriteLine("Elio scan: no window to show the camera over.");
+                Console.Error.WriteLine("Shellhouse scan: no window to show the camera over.");
                 done.TrySetResult(null);
                 return;
             }
@@ -60,7 +60,7 @@ internal static class QrScanner
 
             var hint = new UILabel
             {
-                Text = L.T("Point the camera at the QR code Elio shows on your other device."),
+                Text = L.T("Point the camera at the QR code Shellhouse shows on your other device."),
                 TextColor = UIColor.White,
                 TextAlignment = UITextAlignment.Center,
                 Lines = 0,
@@ -93,7 +93,7 @@ internal static class QrScanner
                 if (granted) Start();
                 else
                 {
-                    Console.Error.WriteLine("Elio scan: the camera was not allowed.");
+                    Console.Error.WriteLine("Shellhouse scan: the camera was not allowed.");
                     Finish(null);
                 }
             }));
@@ -110,7 +110,7 @@ internal static class QrScanner
             if (_finished || AVCaptureDevice.GetDefaultDevice(AVMediaTypes.Video) is not { } camera
                 || AVCaptureDeviceInput.FromDevice(camera, out NSError? error) is not { } input || error is not null)
             {
-                Console.Error.WriteLine("Elio scan: no camera could be opened.");
+                Console.Error.WriteLine("Shellhouse scan: no camera could be opened.");
                 Finish(null);
                 return;
             }
@@ -119,7 +119,7 @@ internal static class QrScanner
             var output = new AVCaptureMetadataOutput();
             if (!session.CanAddInput(input) || !session.CanAddOutput(output))
             {
-                Console.Error.WriteLine("Elio scan: the camera could not be set up for reading codes.");
+                Console.Error.WriteLine("Shellhouse scan: the camera could not be set up for reading codes.");
                 Finish(null);
                 return;
             }

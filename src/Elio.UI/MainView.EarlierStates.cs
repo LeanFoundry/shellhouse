@@ -51,7 +51,7 @@ public partial class MainView
 
             if (choices.Count == 0)
             {
-                await Dialogs.ShowMessageAsync(title, L.T("There is no earlier state to go back to yet. Elio keeps one each time something changes."));
+                await Dialogs.ShowMessageAsync(title, L.T("There is no earlier state to go back to yet. Shellhouse keeps one each time something changes."));
                 return;
             }
 
@@ -67,7 +67,7 @@ public partial class MainView
                 {
                     // Told to the other devices too, where sync is on.
                     AppServices.Sync.Schedule();
-                    await Dialogs.ShowMessageAsync(title, L.T("Elio went back to the state of {0}. What was there before is kept as well, so you can undo this the same way.", when));
+                    await Dialogs.ShowMessageAsync(title, L.T("Shellhouse went back to the state of {0}. What was there before is kept as well, so you can undo this the same way.", when));
                     return;
                 }
             }
@@ -107,6 +107,6 @@ public partial class MainView
     {
         string title = L.T("Forget the earlier states");
         if (await Dialogs.ForgetEarlierStatesAsync(title, title))
-            await Dialogs.ShowMessageAsync(title, L.T("The earlier states were removed from this device. If keeping them is turned on in Settings, Elio starts again with what is there now."));
+            await Dialogs.ShowMessageAsync(title, L.T("The earlier states were removed from this device. If keeping them is turned on in Settings, Shellhouse starts again with what is there now."));
     }
 }

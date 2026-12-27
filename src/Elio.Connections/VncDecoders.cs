@@ -44,7 +44,7 @@ internal sealed class VncPicture
     }
 
     private static VncException TooLarge(int width, int height) =>
-        new(L.T("The server's screen is {0} by {1} pixels, which is more than Elio can show.", width, height));
+        new(L.T("The server's screen is {0} by {1} pixels, which is more than Shellhouse can show.", width, height));
 
     /// <summary>Whether a rectangle lies within the picture. Nothing is read or written outside one that does.</summary>
     public bool Holds(int x, int y, int width, int height) =>
@@ -243,7 +243,7 @@ internal sealed class VncDecoder(VncReader reader, VncPicture picture) : IDispos
                 DecodeZrle(x, y, width, height);
                 break;
             default:
-                throw new VncException(L.T("The server sent a picture in a form Elio did not ask for ({0}).", encoding));
+                throw new VncException(L.T("The server sent a picture in a form Shellhouse did not ask for ({0}).", encoding));
         }
     }
 

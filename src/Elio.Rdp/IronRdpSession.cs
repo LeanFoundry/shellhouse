@@ -286,7 +286,7 @@ internal sealed class IronRdpSession : IRdpSession
             }
 
             ConnectionActivationState state = sequence.State;
-            if (state.Type == ConnectionActivationStateType.Redirected) throw new IOException(L.T("The server sent the connection elsewhere, which Elio cannot follow yet."));
+            if (state.Type == ConnectionActivationStateType.Redirected) throw new IOException(L.T("The server sent the connection elsewhere, which Shellhouse cannot follow yet."));
             if (state.Type != ConnectionActivationStateType.Finalized) continue;
 
             ConnectionActivationStateFinalized done = state.Finalized;

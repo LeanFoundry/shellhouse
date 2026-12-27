@@ -107,7 +107,7 @@ public sealed class SyncWithoutAccountWindowTests(WindowFixture app)
             window.Click(window.Find<Button>("primary", window.Dialogs));
 
             window.Until(() => window.All<TextBlock>("sync-error", window.Dialogs).Count > 0, "the code to be turned down");
-            Assert.StartsWith("That is not a code Elio knows.", window.Find<TextBlock>("sync-error", window.Dialogs).Text);
+            Assert.StartsWith("That is not a code Shellhouse knows.", window.Find<TextBlock>("sync-error", window.Dialogs).Text);
             Assert.False(AppServices.Sync.IsOn);
             Assert.Equal(before, AppServices.Settings.SyncServer);
             window.Click(window.Find<Button>("dialog-close", window.Dialogs));

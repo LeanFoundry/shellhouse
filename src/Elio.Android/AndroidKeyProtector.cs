@@ -13,7 +13,7 @@ namespace Elio.Android;
 internal sealed class AndroidKeyProtector : IKeyProtector
 {
     private const string Store = "AndroidKeyStore";
-    private const string Alias = "elio-vault";
+    private const string Alias = "shellhouse-vault";
     private const string Transformation = "AES/GCM/NoPadding";
     private const int NonceSize = 12;
     private const int TagBits = 128;
@@ -57,7 +57,7 @@ internal sealed class AndroidKeyProtector : IKeyProtector
     // the cause. The exception names an operation, never the key.
     private static bool Report(Exception ex)
     {
-        global::Android.Util.Log.Warn("Elio", $"The keystore refused: {ex.GetType().Name}: {ex.Message}");
+        global::Android.Util.Log.Warn("Shellhouse", $"The keystore refused: {ex.GetType().Name}: {ex.Message}");
         return true;
     }
 

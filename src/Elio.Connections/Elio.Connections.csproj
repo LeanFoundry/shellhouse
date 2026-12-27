@@ -9,7 +9,7 @@
   </ItemGroup>
   <ItemGroup>
     <!-- The helper for a Mac, when it has been built there with build/macos-desktop-host.sh and put here. -->
-    <EmbeddedResource Include="..\..\build\mac-host\elio-desktop-host.zip" Condition="Exists('..\..\build\mac-host\elio-desktop-host.zip')" LogicalName="Elio.MacHost.zip" />
+    <EmbeddedResource Include="..\..\build\mac-host\shellhouse-desktop-host.zip" Condition="Exists('..\..\build\mac-host\shellhouse-desktop-host.zip')" LogicalName="Elio.MacHost.zip" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Elio.Tests" />

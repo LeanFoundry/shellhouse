@@ -57,7 +57,7 @@ public partial class MainView
         items.Add(new(L.T("Import instances from Vultr"), L.T("With an API key"), () => _ = ImportFromVultrAsync()));
         items.Add(new(L.T("Import devices from Tailscale"), L.T("With an API access token"), () => _ = ImportFromTailscaleAsync()));
         items.Add(new(L.T("Import virtual machines and containers from Proxmox VE"), L.T("With an API token"), () => _ = ImportFromProxmoxAsync()));
-        items.Add(new(L.T("Import servers from a file"), "Elio", () => _ = ImportServersAsync()));
+        items.Add(new(L.T("Import servers from a file"), "Shellhouse", () => _ = ImportServersAsync()));
 
         if (await Dialogs.ChooseAsync(items, L.T("Where to import servers from")) is PaletteItem chosen) chosen.Run();
     }

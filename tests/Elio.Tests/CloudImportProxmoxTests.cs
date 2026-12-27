@@ -154,10 +154,10 @@ public sealed class CloudImportProxmoxTests
 
     [Theory]
     [InlineData("someone@pve")]
-    [InlineData("root!elio")]
+    [InlineData("root!shellhouse")]
     [InlineData("root@pam!elio\r\nX-Evil: 1")]
     [InlineData("root@pam!elio=other")]
-    [InlineData("ro ot@pam!elio")]
+    [InlineData("ro ot@pam!shellhouse")]
     [InlineData("root@pam!1elio")]
     public void Credentials_RefuseWhatIsNotATokenId_WithoutRepeatingIt(string tokenId)
     {

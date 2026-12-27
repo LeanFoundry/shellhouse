@@ -22,7 +22,7 @@ public sealed class SystemNotification
     /// <param name="clicked">Called when the user clicks the notification, where the system tells of that.</param>
     public SystemNotification(string? title, string? text, Action? clicked = null)
     {
-        Title = NotificationText.Clean(title, MaxTitleLength) ?? "Elio";
+        Title = NotificationText.Clean(title, MaxTitleLength) ?? "Shellhouse";
         Text = NotificationText.Clean(text, MaxTextLength) ?? string.Empty;
         Clicked = clicked;
     }

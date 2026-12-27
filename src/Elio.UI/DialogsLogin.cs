@@ -122,7 +122,7 @@ public sealed partial class DialogHost
                     new TextBlock
                     {
                         Text = vault
-                            ? L.T("With a key here, Elio answers the server's question for a one-time code by itself. The key is kept in the vault beside the rest of this login, so whoever can open the vault has both.")
+                            ? L.T("With a key here, Shellhouse answers the server's question for a one-time code by itself. The key is kept in the vault beside the rest of this login, so whoever can open the vault has both.")
                             : L.T("A key for one-time codes is kept in the vault only, and there is nowhere safe to keep one on this device."),
                         FontSize = 12,
                         Foreground = ElioColors.TextMuted,

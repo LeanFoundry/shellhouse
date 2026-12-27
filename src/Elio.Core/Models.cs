@@ -595,13 +595,13 @@ public sealed class AppSettings : IVersionedFile
 
     public int SchemaVersion { get; set; } = CurrentVersion;
     int IVersionedFile.SupportedVersion => CurrentVersion;
-    public string Theme { get; set; } = "Elio";
+    public string Theme { get; set; } = "Shellhouse";
 
     /// <summary>Whether the terminal switches between two themes as the operating system goes light or dark.</summary>
     public bool FollowSystemTheme { get; set; }
 
     /// <summary>The terminal theme used while the operating system is light, when it is being followed.</summary>
-    public string LightTheme { get; set; } = "Elio Light";
+    public string LightTheme { get; set; } = "Shellhouse Light";
 
     /// <summary>The language tag the interface is shown in. Null follows the operating system.</summary>
     public string? Language { get; set; }

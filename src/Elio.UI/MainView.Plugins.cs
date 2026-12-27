@@ -49,7 +49,7 @@ public partial class MainView : IPluginActions
                 {
                     bool allowed = await Dispatcher.UIThread.InvokeAsync(() => Dialogs.ConfirmAsync(
                         L.T("Allow this plugin?"),
-                        L.T("The plugin \"{0}\" in the folder {1} is a program. If you allow it, Elio starts it now and every time it opens, by running:\n\n{2}\n\nAllow it only if you put it there yourself or trust who did.", plugin.Name, plugin.Folder, plugin.CommandLine),
+                        L.T("The plugin \"{0}\" in the folder {1} is a program. If you allow it, Shellhouse starts it now and every time it opens, by running:\n\n{2}\n\nAllow it only if you put it there yourself or trust who did.", plugin.Name, plugin.Folder, plugin.CommandLine),
                         L.T("Allow"),
                         cancelText: L.T("Not now")));
                     if (!allowed) continue;

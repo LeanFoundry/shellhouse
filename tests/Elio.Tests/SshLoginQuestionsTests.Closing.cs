@@ -78,7 +78,7 @@ public sealed partial class SshLoginQuestionsTests
         /// <summary>Asks for something that no client knows, and so has to be refused. The result is whether it was by then.</summary>
         public async Task<bool> AskAsync(TimeSpan patience)
         {
-            await _wire!.SendAsync(new Writer().Byte(ChannelRequest).UInt32(_last!.Number).Text("something@elio.test").Flag(true));
+            await _wire!.SendAsync(new Writer().Byte(ChannelRequest).UInt32(_last!.Number).Text("something@shellhouse.test").Flag(true));
             return await _refused.WaitAsync(patience);
         }
 

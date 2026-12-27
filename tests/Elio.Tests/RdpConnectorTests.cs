@@ -143,7 +143,7 @@ public sealed class RdpConnectorTests
     {
         var system = new DllNotFoundException("""
             Unable to load shared library 'DevolutionsIronRdp' or one of its dependencies.
-            /opt/elio/DevolutionsIronRdp.so: cannot open shared object file: No such file or directory
+            /opt/shellhouse/DevolutionsIronRdp.so: cannot open shared object file: No such file or directory
             libasound.so.2: cannot open shared object file: No such file or directory
             """);
         Exception said = LibraryErrors.InWords(system);

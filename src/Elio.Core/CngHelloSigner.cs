@@ -212,12 +212,12 @@ internal sealed class CngHelloSigner : IHelloSigner
         }
 
         // Passed as UTF-16 with its closing zero, which the length must count.
-        byte[] message = Encoding.Unicode.GetBytes(L.T("Unlock the Elio password vault") + '\0');
+        byte[] message = Encoding.Unicode.GetBytes(L.T("Unlock the Shellhouse password vault") + '\0');
         _ = NCryptSetProperty(key, UseContextProperty, message, message.Length, 0);
     }
 
     // Hello names its keys by user, then by the app's own two-level path.
-    private static string KeyName() => $"{WindowsIdentity.GetCurrent().User?.Value}//Elio//Vault";
+    private static string KeyName() => $"{WindowsIdentity.GetCurrent().User?.Value}//Shellhouse//Vault";
 
     private static VaultLockedException Failure(int status) => status switch
     {

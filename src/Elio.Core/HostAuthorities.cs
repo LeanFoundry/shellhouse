@@ -342,7 +342,7 @@ public sealed class HostAuthority
         if (keyType is not (Ed25519 or Rsa or EcdsaP256 or EcdsaP384 or EcdsaP521))
         {
             string shown = Tidy(keyType);
-            refused = L.T("Elio cannot verify certificates signed with a key of type {0}.", shown.Length > MaxShownTypeLength ? shown[..MaxShownTypeLength] : shown);
+            refused = L.T("Shellhouse cannot verify certificates signed with a key of type {0}.", shown.Length > MaxShownTypeLength ? shown[..MaxShownTypeLength] : shown);
             return null;
         }
 

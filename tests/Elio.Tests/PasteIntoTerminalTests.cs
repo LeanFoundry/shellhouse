@@ -21,7 +21,7 @@ namespace Elio.Tests;
 [Collection(WindowCollection.Name)]
 public sealed class PasteIntoTerminalTests(WindowFixture app) : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("elio paste ").FullName;
+    private readonly string _folder = Directory.CreateTempSubdirectory("shellhouse paste ").FullName;
 
     public void Dispose()
     {
@@ -249,7 +249,7 @@ public sealed class PasteIntoTerminalTests(WindowFixture app) : IDisposable
     // The line under the terminal says where the files went.
     private static string SentTo(TerminalPane pane)
     {
-        Match said = Regex.Match(pane.StatusBarText, "a server: (/tmp/elio-[0-9a-f]{8})");
+        Match said = Regex.Match(pane.StatusBarText, "a server: (/tmp/shellhouse-[0-9a-f]{8})");
         Assert.True(said.Success, pane.StatusBarText);
         return said.Groups[1].Value;
     }
@@ -281,7 +281,7 @@ public sealed class PasteIntoTerminalTests(WindowFixture app) : IDisposable
         Finish(window, there, "whether tmux is there");
         if (there.Result.Length == 0) return;
 
-        string session = "elio-test-" + Guid.NewGuid().ToString("N")[..8];
+        string session = "shellhouse-test-" + Guid.NewGuid().ToString("N")[..8];
         pane.View.Type($"tmux -CC new -s {session}\r");
         TerminalPane? inside = null;
         window.Until(() => (inside = window.View.Workspace.Tabs.SelectMany(t => t.Panes).FirstOrDefault(p => p.Tmux is not null)) is { View.Session: not null }, "the pane of tmux");
@@ -323,6 +323,6 @@ public sealed class PasteIntoTerminalTests(WindowFixture app) : IDisposable
         window.Until(() => WindowDriver.Texts(window.Dialogs).Contains(L.T("{0} will be sent to {1}, into a folder for temporary files.", "21 MB", "a server")), "the question");
         window.Dialogs.Cancel();
         Finish(window, paste, "the paste");
-        Assert.DoesNotContain("/tmp/elio-", Screen(pane) + pane.StatusBarText, StringComparison.Ordinal);
+        Assert.DoesNotContain("/tmp/shellhouse-", Screen(pane) + pane.StatusBarText, StringComparison.Ordinal);
     }));
 }

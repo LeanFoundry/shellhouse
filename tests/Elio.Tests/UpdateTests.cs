@@ -123,7 +123,7 @@ public sealed class UpdateManifestTests
     private static string Json(string version = "1.2.3", string files = "") =>
         "{\"version\":\"" + version + "\",\"files\":{" + files + "}}";
 
-    private static string File_(string name = "elio-win-x64.zip", string? hash = null, string size = "1000") =>
+    private static string File_(string name = "shellhouse-win-x64.zip", string? hash = null, string size = "1000") =>
         "\"" + name + "\":{\"sha256\":\"" + (hash ?? Hash) + "\",\"size\":" + size + "}";
 
     private static bool Parse(string json, out UpdateManifest? manifest) => UpdateManifest.TryParse(Encoding.UTF8.GetBytes(json), out manifest);
@@ -131,11 +131,11 @@ public sealed class UpdateManifestTests
     [Fact]
     public void TryParse_WhatTheWorkflowWrites_IsRead()
     {
-        Assert.True(Parse(Json("1.2.3", File_() + "," + File_("elio-linux-x64.tar.gz", new string('B', 64), "2000")), out UpdateManifest? manifest));
+        Assert.True(Parse(Json("1.2.3", File_() + "," + File_("shellhouse-linux-x64.tar.gz", new string('B', 64), "2000")), out UpdateManifest? manifest));
         Assert.Equal(new Version(1, 2, 3), manifest!.Version);
         Assert.Equal(2, manifest.Files.Count);
-        Assert.Equal(new UpdateFile(Hash, 1000), manifest.Files["elio-win-x64.zip"]);
-        Assert.Equal(new string('b', 64), manifest.Files["elio-linux-x64.tar.gz"].Sha256);
+        Assert.Equal(new UpdateFile(Hash, 1000), manifest.Files["shellhouse-win-x64.zip"]);
+        Assert.Equal(new string('b', 64), manifest.Files["shellhouse-linux-x64.tar.gz"].Sha256);
     }
 
     [Theory]
@@ -150,11 +150,11 @@ public sealed class UpdateManifestTests
         Assert.False(Parse(Json(version, File_()), out _));
 
     [Theory]
-    [InlineData("../elio-win-x64.zip")]
-    [InlineData("folder/elio.zip")]
+    [InlineData("../shellhouse-win-x64.zip")]
+    [InlineData("folder/shellhouse.zip")]
     [InlineData("..")]
-    [InlineData("elio win.zip")]
-    [InlineData("-elio.zip")]
+    [InlineData("shellhouse win.zip")]
+    [InlineData("-shellhouse.zip")]
     public void TryParse_FileNameThatIsNotPlain_IsRefused(string name) =>
         Assert.False(Parse(Json("1.2.3", File_(name)), out _));
 
@@ -197,11 +197,11 @@ public sealed class UpdateManifestTests
     [Fact]
     public void Target_IsChosenBySystemAndProcessor()
     {
-        Assert.Equal("elio-win-x64.zip", UpdateTarget.For(OSPlatform.Windows, Architecture.X64)!.AssetName);
-        Assert.Equal("elio.exe", UpdateTarget.For(OSPlatform.Windows, Architecture.X64)!.ProgramName);
+        Assert.Equal("shellhouse-win-x64.zip", UpdateTarget.For(OSPlatform.Windows, Architecture.X64)!.AssetName);
+        Assert.Equal("shellhouse.exe", UpdateTarget.For(OSPlatform.Windows, Architecture.X64)!.ProgramName);
         Assert.Equal(UpdateArchive.MacApp, UpdateTarget.For(OSPlatform.OSX, Architecture.Arm64)!.Archive);
-        Assert.Equal("elio-osx-x64.zip", UpdateTarget.For(OSPlatform.OSX, Architecture.X64)!.AssetName);
-        Assert.Equal("elio-linux-arm64.tar.gz", UpdateTarget.For(OSPlatform.Linux, Architecture.Arm64)!.AssetName);
+        Assert.Equal("shellhouse-osx-x64.zip", UpdateTarget.For(OSPlatform.OSX, Architecture.X64)!.AssetName);
+        Assert.Equal("shellhouse-linux-arm64.tar.gz", UpdateTarget.For(OSPlatform.Linux, Architecture.Arm64)!.AssetName);
         Assert.Equal(UpdateArchive.TarGz, UpdateTarget.For(OSPlatform.Linux, Architecture.X64)!.Archive);
         Assert.Null(UpdateTarget.For(OSPlatform.Windows, Architecture.X86));
         Assert.Null(UpdateTarget.For(OSPlatform.FreeBSD, Architecture.X64));
@@ -212,8 +212,8 @@ public sealed class UpdateManifestTests
     {
         UpdateTarget arm = UpdateTarget.For(OSPlatform.Windows, Architecture.Arm64)!;
 
-        Assert.Equal("elio-win-arm64.zip", arm.AssetName);
-        Assert.Equal("elio.exe", arm.ProgramName);
+        Assert.Equal("shellhouse-win-arm64.zip", arm.AssetName);
+        Assert.Equal("shellhouse.exe", arm.ProgramName);
         Assert.Equal(UpdateArchive.Zip, arm.Archive);
         Assert.NotEqual(UpdateTarget.For(OSPlatform.Windows, Architecture.X64)!.AssetName, arm.AssetName);
     }
@@ -221,20 +221,20 @@ public sealed class UpdateManifestTests
     [Fact]
     public void Target_RunningFromAnAppImage_IsNone_SoTheReleaseIsOnlyAnnounced()
     {
-        Assert.Null(UpdateTarget.For(OSPlatform.Linux, Architecture.X64, appImage: "/home/a/Applications/elio-linux-x64.AppImage"));
-        Assert.Null(UpdateTarget.For(OSPlatform.Linux, Architecture.Arm64, appImage: "/home/a/elio-linux-arm64.AppImage"));
+        Assert.Null(UpdateTarget.For(OSPlatform.Linux, Architecture.X64, appImage: "/home/a/Applications/shellhouse-linux-x64.AppImage"));
+        Assert.Null(UpdateTarget.For(OSPlatform.Linux, Architecture.Arm64, appImage: "/home/a/shellhouse-linux-arm64.AppImage"));
 
         // With no AppImage, or the variable set to nothing, it is the tar.gz as before.
-        Assert.Equal("elio-linux-x64.tar.gz", UpdateTarget.For(OSPlatform.Linux, Architecture.X64, appImage: null)!.AssetName);
-        Assert.Equal("elio-linux-x64.tar.gz", UpdateTarget.For(OSPlatform.Linux, Architecture.X64, appImage: "")!.AssetName);
+        Assert.Equal("shellhouse-linux-x64.tar.gz", UpdateTarget.For(OSPlatform.Linux, Architecture.X64, appImage: null)!.AssetName);
+        Assert.Equal("shellhouse-linux-x64.tar.gz", UpdateTarget.For(OSPlatform.Linux, Architecture.X64, appImage: "")!.AssetName);
 
         // And so the notice offers the download page, not "Update and restart", even where the program could be written to.
         string folder = Path.Combine(TestData.Root, "appimage-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
         try
         {
-            UpdateTarget? target = UpdateTarget.For(OSPlatform.Linux, Architecture.X64, appImage: Path.Combine(folder, "elio-linux-x64.AppImage"));
-            Assert.False(UpdateInstaller.CanInstall(target, Path.Combine(folder, "elio"), hasKey: true, singleFile: true));
+            UpdateTarget? target = UpdateTarget.For(OSPlatform.Linux, Architecture.X64, appImage: Path.Combine(folder, "shellhouse-linux-x64.AppImage"));
+            Assert.False(UpdateInstaller.CanInstall(target, Path.Combine(folder, "shellhouse"), hasKey: true, singleFile: true));
         }
         finally
         {
@@ -286,10 +286,10 @@ public sealed class UpdateFilesTests : IDisposable
     [Fact]
     public void ExtractFromZip_FileInAFolderOfItsOwn_IsWrittenToTheDestinationOnly()
     {
-        string zip = MakeZip(("elio-1.0.0-win-x64/LICENSE", "license"), ("elio-1.0.0-win-x64/elio.exe", "PROGRAM"));
+        string zip = MakeZip(("shellhouse-1.0.0-win-x64/LICENSE", "license"), ("shellhouse-1.0.0-win-x64/shellhouse.exe", "PROGRAM"));
         string destination = Path_("out.new");
 
-        Assert.True(UpdateFiles.ExtractFromZip(zip, "elio.exe", destination));
+        Assert.True(UpdateFiles.ExtractFromZip(zip, "shellhouse.exe", destination));
         Assert.Equal("PROGRAM", File.ReadAllText(destination));
         Assert.Equal(["out.new"], Directory.GetFiles(_folder).Select(Path.GetFileName).Where(n => !n!.EndsWith(".zip")));
     }
@@ -298,20 +298,20 @@ public sealed class UpdateFilesTests : IDisposable
     public void ExtractFromZip_FileAtTheTop_IsFound()
     {
         string destination = Path_("out.new");
-        Assert.True(UpdateFiles.ExtractFromZip(MakeZip(("elio.exe", "PROGRAM")), "elio.exe", destination));
+        Assert.True(UpdateFiles.ExtractFromZip(MakeZip(("shellhouse.exe", "PROGRAM")), "shellhouse.exe", destination));
         Assert.Equal("PROGRAM", File.ReadAllText(destination));
     }
 
     [Theory]
-    [InlineData("../elio.exe")]
-    [InlineData("a/b/elio.exe")]
-    [InlineData("/elio.exe")]
-    [InlineData("elio.exe.txt")]
-    [InlineData("other/Elio.exe")]
+    [InlineData("../shellhouse.exe")]
+    [InlineData("a/b/shellhouse.exe")]
+    [InlineData("/shellhouse.exe")]
+    [InlineData("shellhouse.exe.txt")]
+    [InlineData("other/Shellhouse.exe")]
     public void ExtractFromZip_PathsThatAreNotTheFile_AreNotTaken(string entryName)
     {
         string destination = Path_("out.new");
-        Assert.False(UpdateFiles.ExtractFromZip(MakeZip((entryName, "EVIL")), "elio.exe", destination));
+        Assert.False(UpdateFiles.ExtractFromZip(MakeZip((entryName, "EVIL")), "shellhouse.exe", destination));
         Assert.False(File.Exists(destination));
     }
 
@@ -320,17 +320,17 @@ public sealed class UpdateFilesTests : IDisposable
     {
         string destination = Path_("out.new");
         File.WriteAllText(destination, "KEEP");
-        Assert.Throws<IOException>(() => UpdateFiles.ExtractFromZip(MakeZip(("elio.exe", "PROGRAM")), "elio.exe", destination));
+        Assert.Throws<IOException>(() => UpdateFiles.ExtractFromZip(MakeZip(("shellhouse.exe", "PROGRAM")), "shellhouse.exe", destination));
         Assert.Equal("KEEP", File.ReadAllText(destination));
     }
 
     [Fact]
     public void ExtractFromTarGz_RegularFile_IsWritten()
     {
-        string tar = MakeTarGz(("elio-1.0.0-linux-x64", "", TarEntryType.Directory), ("elio-1.0.0-linux-x64/LICENSE", "license", TarEntryType.RegularFile), ("elio-1.0.0-linux-x64/elio", "PROGRAM", TarEntryType.RegularFile));
+        string tar = MakeTarGz(("shellhouse-1.0.0-linux-x64", "", TarEntryType.Directory), ("shellhouse-1.0.0-linux-x64/LICENSE", "license", TarEntryType.RegularFile), ("shellhouse-1.0.0-linux-x64/shellhouse", "PROGRAM", TarEntryType.RegularFile));
         string destination = Path_("out.new");
 
-        Assert.True(UpdateFiles.ExtractFromTarGz(tar, "elio", destination));
+        Assert.True(UpdateFiles.ExtractFromTarGz(tar, "shellhouse", destination));
         Assert.Equal("PROGRAM", File.ReadAllText(destination));
     }
 
@@ -338,14 +338,14 @@ public sealed class UpdateFilesTests : IDisposable
     public void ExtractFromTarGz_LinkOrOtherPath_IsNotTaken()
     {
         string destination = Path_("out.new");
-        Assert.False(UpdateFiles.ExtractFromTarGz(MakeTarGz(("elio", "", TarEntryType.SymbolicLink), ("../elio", "EVIL", TarEntryType.RegularFile), ("a/b/elio", "EVIL", TarEntryType.RegularFile)), "elio", destination));
+        Assert.False(UpdateFiles.ExtractFromTarGz(MakeTarGz(("shellhouse", "", TarEntryType.SymbolicLink), ("../shellhouse", "EVIL", TarEntryType.RegularFile), ("a/b/shellhouse", "EVIL", TarEntryType.RegularFile)), "shellhouse", destination));
         Assert.False(File.Exists(destination));
     }
 
     [Fact]
     public void Swap_PutsTheNewFileInPlaceAndKeepsTheOldOneAside()
     {
-        string target = Path_("elio.exe"), replacement = Path_("elio.exe.new");
+        string target = Path_("shellhouse.exe"), replacement = Path_("shellhouse.exe.new");
         File.WriteAllText(target, "OLD");
         File.WriteAllText(replacement, "NEW");
 
@@ -360,19 +360,19 @@ public sealed class UpdateFilesTests : IDisposable
     [Fact]
     public void Swap_WhenTheNewFileIsMissing_LeavesTheOldOneWhereItWas()
     {
-        string target = Path_("elio.exe");
+        string target = Path_("shellhouse.exe");
         File.WriteAllText(target, "OLD");
 
         Assert.ThrowsAny<IOException>(() => UpdateFiles.Swap(target, Path_("nothing.new")));
 
         Assert.Equal("OLD", File.ReadAllText(target));
-        Assert.Equal(["elio.exe"], Directory.GetFiles(_folder).Select(Path.GetFileName));
+        Assert.Equal(["shellhouse.exe"], Directory.GetFiles(_folder).Select(Path.GetFileName));
     }
 
     [Fact]
     public void Swap_TwiceInARow_DoesNotTripOverTheFirstOldCopy()
     {
-        string target = Path_("elio.exe");
+        string target = Path_("shellhouse.exe");
         File.WriteAllText(target, "ONE");
         File.WriteAllText(Path_("a.new"), "TWO");
         File.WriteAllText(Path_("b.new"), "THREE");
@@ -386,7 +386,7 @@ public sealed class UpdateFilesTests : IDisposable
     [Fact]
     public void SwapDirectory_PutsTheNewFolderInPlaceAndKeepsTheOldOneAside()
     {
-        string target = Path_("Elio.app"), replacement = Path_("fresh");
+        string target = Path_("Shellhouse.app"), replacement = Path_("fresh");
         Directory.CreateDirectory(target);
         Directory.CreateDirectory(replacement);
         File.WriteAllText(Path.Combine(target, "v"), "OLD");
@@ -401,21 +401,21 @@ public sealed class UpdateFilesTests : IDisposable
     [Fact]
     public void RemoveLeftovers_DeletesTheOldAndUnfinishedCopiesOnly()
     {
-        string target = Path_("elio.exe");
-        foreach (string name in new[] { "elio.exe", "elio.exe.old", "elio.exe.old1", "elio.exe.new", "other.old", "elio.exe.bak" }) File.WriteAllText(Path_(name), name);
-        Directory.CreateDirectory(Path_("Elio.app.old"));
+        string target = Path_("shellhouse.exe");
+        foreach (string name in new[] { "shellhouse.exe", "shellhouse.exe.old", "shellhouse.exe.old1", "shellhouse.exe.new", "other.old", "shellhouse.exe.bak" }) File.WriteAllText(Path_(name), name);
+        Directory.CreateDirectory(Path_("Shellhouse.app.old"));
 
         UpdateFiles.RemoveLeftovers(target);
 
-        Assert.Equal(["elio.exe", "elio.exe.bak", "other.old"], Directory.GetFiles(_folder).Select(Path.GetFileName).Order());
-        Assert.True(Directory.Exists(Path_("Elio.app.old")));
-        UpdateFiles.RemoveLeftovers(Path_("Elio.app"));
-        Assert.False(Directory.Exists(Path_("Elio.app.old")));
+        Assert.Equal(["other.old", "shellhouse.exe", "shellhouse.exe.bak"], Directory.GetFiles(_folder).Select(Path.GetFileName).Order());
+        Assert.True(Directory.Exists(Path_("Shellhouse.app.old")));
+        UpdateFiles.RemoveLeftovers(Path_("Shellhouse.app"));
+        Assert.False(Directory.Exists(Path_("Shellhouse.app.old")));
     }
 
     [Fact]
     public void RemoveLeftovers_InAFolderThatIsNotThere_DoesNotThrow() =>
-        UpdateFiles.RemoveLeftovers(Path.Combine(_folder, "nowhere", "elio.exe"));
+        UpdateFiles.RemoveLeftovers(Path.Combine(_folder, "nowhere", "shellhouse.exe"));
 
     [Fact]
     public void CanWriteTo_FolderThatIsThere_IsTrue_AndOneThatIsNot_IsFalse()
@@ -572,25 +572,25 @@ public sealed class UpdateCheckReleaseTests
         Directory.CreateDirectory(folder);
         try
         {
-            var zip = new UpdateTarget("elio-win-x64.zip", "elio.exe", UpdateArchive.Zip);
-            string program = Path.Combine(folder, "elio.exe");
+            var zip = new UpdateTarget("shellhouse-win-x64.zip", "shellhouse.exe", UpdateArchive.Zip);
+            string program = Path.Combine(folder, "shellhouse.exe");
 
             Assert.True(UpdateInstaller.CanInstall(zip, program, hasKey: true, singleFile: true));
             Assert.False(UpdateInstaller.CanInstall(null, program, hasKey: true, singleFile: true));
             Assert.False(UpdateInstaller.CanInstall(zip, null, hasKey: true, singleFile: true));
             Assert.False(UpdateInstaller.CanInstall(zip, program, hasKey: false, singleFile: true));
             Assert.False(UpdateInstaller.CanInstall(zip, program, hasKey: true, singleFile: false));
-            Assert.False(UpdateInstaller.CanInstall(zip, Path.Combine(folder, "nowhere", "elio.exe"), hasKey: true, singleFile: true));
+            Assert.False(UpdateInstaller.CanInstall(zip, Path.Combine(folder, "nowhere", "shellhouse.exe"), hasKey: true, singleFile: true));
 
             // A package manager's folder is left to the package manager.
-            var tar = new UpdateTarget("elio-linux-x64.tar.gz", "elio", UpdateArchive.TarGz);
-            Assert.False(UpdateInstaller.CanInstall(tar, "/usr/bin/elio", hasKey: true, singleFile: true));
+            var tar = new UpdateTarget("shellhouse-linux-x64.tar.gz", "shellhouse", UpdateArchive.TarGz);
+            Assert.False(UpdateInstaller.CanInstall(tar, "/usr/bin/shellhouse", hasKey: true, singleFile: true));
 
             // So are winget's and Scoop's, wherever the folder is.
-            Assert.True(UpdateInstaller.IsWindowsPackageManagerPath(@"C:\Users\a\AppData\Local\Microsoft\WinGet\Packages\Localtonet.Elio_x\elio.exe"));
-            Assert.True(UpdateInstaller.IsWindowsPackageManagerPath(@"C:\Users\a\scoop\apps\elio\current\elio.exe"));
-            Assert.False(UpdateInstaller.IsWindowsPackageManagerPath(@"C:\Tools\Elio\elio.exe"));
-            Assert.False(UpdateInstaller.CanInstall(zip, Path.Combine(folder, "scoop", "apps", "elio", "elio.exe"), hasKey: true, singleFile: true));
+            Assert.True(UpdateInstaller.IsWindowsPackageManagerPath(@"C:\Users\a\AppData\Local\Microsoft\WinGet\Packages\Localtonet.Shellhouse_x\shellhouse.exe"));
+            Assert.True(UpdateInstaller.IsWindowsPackageManagerPath(@"C:\Users\a\scoop\apps\shellhouse\current\shellhouse.exe"));
+            Assert.False(UpdateInstaller.IsWindowsPackageManagerPath(@"C:\Tools\Shellhouse\shellhouse.exe"));
+            Assert.False(UpdateInstaller.CanInstall(zip, Path.Combine(folder, "scoop", "apps", "shellhouse", "shellhouse.exe"), hasKey: true, singleFile: true));
         }
         finally
         {
@@ -601,8 +601,8 @@ public sealed class UpdateCheckReleaseTests
 
 public sealed class UpdateInstallerTests : IDisposable
 {
-    private static readonly UpdateTarget WindowsTarget = new("elio-win-x64.zip", "elio.exe", UpdateArchive.Zip);
-    private static readonly UpdateTarget LinuxTarget = new("elio-linux-x64.tar.gz", "elio", UpdateArchive.TarGz);
+    private static readonly UpdateTarget WindowsTarget = new("shellhouse-win-x64.zip", "shellhouse.exe", UpdateArchive.Zip);
+    private static readonly UpdateTarget LinuxTarget = new("shellhouse-linux-x64.tar.gz", "shellhouse", UpdateArchive.TarGz);
     private static readonly Version Running = new(1, 0, 0);
 
     private readonly string _folder = Path.Combine(TestData.Root, "installer-" + Guid.NewGuid().ToString("N"));
@@ -618,7 +618,7 @@ public sealed class UpdateInstallerTests : IDisposable
     {
         Directory.CreateDirectory(_folder);
         (_key, _public) = UpdateTestKeys.New();
-        _program = Path.Combine(_folder, "elio.exe");
+        _program = Path.Combine(_folder, "shellhouse.exe");
         File.WriteAllText(_program, "OLD");
 
         UpdateInstaller.Keys = [_public];
@@ -687,13 +687,13 @@ public sealed class UpdateInstallerTests : IDisposable
     private void AssertNothingChanged()
     {
         Assert.Equal("OLD", File.ReadAllText(_program));
-        Assert.Equal(["elio.exe"], Directory.GetFiles(_folder).Select(Path.GetFileName));
+        Assert.Equal(["shellhouse.exe"], Directory.GetFiles(_folder).Select(Path.GetFileName));
     }
 
     [Fact]
     public async Task Install_ZipRelease_ReplacesTheProgram_AndKeepsTheOldOneAside()
     {
-        Serve("elio-win-x64.zip", ZipOf("elio-1.1.0-win-x64/elio.exe", "NEW"));
+        Serve("shellhouse-win-x64.zip", ZipOf("shellhouse-1.1.0-win-x64/shellhouse.exe", "NEW"));
         var reports = new List<double>();
 
         await InstallAsync(progress: new SyncProgress(reports.Add));
@@ -702,13 +702,13 @@ public sealed class UpdateInstallerTests : IDisposable
         Assert.Equal("OLD", File.ReadAllText(_program + UpdateFiles.AsideSuffix));
         Assert.Equal(1.0, reports.Last());
         Assert.All(_requested, address => Assert.StartsWith("https://github.com/localtonet/elio/releases/download/v1.1.0/", address.AbsoluteUri));
-        Assert.Equal(["update.json", "update.json.sig", "elio-win-x64.zip"], _requested.Select(address => address.Segments[^1]));
+        Assert.Equal(["update.json", "update.json.sig", "shellhouse-win-x64.zip"], _requested.Select(address => address.Segments[^1]));
     }
 
     [Fact]
     public async Task Install_TarRelease_ReplacesTheProgram()
     {
-        Serve("elio-linux-x64.tar.gz", TarGzOf("elio-1.1.0-linux-x64/elio", "NEW"));
+        Serve("shellhouse-linux-x64.tar.gz", TarGzOf("shellhouse-1.1.0-linux-x64/shellhouse", "NEW"));
         await InstallAsync(target: LinuxTarget);
         Assert.Equal("NEW", File.ReadAllText(_program));
     }
@@ -717,7 +717,7 @@ public sealed class UpdateInstallerTests : IDisposable
     public async Task Install_ManifestSignedByAnotherKey_ChangesNothing()
     {
         using ECDsa stranger = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-        Serve("elio-win-x64.zip", ZipOf("elio.exe", "EVIL"), signer: stranger);
+        Serve("shellhouse-win-x64.zip", ZipOf("shellhouse.exe", "EVIL"), signer: stranger);
 
         await Assert.ThrowsAsync<UpdateException>(() => InstallAsync());
         AssertNothingChanged();
@@ -726,7 +726,7 @@ public sealed class UpdateInstallerTests : IDisposable
     [Fact]
     public async Task Install_WithoutAnyTrustedKey_ChangesNothing()
     {
-        Serve("elio-win-x64.zip", ZipOf("elio.exe", "NEW"));
+        Serve("shellhouse-win-x64.zip", ZipOf("shellhouse.exe", "NEW"));
         UpdateInstaller.Keys = [];
 
         await Assert.ThrowsAsync<UpdateException>(() => InstallAsync());
@@ -736,9 +736,9 @@ public sealed class UpdateInstallerTests : IDisposable
     [Fact]
     public async Task Install_ManifestChangedAfterItWasSigned_ChangesNothing()
     {
-        byte[] archive = ZipOf("elio.exe", "NEW");
-        Serve("elio-win-x64.zip", archive);
-        _served["update.json"] = Encoding.UTF8.GetBytes(ManifestJson("1.1.0", "elio-win-x64.zip", ZipOf("elio.exe", "EVIL")));
+        byte[] archive = ZipOf("shellhouse.exe", "NEW");
+        Serve("shellhouse-win-x64.zip", archive);
+        _served["update.json"] = Encoding.UTF8.GetBytes(ManifestJson("1.1.0", "shellhouse-win-x64.zip", ZipOf("shellhouse.exe", "EVIL")));
 
         await Assert.ThrowsAsync<UpdateException>(() => InstallAsync());
         AssertNothingChanged();
@@ -747,9 +747,9 @@ public sealed class UpdateInstallerTests : IDisposable
     [Fact]
     public async Task Install_ArchiveThatIsNotTheOneTheManifestDescribes_ChangesNothing()
     {
-        byte[] honest = ZipOf("elio.exe", "NEW");
-        Serve("elio-win-x64.zip", honest);
-        _served["elio-win-x64.zip"] = [.. honest.Take(honest.Length - 1), (byte)(honest[^1] ^ 1)];
+        byte[] honest = ZipOf("shellhouse.exe", "NEW");
+        Serve("shellhouse-win-x64.zip", honest);
+        _served["shellhouse-win-x64.zip"] = [.. honest.Take(honest.Length - 1), (byte)(honest[^1] ^ 1)];
 
         await Assert.ThrowsAsync<UpdateException>(() => InstallAsync());
         AssertNothingChanged();
@@ -758,8 +758,8 @@ public sealed class UpdateInstallerTests : IDisposable
     [Fact]
     public async Task Install_ArchiveOfAnotherSize_ChangesNothing()
     {
-        byte[] archive = ZipOf("elio.exe", "NEW");
-        Serve("elio-win-x64.zip", archive, ManifestJson("1.1.0", "elio-win-x64.zip", archive, size: archive.Length + 10));
+        byte[] archive = ZipOf("shellhouse.exe", "NEW");
+        Serve("shellhouse-win-x64.zip", archive, ManifestJson("1.1.0", "shellhouse-win-x64.zip", archive, size: archive.Length + 10));
 
         await Assert.ThrowsAsync<UpdateException>(() => InstallAsync());
         AssertNothingChanged();
@@ -768,7 +768,7 @@ public sealed class UpdateInstallerTests : IDisposable
     [Fact]
     public async Task Install_ArchiveWithoutTheProgram_ChangesNothing()
     {
-        Serve("elio-win-x64.zip", ZipOf("elio-1.1.0-win-x64/LICENSE", "license"));
+        Serve("shellhouse-win-x64.zip", ZipOf("shellhouse-1.1.0-win-x64/LICENSE", "license"));
 
         await Assert.ThrowsAsync<UpdateException>(() => InstallAsync());
         AssertNothingChanged();
@@ -778,8 +778,8 @@ public sealed class UpdateInstallerTests : IDisposable
     public async Task Install_SignedManifestOfAnOlderRelease_IsNotTakenForThisOne()
     {
         // An attacker who can serve files of the releases page can replay what was signed once.
-        byte[] archive = ZipOf("elio.exe", "NEW");
-        Serve("elio-win-x64.zip", archive, ManifestJson("1.0.5", "elio-win-x64.zip", archive));
+        byte[] archive = ZipOf("shellhouse.exe", "NEW");
+        Serve("shellhouse-win-x64.zip", archive, ManifestJson("1.0.5", "shellhouse-win-x64.zip", archive));
 
         await Assert.ThrowsAsync<UpdateException>(() => InstallAsync(Release("1.1.0", "v1.1.0")));
         AssertNothingChanged();
@@ -788,7 +788,7 @@ public sealed class UpdateInstallerTests : IDisposable
     [Fact]
     public async Task Install_ReleaseThatIsNotNewerThanTheRunningVersion_ChangesNothing()
     {
-        Serve("elio-win-x64.zip", ZipOf("elio.exe", "NEW"), version: "1.0.0");
+        Serve("shellhouse-win-x64.zip", ZipOf("shellhouse.exe", "NEW"), version: "1.0.0");
 
         await Assert.ThrowsAsync<UpdateException>(() => InstallAsync(Release("1.0.0", "v1.0.0")));
         AssertNothingChanged();
@@ -797,7 +797,7 @@ public sealed class UpdateInstallerTests : IDisposable
     [Fact]
     public async Task Install_ReleaseWithoutABuildForThisSystem_ChangesNothing()
     {
-        Serve("elio-osx-arm64.zip", ZipOf("elio.exe", "NEW"));
+        Serve("shellhouse-osx-arm64.zip", ZipOf("shellhouse.exe", "NEW"));
 
         await Assert.ThrowsAsync<UpdateException>(() => InstallAsync());
         AssertNothingChanged();
@@ -806,35 +806,35 @@ public sealed class UpdateInstallerTests : IDisposable
     [Fact]
     public async Task Install_OnWindowsOnArm_TakesTheArmZip_AndNeverAsksForTheX64One()
     {
-        byte[] x64 = ZipOf("elio-1.1.0-win-x64/elio.exe", "X64");
-        byte[] arm = ZipOf("elio-1.1.0-win-arm64/elio.exe", "ARM64");
+        byte[] x64 = ZipOf("shellhouse-1.1.0-win-x64/shellhouse.exe", "X64");
+        byte[] arm = ZipOf("shellhouse-1.1.0-win-arm64/shellhouse.exe", "ARM64");
         string manifest = "{\"version\":\"1.1.0\",\"files\":{"
-            + "\"elio-win-x64.zip\":{\"sha256\":\"" + Convert.ToHexStringLower(SHA256.HashData(x64)) + "\",\"size\":" + x64.Length + "},"
-            + "\"elio-win-arm64.zip\":{\"sha256\":\"" + Convert.ToHexStringLower(SHA256.HashData(arm)) + "\",\"size\":" + arm.Length + "}}}";
-        Serve("elio-win-arm64.zip", arm, manifest);
-        _served["elio-win-x64.zip"] = x64;
+            + "\"shellhouse-win-x64.zip\":{\"sha256\":\"" + Convert.ToHexStringLower(SHA256.HashData(x64)) + "\",\"size\":" + x64.Length + "},"
+            + "\"shellhouse-win-arm64.zip\":{\"sha256\":\"" + Convert.ToHexStringLower(SHA256.HashData(arm)) + "\",\"size\":" + arm.Length + "}}}";
+        Serve("shellhouse-win-arm64.zip", arm, manifest);
+        _served["shellhouse-win-x64.zip"] = x64;
 
         await InstallAsync(target: UpdateTarget.For(OSPlatform.Windows, Architecture.Arm64));
 
         Assert.Equal("ARM64", File.ReadAllText(_program));
-        Assert.Equal(["update.json", "update.json.sig", "elio-win-arm64.zip"], _requested.Select(address => address.Segments[^1]));
+        Assert.Equal(["update.json", "update.json.sig", "shellhouse-win-arm64.zip"], _requested.Select(address => address.Segments[^1]));
     }
 
     [Fact]
     public async Task Install_OnWindowsOnArm_ReleaseWithOnlyTheX64Zip_ChangesNothing()
     {
         // A release whose ARM64 build failed. The x64 program would run under emulation, but it is not what this copy is.
-        Serve("elio-win-x64.zip", ZipOf("elio-1.1.0-win-x64/elio.exe", "X64"));
+        Serve("shellhouse-win-x64.zip", ZipOf("shellhouse-1.1.0-win-x64/shellhouse.exe", "X64"));
 
         await Assert.ThrowsAsync<UpdateException>(() => InstallAsync(target: UpdateTarget.For(OSPlatform.Windows, Architecture.Arm64)));
         AssertNothingChanged();
-        Assert.DoesNotContain(_requested, address => address.Segments[^1] == "elio-win-x64.zip");
+        Assert.DoesNotContain(_requested, address => address.Segments[^1] == "shellhouse-win-x64.zip");
     }
 
     [Fact]
     public async Task Install_ReleaseWithoutAPlainTag_ChangesNothing()
     {
-        Serve("elio-win-x64.zip", ZipOf("elio.exe", "NEW"));
+        Serve("shellhouse-win-x64.zip", ZipOf("shellhouse.exe", "NEW"));
 
         await Assert.ThrowsAsync<UpdateException>(() => InstallAsync(Release(tag: null)));
         Assert.Empty(_requested);

@@ -73,7 +73,7 @@ public sealed class VncException(string message, Exception? inner = null) : IOEx
 {
     /// <summary>What a server sent could not be what the protocol says comes there.</summary>
     /// <param name="part">The protocol's own name for what was being read, which is the same in every language.</param>
-    internal static VncException Unreadable(string part, Exception? inner = null) => new(L.T("The server sent {0} data that Elio cannot read.", part), inner);
+    internal static VncException Unreadable(string part, Exception? inner = null) => new(L.T("The server sent {0} data that Shellhouse cannot read.", part), inner);
 }
 
 /// <summary>

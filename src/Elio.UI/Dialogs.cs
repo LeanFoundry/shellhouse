@@ -963,7 +963,7 @@ public sealed partial class DialogHost : Panel
         var font = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch, Tag = "font" };
         void ListFonts(IReadOnlyList<string> installed, string? chosen)
         {
-            fonts = [L.T("{0} (comes with Elio)", "JetBrains Mono"), .. installed];
+            fonts = [L.T("{0} (comes with Shellhouse)", "JetBrains Mono"), .. installed];
             if (chosen is { Length: > 0 } && !fonts.Contains(chosen, StringComparer.OrdinalIgnoreCase)) fonts.Add(chosen);
             font.ItemsSource = fonts;
             font.SelectedIndex = chosen is { Length: > 0 } ? Math.Max(0, fonts.FindIndex(1, f => f.Equals(chosen, StringComparison.OrdinalIgnoreCase))) : 0;
@@ -1001,7 +1001,7 @@ public sealed partial class DialogHost : Panel
         keepConnections.IsVisible = OperatingSystem.IsAndroid();
 
         // Offered where there is a way to show one. A phone has none, and is sent none.
-        CheckBox systemNotifications = Check(L.T("Show a system notification for a bell, a finished task or a watched word while Elio is not in front"), settings.SystemNotifications, "system-notifications");
+        CheckBox systemNotifications = Check(L.T("Show a system notification for a bell, a finished task or a watched word while Shellhouse is not in front"), settings.SystemNotifications, "system-notifications");
         systemNotifications.IsVisible = AppServices.ShowNotification is not null;
         CheckBox copy = Check(L.T("Copy on select"), settings.CopyOnSelect, "copy");
         CheckBox paste = Check(L.T("Paste with right click"), settings.RightClickPaste, "paste");
@@ -1012,7 +1012,7 @@ public sealed partial class DialogHost : Panel
         CheckBox groupTabs = Check(L.T("Keep tabs of the same repository together"), settings.GroupTabsByRepository, "group-tabs");
         TextBox shareServer = Input(settings.ShareServer, tag: "share-server");
         shareServer.PlaceholderText = AppServices.Sync.RelayServer?.ToString() ?? "https://";
-        CheckBox keepShells = Check(L.T("Keep local shells running when Elio closes, and pick them up again"), settings.KeepShellsRunning, "keep-shells");
+        CheckBox keepShells = Check(L.T("Keep local shells running when Shellhouse closes, and pick them up again"), settings.KeepShellsRunning, "keep-shells");
         CheckBox suggestions = Check(L.T("Suggest commands typed before while typing (Right arrow accepts, Alt with Up or Down chooses)"), settings.SuggestCommands, "suggestions");
         CheckBox seedSuggestions = Check(L.T("Start suggestions from the shell's own history file"), settings.SeedSuggestionsFromShellHistory, "seed-suggestions");
         CheckBox highlightCommands = Check(L.T("Color the command while it is typed"), settings.HighlightCommands, "highlight-commands");
@@ -1021,7 +1021,7 @@ public sealed partial class DialogHost : Panel
         editor.PlaceholderText = L.T("A program's path or name, such as {0} or {1}", "code", @"C:\Program Files\Notepad++\notepad++.exe");
 
         // A phone gets its versions from the store, so nothing is asked there and there is nothing to turn off.
-        CheckBox updates = Check(L.T("Check for new versions when Elio starts"), settings.CheckForUpdates, "updates");
+        CheckBox updates = Check(L.T("Check for new versions when Shellhouse starts"), settings.CheckForUpdates, "updates");
         updates.IsVisible = !AppServices.MobileLayout;
         Vault vault = AppServices.Vault;
         // A vault with a password of its own is not put behind Windows Hello as well: one lock at a time.
@@ -1031,13 +1031,13 @@ public sealed partial class DialogHost : Panel
 
         // Only where the device can check who is holding it. The setting is not written here: it changes only
         // after that check has succeeded, which happens once the dialog is out of its way.
-        CheckBox lockApp = Check(L.T("Lock Elio with this device's fingerprint, face or passcode"), settings.LockApp, "lock-app");
+        CheckBox lockApp = Check(L.T("Lock Shellhouse with this device's fingerprint, face or passcode"), settings.LockApp, "lock-app");
         lockApp.IsVisible = AppServices.Authenticate is not null;
         CheckBox earlierStates = Check(L.T("Keep earlier states of servers and saved passwords on this device, to go back to after a mistake"), settings.KeepEarlierStates, "earlier-states");
         // Asked of the operating system each time, since another program may have taken the links over since.
         ILinkRegistration? links = AppServices.Links;
         bool linksWereOurs = links?.IsRegistered == true;
-        CheckBox openLinks = Check(L.T("Open ssh:// and elio:// links with Elio"), linksWereOurs, "open-links");
+        CheckBox openLinks = Check(L.T("Open ssh:// and shellhouse:// links with Shellhouse"), linksWereOurs, "open-links");
         openLinks.IsVisible = links is not null;
         TextBox summon = Input(settings.SummonKey, tag: "summon");
         CheckBox fromTop = Check(L.T("Drop the window down from the top of the screen"), settings.SummonFromTop, "summon-top");
@@ -1099,7 +1099,7 @@ public sealed partial class DialogHost : Panel
         });
         data.IsVisible = !AppServices.MobileLayout;
 
-        return Frame(L.T("Settings"), new ScrollViewer { MaxHeight = 520, Margin = ScrollOutset, Content = new StackPanel { Margin = ScrollInset, Spacing = 12, Children = { new TextBlock { Text = L.T("Elio {0}", UpdateCheck.RunningText), FontSize = 12, Foreground = ElioColors.TextMuted, Tag = "version" }, Field(L.T("Language (applies after a restart)"), language), Field(L.T("Theme"), theme), followSystem, Field(L.T("Theme while the system is light"), lightTheme), Field(L.T("Font"), font), Field(L.T("Font size"), size), light, ligatures, look.View, Field(L.T("Lines of output a terminal keeps to scroll back through (for terminals opened from now on)"), scrollback), restore, confirmClose, keepConnections, systemNotifications, updates, copy, paste, programsCopy, groupTabs, keepShells, suggestions, seedSuggestions, highlightCommands, highlightUnknown, data, hello, lockApp, earlierStates, openLinks, Field(L.T("Editor for remote files (empty for the system's)"), editor), Field(L.T("Server that passes shared terminals along (empty uses the sync server)"), shareServer), Field(L.T("Key that shows or hides the window from anywhere (for example Ctrl+Oem3, applies after a restart)"), summon), fromTop, Field(L.T("Text to highlight (one per line: #ff5555 error)"), highlights), Field(L.T("Tell me when the output shows (one word or regular expression per line, for new terminals; \"pattern => text\" types the text and Enter instead)"), triggers) } } }, cancel, save);
+        return Frame(L.T("Settings"), new ScrollViewer { MaxHeight = 520, Margin = ScrollOutset, Content = new StackPanel { Margin = ScrollInset, Spacing = 12, Children = { new TextBlock { Text = L.T("Shellhouse {0}", UpdateCheck.RunningText), FontSize = 12, Foreground = ElioColors.TextMuted, Tag = "version" }, Field(L.T("Language (applies after a restart)"), language), Field(L.T("Theme"), theme), followSystem, Field(L.T("Theme while the system is light"), lightTheme), Field(L.T("Font"), font), Field(L.T("Font size"), size), light, ligatures, look.View, Field(L.T("Lines of output a terminal keeps to scroll back through (for terminals opened from now on)"), scrollback), restore, confirmClose, keepConnections, systemNotifications, updates, copy, paste, programsCopy, groupTabs, keepShells, suggestions, seedSuggestions, highlightCommands, highlightUnknown, data, hello, lockApp, earlierStates, openLinks, Field(L.T("Editor for remote files (empty for the system's)"), editor), Field(L.T("Server that passes shared terminals along (empty uses the sync server)"), shareServer), Field(L.T("Key that shows or hides the window from anywhere (for example Ctrl+Oem3, applies after a restart)"), summon), fromTop, Field(L.T("Text to highlight (one per line: #ff5555 error)"), highlights), Field(L.T("Tell me when the output shows (one word or regular expression per line, for new terminals; \"pattern => text\" types the text and Enter instead)"), triggers) } } }, cancel, save);
     });
 
     // Windows shows its own prompt, and waits for it, so this stays off the thread the window lives on.

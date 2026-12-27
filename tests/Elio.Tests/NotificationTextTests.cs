@@ -226,7 +226,7 @@ public sealed class NotificationTextTests
     [InlineData(" \t ")]
     [InlineData("\u0007")]
     public void ANotification_WithoutATitle_IsElios(string? title) =>
-        Assert.Equal("Elio", new SystemNotification(title, "text").Title);
+        Assert.Equal("Shellhouse", new SystemNotification(title, "text").Title);
 
     [Theory]
     [InlineData(null)]

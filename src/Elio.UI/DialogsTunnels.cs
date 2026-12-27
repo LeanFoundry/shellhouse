@@ -182,7 +182,7 @@ public sealed partial class DialogHost
             }
         }
 
-        TextBlock intro = Paragraph(L.T("The port forwards of your servers. One that is started here needs no terminal open, and runs until you stop it or close Elio."));
+        TextBlock intro = Paragraph(L.T("The port forwards of your servers. One that is started here needs no terminal open, and runs until you stop it or close Shellhouse."));
         intro.Foreground = ElioColors.TextMuted;
 
         Button close = MakeButton(L.T("Close"), primary: false);

@@ -108,7 +108,7 @@ internal static class VaultPassword
 
         int at = Magic.Length;
         if (blob[at++] != Version)
-            throw new VaultLockedException(VaultLockReason.Failed, L.T("The vault was locked by a newer version of Elio."));
+            throw new VaultLockedException(VaultLockReason.Failed, L.T("The vault was locked by a newer version of Shellhouse."));
 
         int memory = BinaryPrimitives.ReadInt32LittleEndian(blob.AsSpan(at));
         at += sizeof(int);

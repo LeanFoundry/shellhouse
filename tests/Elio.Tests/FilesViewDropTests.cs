@@ -9,7 +9,7 @@ namespace Elio.Tests;
 [Collection(WindowCollection.Name)]
 public sealed class FilesViewDropTests(WindowFixture app) : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory("elio-drop-").FullName;
+    private readonly string _folder = Directory.CreateTempSubdirectory("shellhouse-drop-").FullName;
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 

@@ -23,7 +23,7 @@ public partial class WorkspaceView
     /// <param name="report">Takes what the login is doing, to be shown while it lasts.</param>
     internal async Task<ITunnelConnection> ConnectTunnelAsync(HostEntry host, bool asked, Action<string> report, CancellationToken cancellation)
     {
-        if (host.Kind != HostKind.Ssh) throw new NotSupportedException(L.T("This version of Elio cannot open this kind of connection."));
+        if (host.Kind != HostKind.Ssh) throw new NotSupportedException(L.T("This version of Shellhouse cannot open this kind of connection."));
 
         // When Start was pressed, passwords are fetched from a password manager and missing ones asked for, as when
         // a terminal is opened. A try to get a connection back goes on with what this window already has, like a
@@ -91,8 +91,8 @@ public partial class WorkspaceView
 
         beforeAsking?.Invoke();
         return await _dialogs.ConfirmAsync(
-            L.T("Close Elio?"),
-            L.T("Port forwards that are running: {0}. Closing Elio stops them. Settings has a switch for this question.", tunnels.Running),
+            L.T("Close Shellhouse?"),
+            L.T("Port forwards that are running: {0}. Closing Shellhouse stops them. Settings has a switch for this question.", tunnels.Running),
             L.T("Close"),
             danger: true,
             onTop: true);

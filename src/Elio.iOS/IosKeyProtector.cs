@@ -12,7 +12,7 @@ namespace Elio.iOS;
 /// </summary>
 internal sealed class IosKeyProtector : IKeyProtector
 {
-    private const string Service = "sh.elio.app.vault";
+    private const string Service = "io.github.leanfoundry.shellhouse.vault";
     private const string Account = "wrapping-key";
     private const int KeySize = 32;
     private const int NonceSize = 12;

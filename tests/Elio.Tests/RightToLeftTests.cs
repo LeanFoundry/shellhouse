@@ -87,7 +87,7 @@ public sealed class RightToLeftTests(WindowFixture app)
     [Fact]
     public void PathsNamesAndPermissions_KeepTheirSignsWhereTheyAre() => app.Run(window =>
     {
-        string folder = Directory.CreateTempSubdirectory("elio-rtl-").FullName;
+        string folder = Directory.CreateTempSubdirectory("shellhouse-rtl-").FullName;
         File.WriteAllText(Path.Combine(folder, ".profile"), "x");
         File.WriteAllText(Path.Combine(folder, "\u05d3\u05d5\u05d7.txt"), "x");
 

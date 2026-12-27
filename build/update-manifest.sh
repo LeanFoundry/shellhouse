@@ -5,9 +5,9 @@
 #   sh build/update-manifest.sh <version> <dist-dir> <private-key-file>
 #
 # <version> is three numbers, such as 1.2.3, and <dist-dir> holds the release's files under the names without a
-# version (elio-win-x64.zip and so on). update.json lists the version and the SHA-256 and size of each file a
-# copy of Elio can install itself from; update.json.sig is its signature, made with the private key. A copy of
-# Elio installs nothing that this signature does not cover. Needs openssl.
+# version (shellhouse-win-x64.zip and so on). update.json lists the version and the SHA-256 and size of each file a
+# copy of Shellhouse can install itself from; update.json.sig is its signature, made with the private key. A copy of
+# Shellhouse installs nothing that this signature does not cover. Needs openssl.
 set -eu
 
 VERSION=${1:-}
@@ -38,7 +38,7 @@ MANIFEST=$DIST/update.json
 printf '{"version":"%s","files":{' "$VERSION" > "$MANIFEST"
 SEPARATOR=
 COUNT=0
-for NAME in elio-win-x64.zip elio-win-arm64.zip elio-osx-arm64.zip elio-osx-x64.zip elio-linux-x64.tar.gz elio-linux-arm64.tar.gz; do
+for NAME in shellhouse-win-x64.zip shellhouse-win-arm64.zip shellhouse-osx-arm64.zip shellhouse-osx-x64.zip shellhouse-linux-x64.tar.gz shellhouse-linux-arm64.tar.gz; do
     if [ ! -f "$DIST/$NAME" ]; then
         echo "Note: $NAME is not in $DIST, so copies for that system will not update themselves from this release." >&2
         continue

@@ -16,7 +16,7 @@ public sealed class TunnelTextTests
         new() { Kind = ForwardKind.Local, BindAddress = bind, BindPort = port, TargetHost = "localhost", TargetPort = 80 };
 
     private static HostEntry Server(string name, params PortForward[] forwards) =>
-        new() { Name = name, Address = name + ".example", User = "elio", Forwards = [.. forwards] };
+        new() { Name = name, Address = name + ".example", User = "shellhouse", Forwards = [.. forwards] };
 
     private static readonly TunnelStatus Listening = new(TunnelState.Listening, "127.0.0.1", 8080);
 
