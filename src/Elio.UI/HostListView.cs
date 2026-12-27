@@ -132,9 +132,6 @@ public sealed partial class HostListView : UserControl
     // The shells of this computer, listed only while there is nothing else to open. Null where there are none.
     private readonly DockPanel? _localShells;
 
-    /// <summary>The account's devices, under the saved servers.</summary>
-    public LocaltonetPanel Localtonet { get; }
-
     public event Action<HostEntry>? ConnectRequested;
 
     public event Action<HostEntry>? FilesRequested;
@@ -180,10 +177,9 @@ public sealed partial class HostListView : UserControl
 
     public IReadOnlyList<HostGroup> Groups => _library.Groups;
 
-    /// <summary>A saved server or a Localtonet device.</summary>
+    /// <summary>A saved server or a local shell.</summary>
     public HostEntry? Find(Guid id) =>
         _library.Hosts.FirstOrDefault(h => h.Id == id)
-        ?? AppServices.Localtonet.Devices.FirstOrDefault(h => h.Id == id)
         ?? AppServices.LocalShells.FirstOrDefault(h => h.Id == id);
 
     public HostListView(DialogHost dialogs)
@@ -192,12 +188,7 @@ public sealed partial class HostListView : UserControl
 
         _filter = ElioStyle.SearchBox(L.T("Search servers"));
         _filter.Margin = new Thickness(0, 0, 0, 10);
-        _filter.TextChanged += (_, _) =>
-        {
-            // The devices first, since what the saved servers say about no match depends on theirs.
-            Localtonet!.Filter = _filter.Text?.Trim() ?? string.Empty;
-            Rebuild();
-        };
+        _filter.TextChanged += (_, _) => Rebuild();
 
         Button add = HeaderButton(ElioStyle.IconPlus, L.T("Add server"));
         add.Click += async (_, _) => await AddAsync();
@@ -227,10 +218,8 @@ public sealed partial class HostListView : UserControl
         if (ShowsBrand) layout.Children.Add(Docked(Brand(), Dock.Top));
         layout.Children.Add(header);
         layout.Children.Add(_filter);
-        Localtonet = new LocaltonetPanel(dialogs);
         layout.Children.Add(Docked(Footer(), Dock.Bottom));
         layout.Children.Add(Docked(snippets, Dock.Bottom));
-        layout.Children.Add(Docked(Localtonet, Dock.Bottom));
         if (AppServices.LocalShells.Count > 0)
         {
             _localShells = LocalShellList();
@@ -724,25 +713,17 @@ public sealed partial class HostListView : UserControl
 
     /// <summary>
     /// The shells of this computer take room that the servers need, and the buttons at the top of the list open them. So
-    /// they are only listed here while there is no server or device to show instead.
+    /// they are only listed here while there is no server to show instead.
     /// </summary>
     private void ShowLocalShells()
     {
-        if (_localShells is not null) _localShells.IsVisible = !Listed.Any() && AppServices.Localtonet.Devices.Count == 0;
-    }
-
-    private void ShowDevicesChanged()
-    {
-        // While a search is on, whether it found anything depends on the devices too.
-        if (!string.IsNullOrWhiteSpace(_filter.Text)) Rebuild();
-        ShowLocalShells();
+        if (_localShells is not null) _localShells.IsVisible = !Listed.Any();
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
         AppServices.LibraryChanged += ShowLibrary;
-        AppServices.Localtonet.Changed += ShowDevicesChanged;
         ShowLibrary();
     }
 
@@ -750,7 +731,6 @@ public sealed partial class HostListView : UserControl
     {
         base.OnDetachedFromVisualTree(e);
         AppServices.LibraryChanged -= ShowLibrary;
-        AppServices.Localtonet.Changed -= ShowDevicesChanged;
     }
 
     internal static bool Matches(HostEntry host, string filter) =>
@@ -774,7 +754,7 @@ public sealed partial class HostListView : UserControl
         {
             // A search shows matches from every group, ignoring what is collapsed.
             foreach (HostEntry host in Sorted(Listed.Where(h => Matches(h, filter)))) _rows.Children.Add(Row(host, 0));
-            if (_rows.Children.Count == 0 && !AppServices.Localtonet.Devices.Any(d => Matches(d, filter))) _rows.Children.Add(Hint(L.T("No matching servers.")));
+            if (_rows.Children.Count == 0) _rows.Children.Add(Hint(L.T("No matching servers.")));
             return;
         }
 

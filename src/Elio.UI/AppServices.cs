@@ -16,8 +16,6 @@ public static class AppServices
 
     public static KnownHosts KnownHosts { get; } = new();
 
-    public static LocaltonetAccount Localtonet { get; } = new();
-
     public static SyncCoordinator Sync { get; } = new();
 
     /// <summary>
@@ -214,9 +212,6 @@ public static class AppServices
 
         // What the other devices saved meanwhile could not be taken in.
         Sync.Schedule();
-
-        // This found no key to ask with.
-        _ = Localtonet.RefreshAsync();
         VaultOpened?.Invoke();
     }
 

@@ -390,35 +390,6 @@ public sealed class VaultWindowTests : IDisposable
     });
 
     [Fact]
-    public void LocaltonetDevices_StayWhileThereIsNoKeyToAskForThemWith() => _app.Run(window =>
-    {
-        // What the user decided about them, their names, is in this list and nowhere else.
-        JsonFileStore<LocaltonetCache> store = Stores.Localtonet();
-        store.Save(new LocaltonetCache { Devices = [new HostEntry { Name = "Mum's laptop", Address = "DESKTOP-1A2B", Localtonet = true, LocaltonetAccountId = string.Empty }] });
-        AppServices.Settings.LocaltonetAccounts.Add(new LocaltonetLogin { Email = "me@example.invalid" });
-        try
-        {
-            // At a start the list is asked for before the password has been typed.
-            SetPassword(window, First);
-            WindowDriver.ShutTheVault();
-            var account = new LocaltonetAccount();
-            account.RefreshAsync().GetAwaiter().GetResult();
-            Assert.Equal("Mum's laptop", Assert.Single(account.Devices).Name);
-
-            // The vault is open and has no key: it was started empty, and the user has yet to sign in again.
-            Open(window, First);
-            account.RefreshAsync().GetAwaiter().GetResult();
-            Assert.Equal("Mum's laptop", Assert.Single(account.Devices).Name);
-        }
-        finally
-        {
-            AppServices.Settings.LocaltonetAccounts.Clear();
-            AppServices.SaveSettings();
-            store.Save(new LocaltonetCache());
-        }
-    });
-
-    [Fact]
     public void APluginFoundWhileTheVaultIsShut_IsAskedAboutOnceItIsOpen() => _app.Run(window =>
     {
         string folder = Path.Combine(ElioPaths.DataDirectory, "plugins", "waits-for-the-vault");

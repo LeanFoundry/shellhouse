@@ -1,6 +1,4 @@
-using System.Collections.Concurrent;
 using System.Net;
-using System.Net.Http.Json;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
@@ -32,36 +30,20 @@ public sealed class VaultVersion
     public long Version { get; set; }
 }
 
-internal sealed class VerifyRequest
-{
-    public string Proof { get; set; } = string.Empty;
-    public string Audience { get; set; } = string.Empty;
-}
-
-internal sealed class VerifyResponse
-{
-    public string? Subject { get; set; }
-}
-
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 [JsonSerializable(typeof(StoredVault))]
 [JsonSerializable(typeof(VaultUpload))]
 [JsonSerializable(typeof(VaultVersion))]
-[JsonSerializable(typeof(VerifyRequest))]
-[JsonSerializable(typeof(VerifyResponse))]
 [JsonSerializable(typeof(ShareRoomCreated))]
 internal sealed partial class ServerJson : JsonSerializerContext;
 
 /// <summary>How the server is set up. Read from configuration under "Sync".</summary>
 public sealed class SyncServerOptions
 {
-    /// <summary>The address clients use for this server. Proofs of identity are only accepted for this address.</summary>
+    /// <summary>The address clients use for this server.</summary>
     public string PublicUrl { get; set; } = string.Empty;
 
-    /// <summary>Where to check proofs of identity. Empty turns Localtonet sign-in off.</summary>
-    public string? Localtonet { get; set; } = "https://localtonet.com";
-
-    /// <summary>For running without Localtonet: "token=account" pairs separated by semicolons.</summary>
+    /// <summary>Fixed tokens: "token=account" pairs separated by semicolons.</summary>
     public string? StaticTokens { get; set; }
 
     public string Database { get; set; } = "data/sync.db";
@@ -83,7 +65,7 @@ public sealed class SyncServerOptions
 
     /// <summary>
     /// Whether a terminal may be shared without an account. Such rooms are counted by the address they come from
-    /// instead, so one computer cannot open rooms without end. Turn it off to keep sharing to people who can sign in.
+    /// instead, so one computer cannot open rooms without end. Turn it off to keep sharing to people who hold a key.
     /// </summary>
     public bool ShareWithoutAccount { get; set; } = true;
 
@@ -139,23 +121,10 @@ public sealed class SyncServerOptions
     public int ShareJoinsPerMinute { get; set; } = 30;
 }
 
-/// <summary>Works out which account a request belongs to. Proofs are remembered for a while to spare Localtonet.</summary>
-internal sealed class Identities(SyncServerOptions options, HttpClient http)
+/// <summary>Works out which account a request belongs to.</summary>
+internal sealed class Identities(SyncServerOptions options)
 {
-    private static readonly TimeSpan Remember = TimeSpan.FromMinutes(10);
-    private const int MaxRemembered = 100_000;
-
-    // A proof Localtonet said no to is not asked about again for this long, so that sending the same junk over and
-    // over makes this server ask only once. Short, because a proof may become good.
-    private static readonly TimeSpan RememberRefused = TimeSpan.FromMinutes(1);
-    private const int MaxRefused = 50_000;
-
-    private readonly ConcurrentDictionary<string, (string Subject, DateTime Until)> _known = new();
     private readonly Dictionary<string, string> _static = ParseStatic(options.StaticTokens);
-
-    // By hash, never the proof itself. All are kept equally long, so the order they came in is the order they run out.
-    private readonly Dictionary<string, DateTime> _refused = new(StringComparer.Ordinal);
-    private readonly Queue<string> _refusedOrder = new();
 
     private static Dictionary<string, string> ParseStatic(string? text)
     {
@@ -178,7 +147,9 @@ internal sealed class Identities(SyncServerOptions options, HttpClient http)
     private static bool IsOwnKey(string proof) =>
         proof.Length == 68 && proof.StartsWith("esk_", StringComparison.Ordinal) && proof.AsSpan(4).IndexOfAnyExcept("0123456789abcdef") < 0;
 
-    public async Task<string?> SubjectAsync(HttpContext context)
+    public Task<string?> SubjectAsync(HttpContext context) => Task.FromResult(Subject(context));
+
+    private string? Subject(HttpContext context)
     {
         string? header = context.Request.Headers.Authorization;
         if (header is null || !header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)) return null;
@@ -188,50 +159,7 @@ internal sealed class Identities(SyncServerOptions options, HttpClient http)
         if (_static.TryGetValue(hash, out string? fixedSubject)) return "static:" + fixedSubject;
 
         // A key the app made up for itself. Whoever holds it owns what is stored under it; only its hash is kept.
-        if (IsOwnKey(proof)) return options.AccountsWithoutSignIn ? OwnKeyPrefix + hash : null;
-        if (_known.TryGetValue(hash, out var remembered) && remembered.Until > DateTime.UtcNow) return remembered.Subject;
-        if (string.IsNullOrEmpty(options.Localtonet) || IsRefused(hash)) return null;
-
-        using HttpResponseMessage response = await http.PostAsJsonAsync(
-            new Uri(new Uri(options.Localtonet), "commonapi/elio/identity/verify"),
-            new VerifyRequest { Proof = proof, Audience = options.PublicUrl },
-            ServerJson.Default.VerifyRequest,
-            context.RequestAborted).ConfigureAwait(false);
-        if (!response.IsSuccessStatusCode)
-        {
-            // Localtonet being in trouble says nothing about the proof, so only a real "no" is remembered.
-            if ((int)response.StatusCode < 500) Refuse(hash);
-            return null;
-        }
-
-        string? subject = (await response.Content.ReadFromJsonAsync(ServerJson.Default.VerifyResponse, context.RequestAborted).ConfigureAwait(false))?.Subject;
-        if (subject is null)
-        {
-            Refuse(hash);
-            return null;
-        }
-
-        if (_known.Count > MaxRemembered) _known.Clear();
-        _known[hash] = ("localtonet:" + subject, DateTime.UtcNow + Remember);
-        return "localtonet:" + subject;
-    }
-
-    private bool IsRefused(string hash)
-    {
-        lock (_refused) return _refused.TryGetValue(hash, out DateTime until) && until > DateTime.UtcNow;
-    }
-
-    private void Refuse(string hash)
-    {
-        DateTime now = DateTime.UtcNow;
-        lock (_refused)
-        {
-            // Those that ran out go first, and when it is full the oldest makes room.
-            while (_refusedOrder.TryPeek(out string? oldest) && (_refused.Count >= MaxRefused || _refused[oldest] <= now))
-                _refused.Remove(_refusedOrder.Dequeue());
-
-            if (_refused.TryAdd(hash, now + RememberRefused)) _refusedOrder.Enqueue(hash);
-        }
+        return IsOwnKey(proof) && options.AccountsWithoutSignIn ? OwnKeyPrefix + hash : null;
     }
 }
 
@@ -553,7 +481,7 @@ public static class SyncServerApp
         // Finding the endpoint for a request is logged with the whole path too, once a server is set to log everything.
         builder.Logging.AddFilter("Microsoft.AspNetCore.Routing", LogLevel.Information);
 
-        var identities = new Identities(options, new HttpClient { Timeout = TimeSpan.FromSeconds(15) });
+        var identities = new Identities(options);
         var store = new VaultStore(options.Database);
         var newAccounts = new DailyCount(options.NewAccountsPerDay);
         var uploads = new SemaphoreSlim(UploadsAtOnce, UploadsAtOnce);
@@ -722,7 +650,7 @@ public static class SyncServerApp
             if (subject is null && options.ShareWithoutAccount && !context.Request.Headers.ContainsKey("Authorization"))
                 subject = "address:" + AddressKey(context);
 
-            // A proof that was sent but is not accepted is still refused, so a signed-in app learns its session ended.
+            // A proof that was sent but is not accepted is still refused, so the app learns it was turned away.
             if (subject is null) context.Response.StatusCode = StatusCodes.Status401Unauthorized;
             else if (!context.WebSockets.IsWebSocketRequest) context.Response.StatusCode = StatusCodes.Status400BadRequest;
             else await relay.HostAsync(context, subject);

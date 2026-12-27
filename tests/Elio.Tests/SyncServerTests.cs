@@ -5,7 +5,6 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Elio.SyncServer;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 
 namespace Elio.Tests;
@@ -95,50 +94,6 @@ public sealed class SyncServerTests
         Assert.Equal(HttpStatusCode.NotFound, (await code.GetAsync("v1/vault")).StatusCode);
         Assert.Equal(1, await VersionOf(await bob.PutAsync("v1/vault", Upload(0, data: "bob-data"))));
         Assert.Contains("alice-data", await alice.GetStringAsync("v1/vault"), StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task LocaltonetProof_IsCheckedForThisServersAddress_AndAnAnswerIsRemembered()
-    {
-        // A pretend Localtonet on the loopback address, which knows one good proof.
-        var asked = new System.Collections.Concurrent.ConcurrentQueue<(string Proof, string Audience)>();
-        WebApplication localtonet = WebApplication.CreateSlimBuilder(["--urls=http://127.0.0.1:0", "--Logging:LogLevel:Default=None"]).Build();
-        localtonet.MapPost("/commonapi/elio/identity/verify", async (HttpContext context) =>
-        {
-            using JsonDocument body = await JsonDocument.ParseAsync(context.Request.Body);
-            string proof = body.RootElement.GetProperty("proof").GetString()!;
-            asked.Enqueue((proof, body.RootElement.GetProperty("audience").GetString()!));
-            return proof switch
-            {
-                "good-proof" => Results.Json(new { subject = "user-1" }),
-                "flaky-proof" => Results.StatusCode(StatusCodes.Status503ServiceUnavailable),
-                _ => Results.Unauthorized(),
-            };
-        });
-        await localtonet.StartAsync();
-        try
-        {
-            await using RunningSyncServer server = await RunningSyncServer.StartAsync(o => (o.Localtonet, o.PublicUrl) = (localtonet.Urls.First(), "HTTPS://Sync.Example.com:8443/ignored/path"));
-
-            Assert.Equal(HttpStatusCode.NotFound, (await server.Client("good-proof").GetAsync("v1/vault")).StatusCode);
-            Assert.Equal(1, await VersionOf(await server.Client("good-proof").PutAsync("v1/vault", Upload(0))));
-            for (int i = 0; i < 2; i++)
-            {
-                Assert.Equal(HttpStatusCode.Unauthorized, (await server.Client("bad-proof").GetAsync("v1/vault")).StatusCode);
-                Assert.Equal(HttpStatusCode.Unauthorized, (await server.Client("flaky-proof").GetAsync("v1/vault")).StatusCode);
-            }
-
-            // Asked about once for this server's address alone; a "no" is remembered, trouble at Localtonet is not.
-            Assert.All(asked, question => Assert.Equal("https://sync.example.com:8443", question.Audience));
-            Assert.Equal(1, asked.Count(q => q.Proof == "good-proof"));
-            Assert.Equal(1, asked.Count(q => q.Proof == "bad-proof"));
-            Assert.Equal(2, asked.Count(q => q.Proof == "flaky-proof"));
-        }
-        finally
-        {
-            await localtonet.StopAsync();
-            await localtonet.DisposeAsync();
-        }
     }
 
     [Fact]
@@ -292,7 +247,7 @@ public sealed class SyncServerTests
         {
             Assert.Throws<InvalidOperationException>(() => SyncServerApp.Build(
                 ["--urls=http://127.0.0.1:0"],
-                o => (o.PublicUrl, o.Localtonet, o.Database, o.BehindProxy, o.TrustedProxies) = ("http://sync.test", "", Path.Combine(folder, "sync.db"), true, trusted)));
+                o => (o.PublicUrl, o.Database, o.BehindProxy, o.TrustedProxies) = ("http://sync.test", Path.Combine(folder, "sync.db"), true, trusted)));
         }
         finally
         {

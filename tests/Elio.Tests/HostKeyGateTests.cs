@@ -209,22 +209,6 @@ public sealed class HostKeyGateTests : TempDataDirectoryTest
     }
 
     /// <summary>
-    /// The private port a Localtonet link is reached through is held to one key that Localtonet recorded. No
-    /// certificate opens it, whoever signed it and whatever it names.
-    /// </summary>
-    [Fact]
-    public void ServerHeldToOneKeyGivenBeforehand_IsNotVouchedForByAnyAuthority()
-    {
-        SshEndpoint pinned = Endpoint() with { KeyIsPinned = true };
-        HostKeyGate gate = Gate(Answering(false), [Trust(_authority, "*")], pinned);
-
-        Assert.False(gate.Accepts(ShownHostKey.Of(Certificate())));
-        Assert.Equal(new HostKeyInfo("ssh-ed25519", _server.Fingerprint), Assert.Single(_asked));
-        Assert.Equal(new HostKeyInfo("ssh-ed25519", _server.Fingerprint), gate.Rejected);
-        Assert.Equal(0, _listsRead);
-    }
-
-    /// <summary>
     /// The name and port a certificate is held against are the ones the user asked to be connected to. That is all
     /// the gate knows of the server, so nothing the server says of itself can take their place.
     /// </summary>

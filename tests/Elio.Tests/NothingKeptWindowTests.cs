@@ -5,8 +5,8 @@ using Elio.UI;
 namespace Elio.Tests;
 
 /// <summary>
-/// What Elio says where the vault keeps nothing, as on a Linux without a keyring: that a sign-in and sync are gone when it
-/// closes, and before somebody goes through either.
+/// What Elio says where the vault keeps nothing, as on a Linux without a keyring: that sync is off again when it closes, and before
+/// somebody goes through turning it on.
 /// </summary>
 [Collection(WindowCollection.Name)]
 public sealed class NothingKeptWindowTests(WindowFixture app)
@@ -30,18 +30,6 @@ public sealed class NothingKeptWindowTests(WindowFixture app)
             available.SetValue(AppServices.Vault, before);
         }
     }
-
-    [Fact]
-    public void SigningIn_SaysFirstThatItWillBeForgotten_AndCanBeLeftAtThat() => app.Run(window => WithoutAKeyring(() =>
-    {
-        window.Click(window.Find<Button>("localtonet-signin"));
-        Assert.Contains(WindowDriver.Texts(window.Dialogs), text => text.StartsWith("There is nowhere safe to keep your sign-in on this device", StringComparison.Ordinal));
-
-        // Nothing was asked of Localtonet yet, so there is nothing to wait for and nothing that can fail.
-        window.Click(window.Find<Button>("secondary", window.Dialogs));
-        Assert.False(window.Dialogs.IsVisible);
-        Assert.False(AppServices.Localtonet.SignedIn);
-    }));
 
     [Fact]
     public void TheSyncWindow_SaysThatSyncIsOffAgainAfterARestart_OnlyWhereItIs() => app.Run(window =>

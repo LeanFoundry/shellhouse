@@ -52,8 +52,6 @@ public sealed class SyncedSettingsTests
         nameof(AppSettings.SyncSecrets),
         nameof(AppSettings.SyncSettings),
         nameof(AppSettings.ShareServer),
-        nameof(AppSettings.LocaltonetAccount),
-        nameof(AppSettings.LocaltonetAccounts),
         nameof(AppSettings.CheckForUpdates),
 
         // A safeguard, or a choice about this device alone. Turning off the earlier states takes away the way back from a

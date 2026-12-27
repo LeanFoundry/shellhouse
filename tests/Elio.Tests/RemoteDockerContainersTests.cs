@@ -163,8 +163,6 @@ public sealed class RemoteDockerContainersTests
         server.Serial = new SerialSettings { BaudRate = 9600 };
         server.ForwardX11 = true;
         server.Directory = "/srv";
-        server.Localtonet = true;
-        server.LocaltonetAccountId = "account";
 
         HostEntry copy = HostCopy.Of(server);
 

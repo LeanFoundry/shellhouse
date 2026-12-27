@@ -331,16 +331,9 @@ public partial class WorkspaceView
     {
         HostEntry now = AsItIsNow(host);
         if (DesktopSettings.Same(now.Desktop, settings)) return;
-        if (now.Localtonet)
-        {
-            AppServices.Localtonet.KeepDesktop(now, settings);
-        }
-        else
-        {
-            now.Desktop = settings;
-            now.Changed(DateTime.UtcNow);
-            if (FindHost(now.Id) is not null) AppServices.SaveLibrary();
-        }
+        now.Desktop = settings;
+        now.Changed(DateTime.UtcNow);
+        if (FindHost(now.Id) is not null) AppServices.SaveLibrary();
 
         ShowDesktopsAsChosen(now.Id, settings);
     }

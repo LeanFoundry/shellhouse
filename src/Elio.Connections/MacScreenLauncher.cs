@@ -103,8 +103,7 @@ public static class MacScreenLauncher
     internal static string Options(MacScreenWish wish) => string.Create(System.Globalization.CultureInfo.InvariantCulture,
         $"{(wish.MaxWidth is { } width ? $" --max-width {width}" : string.Empty)}{(wish.FramesPerSecond is { } frames ? $" --fps {frames}" : string.Empty)}");
 
-    // Written through a command on the same connection: the way to a Localtonet device carries only one, so file
-    // transfer, which would take another, is not used.
+    // Written through a command on the same connection, since file transfer would take another.
     private static async Task UploadAsync(SshChain chain, byte[] content, string path, CancellationToken cancellation)
     {
         using SshCommand command = chain.Last.CreateCommand($"/bin/sh -c 'umask 077; cat > \"$HOME/{path}\"'");

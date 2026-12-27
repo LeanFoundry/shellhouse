@@ -85,7 +85,7 @@ public sealed partial class HostListView
         _dragScroll.Stop();
     }
 
-    // Devices of a Localtonet account and the shells of this computer can be dragged too, and are in no group.
+    // The shells of this computer can be dragged too, and are in no group.
     private List<HostEntry> SavedAmong(DragEventArgs e) =>
         e.DataTransfer.TryGetValue(HostsFormat) is { } dragged ? _library.Hosts.Where(h => dragged.Any(d => d.Id == h.Id)).ToList() : [];
 

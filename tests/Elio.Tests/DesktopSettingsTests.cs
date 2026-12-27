@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Elio.Core;
-using Elio.Localtonet;
 
 namespace Elio.Tests;
 
@@ -82,18 +81,6 @@ public sealed class DesktopSettingsTests
         Assert.Null(read.Hosts[1].Desktop);
         Assert.Equal((null, null, DesktopSound.Nowhere), (read.Hosts[2].Desktop!.Width, read.Hosts[2].Desktop!.FixedSize, read.Hosts[2].Desktop!.Sound));
         Assert.Null(read.Hosts[3].Desktop);
-    }
-
-    [Fact]
-    public void WhenTheListOfDevicesIsAskedForAgain_WhatWasChosenStays()
-    {
-        var device = new LocaltonetDevice { Id = Guid.NewGuid(), Name = "office" };
-        HostEntry before = Assert.Single(DeviceEntries.Build([device], "acct", new Dictionary<Guid, HostEntry>(), _ => false));
-        before.Desktop = Everything();
-
-        HostEntry after = Assert.Single(DeviceEntries.Build([device], "acct", new Dictionary<Guid, HostEntry> { [device.Id] = before }, _ => false));
-
-        Assert.True(DesktopSettings.Same(Everything(), after.Desktop));
     }
 
     [Fact]

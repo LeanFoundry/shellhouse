@@ -198,10 +198,9 @@ public partial class App : Application
         return plain is null ? null : new Elio.Terminal.ImagePixels(info.Width, info.Height, plain.Bytes);
     }
 
-    /// <summary>What runs once per app, whatever the platform: the device list, keeping earlier states and sync.</summary>
+    /// <summary>What runs once per app, whatever the platform: keeping earlier states and sync.</summary>
     public static void StartBackgroundWork()
     {
-        _ = AppServices.Localtonet.RefreshAsync();
         AppServices.ForgetSecretsOfDeleted();
 
         // Before sync, so that what was here when Elio was closed is kept before the changes from other devices come on top of it.

@@ -40,14 +40,6 @@ public sealed record SshEndpoint(string Host, int Port, string User, string? Pas
         builder.Append("Host = ").Append(Host).Append(", Port = ").Append(Port.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append(", User = ").Append(User);
         return true;
     }
-
-    /// <summary>
-    /// True where the address is not a name the user chose and the policy holds the server to one key it was given
-    /// beforehand, as on the private port a Localtonet link is reached through. No certificate authority is asked
-    /// about such a server: a certificate vouches for a name, and here there is no name of the user's to vouch for,
-    /// so only the key that was given may open the connection.
-    /// </summary>
-    public bool KeyIsPinned { get; init; }
 }
 
 /// <summary>The public key a server showed, by the name of its type and by its fingerprint as OpenSSH prints it.</summary>

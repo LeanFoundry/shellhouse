@@ -69,7 +69,7 @@ internal sealed class HostKeyGate
         if (_accepted is not null && key.AsSpan().SequenceEqual(_accepted)) return true;
 
         string? note = null;
-        if (certificate is not null && !_endpoint.KeyIsPinned)
+        if (certificate is not null)
         {
             CertificateFinding finding = Look(_endpoint.Host, _endpoint.Port, certificate, _authorities, _now());
             if (finding.Trusted)
