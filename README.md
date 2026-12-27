@@ -2,7 +2,7 @@
 
 <h1 align="center">Shellhouse</h1>
 
-A terminal, SSH and remote desktop client for Windows.
+A terminal, SSH and remote desktop client for Windows. See the [website](https://leanfoundry.github.io/shellhouse/) for pictures.
 
 > **This is a fork of [Elio](https://github.com/localtonet/elio)**, made from version 0.5.1. Nearly all of the code is the work of the Elio authors. Shellhouse is a separate project: it is not made, supported or endorsed by them. Please report problems with Shellhouse [here](https://github.com/LeanFoundry/shellhouse/issues), not to Elio.
 
@@ -10,7 +10,7 @@ A terminal, SSH and remote desktop client for Windows.
 
 | | Elio | Shellhouse |
 | --- | --- | --- |
-| Tabs | Show when Claude Code works or waits | The same for Codex, Gemini CLI, Qwen Code, omp and any program that reports its status, and a tab takes the title its program sets |
+| Tabs | Name the AI tool that runs in them | Show whether Claude Code, Codex, Gemini CLI, Qwen Code, omp or any program that reports its status works or waits, and take the title the program sets |
 | Sync | Elio's server, or one of your own | A folder on one of your SSH servers, or a sync server of your own. There is no default server |
 | AI tools | A column beside the terminals and an MCP server | Removed |
 | Localtonet | Sign-in, devices and access keys | Removed |
