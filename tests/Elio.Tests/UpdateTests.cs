@@ -596,7 +596,7 @@ public sealed class UpdateCheckReleaseTests
             Assert.False(UpdateInstaller.CanInstall(tar, "/usr/bin/shellhouse", hasKey: true, singleFile: true));
 
             // So are winget's and Scoop's, wherever the folder is.
-            Assert.True(UpdateInstaller.IsWindowsPackageManagerPath(@"C:\Users\a\AppData\Local\Microsoft\WinGet\Packages\Localtonet.Shellhouse_x\shellhouse.exe"));
+            Assert.True(UpdateInstaller.IsWindowsPackageManagerPath(@"C:\Users\a\AppData\Local\Microsoft\WinGet\Packages\LeanFoundry.Shellhouse_x\shellhouse.exe"));
             Assert.True(UpdateInstaller.IsWindowsPackageManagerPath(@"C:\Users\a\scoop\apps\shellhouse\current\shellhouse.exe"));
             Assert.False(UpdateInstaller.IsWindowsPackageManagerPath(@"C:\Tools\Shellhouse\shellhouse.exe"));
             Assert.False(UpdateInstaller.CanInstall(zip, Path.Combine(folder, "scoop", "apps", "shellhouse", "shellhouse.exe"), hasKey: true, singleFile: true));

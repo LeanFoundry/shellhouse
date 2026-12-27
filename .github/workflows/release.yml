@@ -6,13 +6,12 @@
 # Before anything is built, the "languages" job checks that every text in the code is in every language file. A release
 # that lacks one stops there, with the list of what is missing. A run by hand goes on, with a warning.
 #
-# After a release, build/package-managers.sh feeds Homebrew and Scoop: see the "packages" job at the end. Submitting to
-# winget is switched off for now (the commented-out "winget" job).
+# macOS and Android are left out until there are certificates and keys to sign them with. Set the repository variables
+# RELEASE_MACOS and RELEASE_ANDROID to true to build them.
 #
 # The Windows and Android builds carry a helper that shows a Mac's screen. It is built on a Mac first (the "mac-helper" job) and
 # signed with the macOS certificate below. What a user allows it on their Mac stays allowed from one release to the
-# next only with that certificate; signed ad hoc, macOS asks again after every update. So without the certificate
-# the release of LeanFoundry/shellhouse stops.
+# next only with that certificate; signed ad hoc, macOS asks again after every update.
 #
 # The Android package is signed with the release key when these repository secrets exist, and with a
 # throwaway debug key otherwise (such a package installs, but cannot be updated by a later build):
@@ -126,12 +125,7 @@ jobs:
           SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
         run: |
           if [ -z "$CERTIFICATE_BASE64" ] || [ -z "$SIGN_IDENTITY" ]; then
-            # An ad hoc signature changes with every build, and users would have to allow the helper again after
-            # every update. Shellhouse's own releases must not go out like that; a fork without a certificate still builds.
-            if [ "$GITHUB_REPOSITORY" = "LeanFoundry/shellhouse" ]; then
-              echo "::error::MACOS_CERTIFICATE_BASE64 and MACOS_SIGN_IDENTITY are needed to sign the helper for a Mac."
-              exit 1
-            fi
+            # An ad hoc signature changes with every build, so a Mac asks to allow the helper again after an update.
             echo "::warning::No Developer ID certificate is configured, so the helper is signed ad hoc."
             exit 0
           fi
@@ -258,6 +252,7 @@ jobs:
   #   and to notarize: MACOS_NOTARY_APPLE_ID, MACOS_NOTARY_PASSWORD (an app-specific password), MACOS_NOTARY_TEAM_ID
   macos:
     needs: languages
+    if: ${{ vars.RELEASE_MACOS == 'true' }}
     runs-on: macos-15-intel
     timeout-minutes: 45
     env:
@@ -324,6 +319,7 @@ jobs:
 
   android:
     needs: [native, mac-helper]
+    if: ${{ vars.RELEASE_ANDROID == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -521,7 +517,7 @@ jobs:
 
   release:
     needs: [desktop, macos, android]
-    # A failed Android or macOS build still lets the Windows and Linux builds out.
+    # A failed or skipped Android or macOS build still lets the Windows and Linux builds out.
     if: ${{ !cancelled() && github.ref_type == 'tag' && needs.desktop.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
@@ -536,7 +532,7 @@ jobs:
           path: dist
           merge-multiple: true
 
-      # The website links to releases/latest/download/<name>, which only keeps working while the names do not
+      # Links to releases/latest/download/<name> only keep working while the names do not
       # change from one release to the next. The version stays in the tag, in the title and inside each package.
       - name: Names without the version
         working-directory: dist
@@ -579,13 +575,8 @@ jobs:
           gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "Shellhouse ${GITHUB_REF_NAME#v}" --generate-notes "${flags[@]}"
 
-  # Puts the release into the package managers: a Homebrew tap (localtonet/homebrew-tap) and a Scoop bucket
-  # (localtonet/scoop-bucket). Each is skipped with a warning while its secret is missing, and a pre-release is
-  # never offered. The manifests are made by build/package-managers.sh from the files the release has just published,
-  # the winget ones included, so that they are there to submit by hand or when the "winget" job below is turned on.
-  #   PACKAGES_TOKEN: a personal access token that can write to the two repositories above
-  # (winget, a pull request to microsoft/winget-pkgs, is switched off for now: see the commented-out job at the end.
-  #  It would need WINGET_TOKEN, a classic personal access token with public_repo from an account that forked winget-pkgs.)
+  # Writes what winget, Scoop and Homebrew need to offer the release, with build/package-managers.sh and from the files
+  # the release has just published. Nothing is sent to them: the files are kept with the run, to submit by hand.
   packages:
     needs: release
     if: ${{ !cancelled() && needs.release.result == 'success' && !contains(github.ref_name, '-') }}
@@ -612,55 +603,3 @@ jobs:
           path: manifests
           if-no-files-found: error
           retention-days: 7
-
-      - name: Update the Homebrew tap and the Scoop bucket
-        env:
-          TOKEN: ${{ secrets.PACKAGES_TOKEN }}
-        run: |
-          if [ -z "$TOKEN" ]; then
-            echo "::warning::No PACKAGES_TOKEN is configured, so the Homebrew tap and the Scoop bucket were not updated."
-            exit 0
-          fi
-          push() {
-            repository=$1 from=$2 to=$3
-            [ -e "$from" ] || { echo "::warning::Nothing to publish to $repository."; return 0; }
-            git clone --depth 1 "https://x-access-token:$TOKEN@github.com/$repository.git" "$RUNNER_TEMP/$to"
-            cp -R "$from"/. "$RUNNER_TEMP/$to/"
-            cd "$RUNNER_TEMP/$to"
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A
-            git diff --cached --quiet || { git commit -m "shellhouse ${GITHUB_REF_NAME#v}"; git push; }
-            cd "$GITHUB_WORKSPACE"
-          }
-          push localtonet/homebrew-tap manifests/homebrew homebrew-tap
-          push localtonet/scoop-bucket manifests/scoop scoop-bucket
-
-  # Switched off for now: winget-pkgs cannot be submitted to yet. To turn it on again, remove the "# " that starts
-  # each line of this job, and the "switched off" notes at the top and above the "packages" job.
-  #
-  # winget:
-  #   needs: packages
-  #   if: ${{ !cancelled() && needs.packages.result == 'success' }}
-  #   runs-on: windows-latest
-  #   steps:
-  #     - uses: actions/download-artifact@v4
-  #       with:
-  #         name: package-manifests
-  #         path: manifests
-  #
-  #     - name: Submit to winget-pkgs
-  #       shell: pwsh
-  #       env:
-  #         WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
-  #       run: |
-  #         if (-not $env:WINGET_TOKEN) {
-  #           Write-Host "::warning::No WINGET_TOKEN is configured, so winget was not updated."
-  #           exit 0
-  #         }
-  #         if (-not (Test-Path manifests/winget)) {
-  #           Write-Host "::warning::This release has no Windows build, so winget was not updated."
-  #           exit 0
-  #         }
-  #         Invoke-WebRequest https://aka.ms/wingetcreate/latest -OutFile wingetcreate.exe
-  #         ./wingetcreate.exe submit --token $env:WINGET_TOKEN manifests/winget

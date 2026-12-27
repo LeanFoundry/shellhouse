@@ -61,7 +61,7 @@ cat > "$PKG/DEBIAN/control" <<EOF
 Package: shellhouse
 Version: $DEB_VERSION
 Architecture: $ARCH
-Maintainer: Localtonet <localtonet@users.noreply.github.com>
+Maintainer: LeanFoundry <LeanFoundry@users.noreply.github.com>
 Section: net
 Priority: optional
 Homepage: https://github.com/LeanFoundry/shellhouse

@@ -86,8 +86,8 @@ EOF
 PackageIdentifier: LeanFoundry.Shellhouse
 PackageVersion: $VERSION
 PackageLocale: en-US
-Publisher: Localtonet
-PublisherUrl: https://localtonet.com
+Publisher: LeanFoundry
+PublisherUrl: https://github.com/LeanFoundry
 PublisherSupportUrl: https://github.com/LeanFoundry/shellhouse/issues
 PackageName: Shellhouse
 PackageUrl: $HOMEPAGE
