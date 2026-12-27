@@ -241,4 +241,20 @@ public sealed class FolderSyncStoreTests
     [InlineData("/", "/home/me", "/")]
     public void SftpFolder_IsBelowTheHomeFolderUnlessItStartsWithASlash(string given, string home, string expected) =>
         Assert.Equal(expected, UI.SftpSyncFolder.FullPath(given, home));
+
+    [Fact]
+    public async Task Put_OnTopOfAVersionThatWasTakenBackSinceItWasRead_IsAConflict()
+    {
+        var folder = new MemoryFolder();
+        var store = new FolderSyncStore(folder, NoWait);
+        await store.PutAsync(Upload(0, "first"), CancellationToken.None);
+
+        folder.Put("vault-0000000002-00ff.json", "{\"version\":2,\"keyring\":\"{}\",\"data\":\"taken back\"}");
+        Assert.Equal("taken back", (await store.GetAsync(CancellationToken.None))!.Data);
+        folder.Remove("vault-0000000002-00ff.json");
+        folder.Put("vault-0000000002-11ee.json", "{\"version\":2,\"keyring\":\"{}\",\"data\":\"theirs\"}");
+
+        await Assert.ThrowsAsync<SyncConflictException>(() => store.PutAsync(Upload(2, "mine"), CancellationToken.None));
+        Assert.Equal("theirs", (await store.GetAsync(CancellationToken.None))!.Data);
+    }
 }

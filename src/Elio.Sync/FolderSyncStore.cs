@@ -46,6 +46,10 @@ public sealed class FolderSyncStore(ISyncFolder folder, Func<TimeSpan, Cancellat
 
     private readonly Func<TimeSpan, CancellationToken, Task> _wait = wait ?? Task.Delay;
 
+    // The file that was read last, and all there were of its version. A version number alone does not say which file is
+    // meant: one that was taken back leaves its number to the next.
+    private (long Version, string Name, HashSet<string> All)? _read;
+
     /// <summary>The version in a file's name, or null for a file that is not one of these.</summary>
     internal static long? VersionOf(string name)
     {
@@ -81,7 +85,12 @@ public sealed class FolderSyncStore(ISyncFolder folder, Func<TimeSpan, Cancellat
             {
                 // Gone between the listing and the reading means that a newer one has taken its place.
                 byte[]? content = await folder.ReadAsync(candidates[0], cancellation).ConfigureAwait(false);
-                if (content is not null) return Parse(content, newest);
+                if (content is not null)
+                {
+                    _read = (newest, candidates[0].Name, candidates.Select(f => f.Name).ToHashSet(StringComparer.Ordinal));
+                    return Parse(content, newest);
+                }
+
                 if (look >= Looks) throw new IOException(L.T("The synced data keeps changing. Try again in a moment."));
             }
 
@@ -111,6 +120,11 @@ public sealed class FolderSyncStore(ISyncFolder folder, Func<TimeSpan, Cancellat
     {
         List<(SyncFolderFile File, long Version)> before = await VersionsAsync(cancellation).ConfigureAwait(false);
         if (before.Select(f => f.Version).DefaultIfEmpty(0).Max() != upload.ExpectedVersion) throw new SyncConflictException();
+        if (_read is var (readVersion, name, all) && readVersion == upload.ExpectedVersion)
+        {
+            List<string> there = before.Where(f => f.Version == readVersion).Select(f => f.File.Name).ToList();
+            if (!there.Contains(name) || there.Exists(f => !all.Contains(f))) throw new SyncConflictException();
+        }
 
         long version = upload.ExpectedVersion + 1;
         byte[] content = JsonSerializer.SerializeToUtf8Bytes(new StoredVault { Version = version, Keyring = upload.Keyring, Data = upload.Data }, SyncWireJson.Default.StoredVault);
