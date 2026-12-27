@@ -21,15 +21,8 @@ public partial class MainView
     /// </summary>
     private void AddLockScreen()
     {
-        var mark = new Border
-        {
-            Width = 64,
-            Height = 64,
-            CornerRadius = new CornerRadius(16),
-            HorizontalAlignment = HorizontalAlignment.Center,
-            Background = ElioColors.Accent,
-            Child = ElioStyle.Mark(64, ElioColors.AccentText, ElioColors.AccentText),
-        };
+        Control mark = ElioStyle.Mark(64);
+        mark.HorizontalAlignment = HorizontalAlignment.Center;
 
         _unlock = new Button
         {

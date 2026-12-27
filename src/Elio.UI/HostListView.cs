@@ -396,7 +396,7 @@ public sealed partial class HostListView : UserControl
         return list;
     }
 
-    // Where the window's title would be, at the top of the list, Elio's mark and name stand instead. Not on macOS,
+    // Where the window's title would be, at the top of the list, the app's mark and name stand instead. Not on macOS,
     // where the window's own buttons are in that corner, nor on a phone.
     private static readonly bool ShowsBrand = !AppServices.MobileLayout && !OperatingSystem.IsMacOS();
     private const double BrandInset = 8;
@@ -413,7 +413,7 @@ public sealed partial class HostListView : UserControl
         Tag = "brand",
         Children =
         {
-            ElioStyle.Mark(24, ElioColors.Text, ElioColors.Accent),
+            ElioStyle.Mark(20),
             new TextBlock
             {
                 Text = "shellhouse",

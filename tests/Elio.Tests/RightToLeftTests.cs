@@ -28,7 +28,7 @@ public sealed class RightToLeftTests(WindowFixture app)
             new RdpView { Width = 80, Height = 60 },
             new TerminalView { Width = 80, Height = 60 },
             new QrView("https://elio.sh"),
-            ElioStyle.Mark(24, Brushes.White, Brushes.Gold),
+            ElioStyle.Mark(24),
         ];
         var all = new StackPanel { FlowDirection = FlowDirection.RightToLeft };
         all.Children.Add(turned);

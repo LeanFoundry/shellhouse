@@ -279,38 +279,45 @@ internal static class ElioStyle
     }
 
     /// <summary>
-    /// Elio's mark: a prompt, and beside it the sun coming up over a line. Drawn on a 64 by 64 grid and scaled.
+    /// The app's icon: a house with a prompt in it on a rounded square. The same shapes as docs/icon.svg, on its 64 by 64
+    /// grid, and scaled.
     /// </summary>
     /// <param name="size">The side of the square it is fitted into.</param>
-    /// <param name="ink">The prompt and the line.</param>
-    /// <param name="sun">The sun and its rays.</param>
-    public static Control Mark(double size, IBrush ink, IBrush sun)
+    public static Control Mark(double size)
     {
-        Path Stroke(string data, IBrush brush, double thickness) => new()
+        static Path Stroke(string data, uint color, double thickness) => new()
         {
             Data = Geometry.Parse(data),
-            Stroke = brush,
+            Stroke = new SolidColorBrush(color),
             StrokeThickness = thickness,
             StrokeLineCap = PenLineCap.Round,
             StrokeJoin = PenLineJoin.Round,
         };
 
+        const uint house = 0xFFFFF4DC;
+        const uint prompt = 0xFFFFC247;
         var drawing = new Canvas
         {
-            Width = 64,
-            Height = 64,
+            Width = MarkGrid,
+            Height = MarkGrid,
             Children =
             {
-                Stroke("M17,22 L27,32 L17,42", ink, 5.2),
-                Stroke("M43,19 V23 M34.5,22.5 L37,25 M51.5,22.5 L49,25", sun, 3),
-                new Path { Data = Geometry.Parse("M34,37 A9,9 0 0 1 52,37 Z"), Fill = sun },
-                new Path { Data = Geometry.Parse("M33.5,40 H52.5 A1,1 0 0 1 53.5,41 V43 A1,1 0 0 1 52.5,44 H33.5 A1,1 0 0 1 32.5,43 V41 A1,1 0 0 1 33.5,40 Z"), Fill = ink },
+                new Avalonia.Controls.Shapes.Rectangle { Width = MarkGrid, Height = MarkGrid, RadiusX = MarkCorner, RadiusY = MarkCorner, Fill = new SolidColorBrush(0xFF0F6B5C) },
+                Stroke("M12 31 32 13 52 31", house, 5.5),
+                Stroke("M17 32v18h30V32", house, 5.5),
+                Stroke("M26 31l6 5.5-6 5.5", prompt, 4.5),
+                Stroke("M35 42h4", prompt, 4.5),
             },
         };
 
         // The mark is the same in every language, those that read from right to left included.
-        return new Viewbox { Width = size, Height = size, Child = drawing, FlowDirection = FlowDirection.LeftToRight };
+        return new Viewbox { Width = size, Height = size, Child = drawing, FlowDirection = FlowDirection.LeftToRight, Tag = "mark" };
     }
+
+    private const double MarkGrid = 64;
+
+    /// <summary>How round the corners of the mark are at its own size of 64.</summary>
+    public const double MarkCorner = 14;
 
     /// <summary>A text box for searching: a magnifier in front of the text.</summary>
     public static TextBox SearchBox(string placeholder) => new()

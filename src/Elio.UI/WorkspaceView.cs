@@ -1042,11 +1042,10 @@ public sealed partial class WorkspaceView : UserControl
         {
             Width = 64,
             Height = 64,
-            CornerRadius = new CornerRadius(16),
+            CornerRadius = new CornerRadius(ElioStyle.MarkCorner),
             HorizontalAlignment = HorizontalAlignment.Center,
             BoxShadow = ElioStyle.PopoverShadow,
-            Background = ElioColors.Accent,
-            Child = ElioStyle.Mark(64, ElioColors.AccentText, ElioColors.AccentText),
+            Child = ElioStyle.Mark(64),
         };
 
         _empty.FontSize = 13;
