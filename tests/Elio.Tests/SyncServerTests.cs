@@ -247,7 +247,7 @@ public sealed class SyncServerTests
         {
             Assert.Throws<InvalidOperationException>(() => SyncServerApp.Build(
                 ["--urls=http://127.0.0.1:0"],
-                o => (o.PublicUrl, o.Database, o.BehindProxy, o.TrustedProxies) = ("http://sync.test", Path.Combine(folder, "sync.db"), true, trusted)));
+                o => (o.Database, o.BehindProxy, o.TrustedProxies) = (Path.Combine(folder, "sync.db"), true, trusted)));
         }
         finally
         {
@@ -256,10 +256,6 @@ public sealed class SyncServerTests
             TestData.Delete(folder);
         }
     }
-
-    [Fact]
-    public void PublicUrl_IsRequired() =>
-        Assert.Throws<InvalidOperationException>(() => SyncServerApp.Build(["--urls=http://127.0.0.1:0"], o => (o.PublicUrl, o.Database) = ("", Path.Combine(TestData.Root, "unused.db"))));
 
     [Fact]
     public async Task Requests_OverTheLimitPerMinute_AreTurnedAway()

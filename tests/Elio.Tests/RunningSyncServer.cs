@@ -35,7 +35,6 @@ internal sealed class RunningSyncServer : IAsyncDisposable
             ["--urls=http://127.0.0.1:0", "--Logging:LogLevel:Default=" + logLevel],
             options =>
             {
-                options.PublicUrl = "http://sync.test";
                 options.Database = Path.Combine(folder, "sync.db");
                 configure?.Invoke(options);
             });

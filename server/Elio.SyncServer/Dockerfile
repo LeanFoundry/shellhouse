@@ -1,7 +1,7 @@
 # Build from the repository root:
-#   docker build -f server/Elio.SyncServer/Dockerfile -t elio-sync .
+#   docker build -f server/Elio.SyncServer/Dockerfile -t shellhouse-sync .
 # Run:
-#   docker run -d -p 8080:8080 -v elio-sync:/data -e Sync__PublicUrl=https://sync.example.com elio-sync
+#   docker run -d -p 8080:8080 -v shellhouse-sync:/data shellhouse-sync
 # The container serves plain HTTP and is meant to sit behind a proxy that does TLS. Tell it so, or every caller
 # looks like the proxy and they all share one request limit:
 #   -e Sync__BehindProxy=true -e Sync__TrustedProxies=<the proxy's address or network, such as 172.17.0.1>

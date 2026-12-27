@@ -40,9 +40,6 @@ internal sealed partial class ServerJson : JsonSerializerContext;
 /// <summary>How the server is set up. Read from configuration under "Sync".</summary>
 public sealed class SyncServerOptions
 {
-    /// <summary>The address clients use for this server.</summary>
-    public string PublicUrl { get; set; } = string.Empty;
-
     /// <summary>Fixed tokens: "token=account" pairs separated by semicolons.</summary>
     public string? StaticTokens { get; set; }
 
@@ -444,9 +441,6 @@ public static class SyncServerApp
         WebApplicationBuilder builder = WebApplication.CreateSlimBuilder(args);
         var options = builder.Configuration.GetSection("Sync").Get<SyncServerOptions>() ?? new SyncServerOptions();
         configure?.Invoke(options);
-        if (!Uri.TryCreate(options.PublicUrl, UriKind.Absolute, out Uri? publicUrl))
-            throw new InvalidOperationException("Sync:PublicUrl must be set to the address clients use, such as https://sync.example.com.");
-        options.PublicUrl = publicUrl.GetLeftPart(UriPartial.Authority).ToLowerInvariant();
 
         builder.Services.Configure<JsonOptions>(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, ServerJson.Default));
         builder.WebHost.ConfigureKestrel(k => k.Limits.MaxRequestBodySize = (options.MaxBytes * 2L) + 65536);
