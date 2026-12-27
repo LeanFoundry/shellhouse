@@ -11,7 +11,7 @@ A terminal, SSH and remote desktop client for Windows and Linux.
 | | Elio | Shellhouse |
 | --- | --- | --- |
 | Tabs | Show when Claude Code works or waits | The same for Codex, Gemini CLI, Qwen Code, omp and any program that reports its status, and a tab takes the title its program sets |
-| Sync | Elio's server, or one of your own | A folder on one of your SSH servers, your Google Drive, or a sync server of your own. There is no default server |
+| Sync | Elio's server, or one of your own | A folder on one of your SSH servers, your Google Drive ([in some builds](#google-drive)), or a sync server of your own. There is no default server |
 | AI tools | A column beside the terminals and an MCP server | Removed |
 | Localtonet | Sign-in, devices and access keys | Removed |
 | Updates | From Elio's releases, signed with Elio's key | From [this repository's releases](https://github.com/LeanFoundry/shellhouse/releases), signed with [a key of our own](src/Elio.Core/update-keys.txt) |
@@ -106,7 +106,7 @@ On a Mac it is `sh build/native-apple.sh osx-arm64 osx-x64 ios`. The phone apps 
 
 ### Google Drive
 
-Google lets only registered apps in. Create an OAuth client of the type **Desktop app** in the Google Cloud console, turn on the Google Drive API and allow the scope `drive.appdata`. Then build with `-p:GoogleClientId=... -p:GoogleClientSecret=...`, or set `SHELLHOUSE_GOOGLE_CLIENT_ID` and `SHELLHOUSE_GOOGLE_CLIENT_SECRET` before you start the program. While the Google project is in testing, a sign-in ends after seven days.
+Google lets only registered apps in. Create an OAuth client of the type **Desktop app** in the Google Cloud console, turn on the Google Drive API and allow the scope `drive.appdata`. Then build with `-p:GoogleClientId=... -p:GoogleClientSecret=...`, or set `SHELLHOUSE_GOOGLE_CLIENT_ID` and `SHELLHOUSE_GOOGLE_CLIENT_SECRET` before you start the program. The release workflow takes them from the repository secrets `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`; without them the released programs do not offer Google Drive. While the Google project is in testing, a sign-in ends after seven days.
 
 ### Releases
 

@@ -208,7 +208,12 @@ jobs:
         run: test -f build/mac-host/shellhouse-desktop-host.zip || { echo "::error::the helper for a Mac is missing"; exit 1; }
 
       - name: Publish
-        run: dotnet publish src/Elio.Desktop -c Release -r ${{ matrix.rid }} -p:Version="${RAW_VERSION#v}" -o publish
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        run: >-
+          dotnet publish src/Elio.Desktop -c Release -r ${{ matrix.rid }} -p:Version="${RAW_VERSION#v}"
+          -p:GoogleClientId="$GOOGLE_CLIENT_ID" -p:GoogleClientSecret="$GOOGLE_CLIENT_SECRET" -o publish
 
       # The Windows zips hold shellhouse-<version>-<rid>/shellhouse.exe, which the in-app updater and the package managers look for.
       - name: Package
@@ -272,7 +277,12 @@ jobs:
         run: sh build/native-apple.sh ${{ matrix.rid }}
 
       - name: Publish
-        run: dotnet publish src/Elio.Desktop -c Release -r ${{ matrix.rid }} -p:Version="${RAW_VERSION#v}" -o publish
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        run: >-
+          dotnet publish src/Elio.Desktop -c Release -r ${{ matrix.rid }} -p:Version="${RAW_VERSION#v}"
+          -p:GoogleClientId="$GOOGLE_CLIENT_ID" -p:GoogleClientSecret="$GOOGLE_CLIENT_SECRET" -o publish
 
       - name: Import the signing certificate
         env:
